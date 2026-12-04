@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Роздатка · JavaScript · 8 клас · Урок 12</title>
+<!--
+  ────────────────────────────────────────────────────────────────
+  РОЗДАТКОВИЙ МАТЕРІАЛ · 80 % площі — робота олівцем
+  Курс          JavaScript I
+  Клас          8
+  Урок          12 / 35 · 07.12.2026 · понеділок
+  Тема          Обʼєкти: { ключ: значення } · крапка · зміна й додавання
+                властивості · масив обʼєктів · перебір · пошук за назвою
+  ────────────────────────────────────────────────────────────────
+  ⚠️ СХОВИЩЕ. У класі не роздається (урок за ноутбуками), друкується на
+     випадок тривоги. Жодне завдання не потребує комп'ютера. Ігри й
+     числа — інші, ніж на слайдах (Fez, Limbo, Braid).
+  КЛЮЧ  1) Fez · 259 · undefined · 300
+        2) name 'Limbo' · price 199 · inStock false · genre 'головоломка'
+        3) 3 · Fez · 229 · undefined
+        4) i0: Fez, false, 0 · i1: Limbo, true, 149 · i2: Braid, true, 378 → 378
+        5) length · name · return · null · findGame(list, 'fez') → null
+           (мала літера f — рядки не рівні)
+        6) р.2 кома після } · р.5 < замість <= · р.6 .price з малої →
+           «Fez 259», «Braid 229»
+  Увесь код аркуша прогнано в node.
+  ────────────────────────────────────────────────────────────────
+  ДРУК          A4 книжкова · чорно-біло · Ctrl+P → «Зберегти як PDF»
+                Поля «За замовчуванням», фонову графіку НЕ вмикати
+  ПРАВИЛО       Жодного сірого тексту й жодних сірих заливок.
+  ОБСЯГ         Рівно одна сторінка A4. Перевірено вимірюванням.
+  ────────────────────────────────────────────────────────────────
+-->
+<style>
+@page { size: A4 portrait; margin: 12mm 14mm; }
+:root{
+  --line: 2px solid #000;
+  --thin: 1px solid #000;
+  --f: 'PT Sans', 'Arial', 'Helvetica Neue', Helvetica, sans-serif;
+  --fm: 'Courier New', 'DejaVu Sans Mono', monospace;
+}
+*{box-sizing:border-box; margin:0; padding:0}
+html,body{background:#fff; color:#000}
+body{font-family:var(--f); font-size:12.5pt; line-height:1.22}
+.page{width:210mm; min-height:297mm; margin:0 auto; padding:12mm 14mm; background:#fff;
+      display:flex; flex-direction:column}
+
+.hd{border-bottom:4px solid #000; padding-bottom:1.6mm; margin-bottom:2mm}
+.hd .meta{font-family:var(--fm); font-size:9.5pt; font-weight:700;
+  text-transform:uppercase; letter-spacing:.6px; margin-bottom:1mm;
+  display:flex; align-items:flex-end; gap:4mm}
+.hd .meta i{font-style:normal; flex:1; border-bottom:var(--thin); text-align:left}
+.hd h1{font-size:16.5pt; line-height:1.08; font-weight:800; letter-spacing:-.2px}
+
+.ref{border:3px solid #000; padding:1.3mm 2mm; margin-bottom:1.8mm}
+.ref h2{font-size:9.5pt; font-weight:800; text-transform:uppercase; letter-spacing:1px;
+  margin-bottom:.8mm}
+.ref p.rh{font-weight:800; text-transform:uppercase; letter-spacing:.5px; font-size:8.8pt}
+.ref .cols{display:grid; grid-template-columns:1fr 1fr 1fr; gap:3.4mm}
+.ref p{font-size:9.2pt; line-height:1.16; margin-bottom:.4mm}
+.ref b{font-weight:800}
+.ref code{font-family:var(--fm); font-weight:700; font-size:9.2pt}
+
+.b{margin-bottom:1.4mm; break-inside:avoid}
+.b > h2{font-size:11pt; font-weight:800; text-transform:uppercase; letter-spacing:.7px;
+  border-bottom:var(--line); padding-bottom:.4mm; margin-bottom:1.2mm}
+.b h2 .tag{float:right; margin-left:4mm; font-family:var(--fm); font-size:9.5pt; letter-spacing:0; font-weight:700}
+.two{display:grid; grid-template-columns:1fr 1fr; gap:5mm; align-items:start}
+.two.k64{grid-template-columns:1.4fr 1fr}
+.two.k46{grid-template-columns:1fr 1.4fr}
+code{font-family:var(--fm); font-weight:700; font-size:.95em}
+.q{font-size:11pt; line-height:1.22; margin-bottom:.8mm}
+
+.ln{border-bottom:var(--thin); height:7mm}
+.ln.s{height:6.2mm}
+.sl{border-bottom:var(--thin); height:7.2mm; display:flex; align-items:flex-end; gap:2mm}
+.sl span{font-family:var(--fm); font-size:10pt; font-weight:700; padding-bottom:.4mm}
+
+table.t{width:100%; border-collapse:collapse}
+table.t td,table.t th{border:var(--thin); padding:1.6mm 1.8mm; font-size:10.5pt; text-align:left}
+table.t th{font-size:9.5pt; text-transform:uppercase; letter-spacing:.6px; font-weight:800}
+table.t td.a{width:30mm; text-align:center}
+table.t td.m{font-family:var(--fm); font-weight:700}
+
+table.voc{width:100%; border-collapse:collapse}
+table.voc td{border-bottom:var(--thin); padding:1.5mm 0; font-size:11pt; vertical-align:bottom}
+table.voc td.en{width:48%; font-family:var(--fm); font-weight:700; padding-right:2mm}
+
+pre.c{font-family:var(--fm); font-size:10pt; line-height:1.3; border:var(--line);
+  padding:1.6mm 2.2mm; white-space:pre-wrap; font-weight:700}
+
+.ft{border-top:var(--line); margin-top:auto; padding-top:1.6mm; font-family:var(--fm);
+  font-size:9.5pt; font-weight:700; display:flex; justify-content:space-between; gap:4mm}
+.shelter{background:#000; color:#fff; padding:1mm 2.5mm; margin-bottom:1.8mm;
+  font-size:10.5pt; font-weight:800; text-transform:uppercase; letter-spacing:1px}
+
+@media screen{body{background:#d8d8d8; padding:16px 0}
+  .page{box-shadow:0 2px 14px rgba(0,0,0,.3)}}
+@media print{html,body{background:#fff !important; -webkit-print-color-adjust:exact;
+  print-color-adjust:exact} body{padding:0}
+  .page{width:auto; min-height:0; margin:0; padding:0; box-shadow:none}
+  .b{break-inside:avoid}}
+.wb{border:var(--line); min-height:16mm; padding:1.4mm 2mm}
+.q code,.ref code{white-space:nowrap}
+.two.r4{grid-template-columns:1fr 1.12fr; gap:4mm}
+.r4 pre.c{font-size:9.5pt}
+table.t.tight td,table.t.tight th{padding:1.1mm 1.8mm}
+.wb .cap{font-family:var(--fm); font-size:9pt; font-weight:700; text-transform:uppercase; letter-spacing:.6px}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="hd">
+    <div class="meta"><span>JavaScript &#183; 8 клас &#183; Урок 12 / 35 &#183; 7 грудня</span>
+      <span>Ім&#39;я</span><i></i></div>
+    <h1>Обʼєкти: властивості, масив обʼєктів, пошук за назвою</h1>
+  </div>
+
+  <div class="ref">
+    <h2>Довідка</h2>
+    <div class="cols">
+      <div>
+        <p class="rh">Обʼєкт</p>
+        <p><code>{ name: 'Fez', price: 259 }</code></p>
+        <p>ключ <code>:</code> значення, між ними <code>,</code></p>
+        <p><code>g.name</code> або <code>g['name']</code></p>
+      </div>
+      <div>
+        <p class="rh">Змінити &#183; додати</p>
+        <p><code>g.price = 199;</code> &#8212; був: заміна</p>
+        <p><code>g.genre = 'гра';</code> &#8212; не було: новий</p>
+        <p>ключа немає &#8212; <code>undefined</code></p>
+      </div>
+      <div>
+        <p class="rh">Масив обʼєктів</p>
+        <p><code>list[1].name</code> &#8212; номер, потім крапка</p>
+        <p>у циклі &#8212; <code>list[i].price</code></p>
+        <p>не знайшли &#8212; <code>return null;</code></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="shelter">Далі &#8212; олівцем. Комп&#39;ютер не потрібен, можна в сховищі</div>
+
+  <div class="b two">
+    <div>
+      <h2>1 &#183; Прочитай обʼєкт</h2>
+      <pre class="c">const g = { name: 'Fez',
+  price: 259, inStock: false };</pre>
+      <table class="t tight" style="margin-top:1.4mm">
+        <tr><th>Вираз</th><th>Результат</th></tr>
+        <tr><td class="m">g.name</td><td style="width:42%"></td></tr>
+        <tr><td class="m">g['price']</td><td></td></tr>
+        <tr><td class="m">g.year</td><td></td></tr>
+        <tr><td class="m">g.price + 41</td><td></td></tr>
+      </table>
+    </div>
+    <div>
+      <h2>2 &#183; Що в обʼєкті після змін?</h2>
+      <pre class="c">const p = { name: 'Limbo',
+  price: 149, inStock: true };
+p.price = p.price + 50;
+p.inStock = false;
+p.genre = 'головоломка';</pre>
+      <p class="q" style="margin-top:1.2mm">Впиши значення кожного ключа наприкінці:</p>
+      <table class="t tight">
+        <tr><th>name</th><th>price</th><th>inStock</th><th>genre</th></tr>
+        <tr><td style="height:9mm"></td><td></td><td></td><td></td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="b two k64">
+    <div>
+      <h2>3 &#183; Масив обʼєктів</h2>
+      <pre class="c" style="font-size:9.5pt">const list = [
+  { name: 'Fez', price: 259, inStock: false },
+  { name: 'Limbo', price: 149, inStock: true },
+  { name: 'Braid', price: 229, inStock: true }
+];</pre>
+    </div>
+    <div>
+      <table class="t tight">
+        <tr><th>Вираз</th><th>Результат</th></tr>
+        <tr><td class="m">list.length</td><td style="width:42%"></td></tr>
+        <tr><td class="m">list[0].name</td><td></td></tr>
+        <tr><td class="m">list[2].price</td><td></td></tr>
+        <tr><td class="m">list[3]</td><td></td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="b two">
+    <div>
+      <h2>4 &#183; Простеж цикл по list</h2>
+      <pre class="c" style="font-size:9.5pt">let sum = 0;
+for (let i = 0; i &lt; list.length; i++) {
+  if (list[i].inStock) {
+    sum += list[i].price;
+  }
+}</pre>
+    </div>
+    <div>
+      <table class="t tight">
+        <tr><th>i</th><th>list[i].name</th><th>inStock</th><th>sum після кроку</th></tr>
+        <tr><td class="m">0</td><td></td><td></td><td></td></tr>
+        <tr><td class="m">1</td><td></td><td></td><td></td></tr>
+        <tr><td class="m">2</td><td></td><td></td><td></td></tr>
+      </table>
+      <div class="sl" style="height:6.2mm"><span>Після циклу sum =</span></div>
+    </div>
+  </div>
+
+  <div class="b two r4" style="grid-template-columns:1fr 1fr">
+    <div>
+      <h2>5 &#183; Допиши findGame</h2>
+      <pre class="c" style="line-height:1.4;font-size:9pt">function findGame(arr, title) {
+  for (let i = 0; i &lt; arr.______; i++) {
+    if (arr[i].______ === title) {
+      ______ arr[i];
+    }
+  }
+  return ______;
+}</pre>
+      <p class="q" style="margin-top:1.2mm">Що поверне <code>findGame(list, 'fez')</code>? Чому?</p>
+      <div class="ln s"></div>
+    </div>
+    <div>
+      <h2>6 &#183; Три помилки</h2>
+      <p class="q">Має вивести <code>Fez 259</code> і <code>Braid 229</code>.</p>
+      <pre class="c" style="font-size:9pt">1  const a = [
+2    { name: 'Fez', price: 259 }
+3    { name: 'Braid', price: 229 }
+4  ];
+5  for (let i = 0; i &lt;= a.length; i++) {
+6    console.log(a[i].name, a[i].Price);
+7  }</pre>
+      <div class="sl" style="height:6.2mm"><span>Рядок № ___ →</span></div>
+      <div class="sl" style="height:6.2mm"><span>Рядок № ___ →</span></div>
+      <div class="sl" style="height:6.2mm"><span>Рядок № ___ →</span></div>
+    </div>
+  </div>
+
+  <div class="ft">
+    <span>JavaScript &#183; 8 клас</span>
+    <span>Урок 12 &#183; 07.12.2026</span>
+  </div>
+
+</div>
+</body>
+</html>

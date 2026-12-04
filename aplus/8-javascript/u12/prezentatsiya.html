@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Обʼєкти · JavaScript · 8 клас · Урок 12</title>
+<!--
+────────────────────────────────────────────────────────────────
+  Курс          JavaScript I (перший рік мови)
+  Клас          8 (13–14 років)
+  Школа         A+ (Архітектурно-Інженерний Колегіум) · понеділок · 11:45 · Медіатека
+  Урок          12 з 35 · 07.12.2026
+  Тема          Обʼєкти (тема 2.13 плану): { ключ: значення } · крапка ·
+                зміна властивості · масив обʼєктів GameStore · перебір
+                циклом · console.table · функція пошуку за назвою
+  Тривалість    45 хв — згадуємо ~3 · обʼєкт, родина, будова ~5 + П1 8 ·
+                масив, перебір ~4 + П2 9 · пошук ~3 + П3 10 · здача, ДЗ ~2
+  Акцент        бордовий (бренд A+) — --accent:var(--brand)
+  Слайдів       21
+  ────────────────────────────────────────────────────────────────
+  СПИРАЄТЬСЯ НА уроки 8–11: for, лічильник, накопичувач · масив, length,
+     push · function, return · «рекорд» max і новий масив з уроку 11
+  ⚠️ ПОВНА РОДИНА (правило «всі види»): сл. 5 — читання крапкою й
+     дужками, ключ у змінній, undefined, зміна, додавання, delete, in,
+     console.log / console.table, масив обʼєктів, for…in (у банку).
+     Практика тримається на крапці й масиві обʼєктів.
+  ⚠️ ПОРЯДОК: кожне «Передбач» — ПІСЛЯ пояснення (будова і крапка
+     сл. 6–7 → сл. 8; масив і перебір сл. 10–11 → сл. 12; пошук
+     сл. 14 → сл. 15).
+  ⚠️ САМОДОСТАТНІЙ: каркас index.html — блок «Старт» у kod.html ЦЬОГО
+     уроку (живе посилання на сл. 2 і 9).
+  ⚠️ ЗДАЧА — прізвище й рівень коментарем першими рядками script.js.
+     Оцінки й бали на слайдах не згадуються — критерії в конспекті.
+  ⚠️ СЛАЙДА «СЛОВА» НЕМАЄ — курс з кодом (правило 04.12.2026).
+  ────────────────────────────────────────────────────────────────
+  НОМЕРИ СЛАЙДІВ людські (1 = титул); id у коді на одиницю менший
+  СЬОГОДНІ      сл. 2 · ЗГАДУЄМО сл. 3 (ДЗ уроку 11, reveal тут же)
+  ОБʼЄКТ        навіщо сл. 4 · родина сл. 5 · будова сл. 6 · крапка сл. 7
+  ПЕРЕДБАЧ      сл. 8 → ПРАКТИКА ⭐ сл. 9 (8 хв)
+  МАСИВ         сл. 10 · перебір сл. 11 · ПЕРЕДБАЧ сл. 12 → ⭐⭐ сл. 13 (9 хв)
+  ПОШУК         сл. 14 · ПЕРЕДБАЧ сл. 15 → ⭐⭐⭐ сл. 16 (10 хв)
+  ВИПРАВ        сл. 17 · ДОВІДНИК сл. 18 (на дошці з П⭐⭐) · БАНК сл. 19
+  ЗДАЧА         сл. 20 · ДОМАШНЄ сл. 21 — kod.html → CodePen, код у
+                Google Classroom 8 класу до 14.12 (dz.html)
+  РІЗАТИ ПЕРШИМ сл. 12 (передбач — усно одну картку) · 15 (дві картки) ·
+                17 (виправ — тим, хто закінчив). Практику НЕ різати
+  ПЛАН Б        не встигли П3 — findGame є в ДЗ (ДОПИШИ ТУТ 3), а cheap /
+                sale стають розминкою міні-проєкту 14.12
+  ────────────────────────────────────────────────────────────────
+  Аркуш         rozdatka.html — 1 сторінка A4, для сховища
+  Код           kod.html — старт, ДЗ, код трьох практик із коментарями
+  Конспект      2026-27-teacher/aplus/8-javascript/u12/konspekt.md
+  Увесь код слайдів прогнано в node.
+  ────────────────────────────────────────────────────────────────
+  Керування     ← →  ·  Space  ·  свайп  ·  клік по лівому/правому краю
+                F — на весь екран  ·  Ctrl+P — експорт у PDF
+  ────────────────────────────────────────────────────────────────
+-->
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&family=Merriweather:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* ═══ ПАЛІТРА A+ — світла тема, кольори з aplus.ua ═══
+   #591429 бордовий (шапка сайту) · #0253b3 синій · #363732 текст
+   #f4a6b3 рожевий · #fbf7f7 фон · #ff9c00 помаранчевий · Montserrat + Merriweather
+   ПРАВИЛО КОНТРАСТУ (світла тема): основний текст ≥7:1, вторинний ≥4.5:1.
+   --pink і --orange — ТІЛЬКИ заливки й рамки, ніколи не текст. */
+:root{
+  --bg:#fbf7f7; --surface:#ffffff; --surf2:#f6eef0; --border:#e7d9dd;
+  --brand:#591429; --blue:#0253b3; --rose:#af3b41; --plum:#602857;
+  --pink:#f4a6b3; --orange:#ff9c00; --sky:#e2e7f6;
+  --ink:#2e2f2b; --dim:#55564f; --faint:#7b7a74;
+  --accent:var(--brand);
+  --f-head:'Montserrat','Trebuchet MS','Segoe UI',system-ui,sans-serif;
+  --f-body:'Montserrat','Segoe UI',system-ui,-apple-system,sans-serif;
+  --f-ser:'Merriweather',Georgia,'Times New Roman',serif;
+  --f-mono:'JetBrains Mono','SF Mono',Menlo,Consolas,'Courier New',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{font-family:var(--f-body);font-size:18px;background:var(--bg);color:var(--ink);
+     display:flex;flex-direction:column;height:100vh}
+body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:linear-gradient(rgba(89,20,41,.035) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(89,20,41,.035) 1px,transparent 1px);
+  background-size:44px 44px}
+#progress{height:4px;background:linear-gradient(90deg,var(--accent),var(--brand));transition:width .45s ease;flex-shrink:0;position:relative;z-index:3}
+#stage{flex:1;position:relative;overflow:hidden;z-index:1}
+
+.slide{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  padding:30px 54px;opacity:0;transform:translateX(56px);pointer-events:none;
+  transition:opacity .4s cubic-bezier(.4,0,.2,1),transform .4s cubic-bezier(.4,0,.2,1)}
+.slide.active{opacity:1;transform:translateX(0);pointer-events:all}
+.slide.out{opacity:0;transform:translateX(-56px)}
+.slide-inner{max-width:1060px;width:100%}
+
+.tapzone{position:absolute;top:0;bottom:0;width:9%;z-index:2;cursor:pointer;border:0;background:transparent;-webkit-tap-highlight-color:transparent}
+.tapzone.tl{left:0}
+.tapzone.tr{right:0}
+.tapzone:active{background:rgba(89,20,41,.05)}
+
+#nav{display:flex;align-items:center;justify-content:center;gap:18px;padding:10px 24px;
+     border-top:1px solid var(--border);background:var(--surface);flex-shrink:0;position:relative;z-index:3;min-height:60px}
+.nbtn{background:var(--surface);border:1.5px solid var(--border);color:var(--ink);
+  padding:13px 30px;border-radius:11px;cursor:pointer;font-family:var(--f-body);
+  font-size:17px;font-weight:700;min-height:48px;min-width:130px;
+  transition:background .2s,border-color .2s;-webkit-tap-highlight-color:transparent}
+.nbtn:hover,.nbtn:active{background:var(--surf2);border-color:var(--accent)}
+#ctr{font-family:var(--f-mono);font-size:15px;color:var(--dim);min-width:72px;text-align:center}
+#dots{display:flex;gap:6px;align-items:center}
+.dot{width:9px;height:9px;border-radius:5px;background:var(--border);transition:all .3s;cursor:pointer}
+.dot.on{background:var(--accent);width:26px}
+
+h1,h2,h3{font-family:var(--f-head);line-height:1.15;color:var(--ink)}
+h2{font-weight:800;font-size:2.1rem}
+h3{font-weight:700;font-size:1.3rem}
+p{font-size:19px;line-height:1.75;color:var(--ink)}
+strong{color:var(--brand);font-weight:700}
+ul{margin-left:22px}
+li{font-size:19px;line-height:1.8;color:var(--ink);margin-bottom:7px}
+
+.title-wrap{text-align:center}
+.title-h1{font-size:3.4rem;font-weight:900;letter-spacing:-1px;color:var(--accent);margin-bottom:14px}
+.title-sub{font-family:var(--f-ser);font-size:1.3rem;color:var(--dim);margin-bottom:26px;line-height:1.6}
+.chips{display:flex;gap:11px;justify-content:center;flex-wrap:wrap}
+.chip{background:var(--surface);border:1.5px solid var(--border);border-radius:22px;padding:8px 18px;font-size:16px;color:var(--dim)}
+
+.sh{display:flex;align-items:center;gap:15px;margin-bottom:20px}
+.si{width:50px;height:50px;border-radius:13px;display:flex;align-items:center;
+    justify-content:center;font-size:1.5rem;flex-shrink:0;background:var(--sky)}
+.label{display:inline-block;font-family:var(--f-mono);font-size:11px;letter-spacing:1.6px;
+       text-transform:uppercase;padding:4px 10px;border-radius:5px;margin-bottom:11px;font-weight:700}
+.lb{background:var(--sky);color:var(--blue)}
+.lm{background:#f3e3e7;color:var(--brand)}
+.lr{background:#fae7e8;color:var(--rose)}
+.lo{background:#fdf0d9;color:#9c5b00}
+.lp{background:#f0e6f2;color:var(--plum)}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}
+.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+
+.card{background:var(--surface);border:1.5px solid var(--border);border-radius:14px;padding:20px 22px;
+      box-shadow:0 1px 3px rgba(89,20,41,.05)}
+.card h3{margin-bottom:9px;color:var(--accent)}
+.card p,.card li{font-size:17px;line-height:1.7;color:var(--dim)}
+.card.cm h3{color:var(--brand)} .card.cr h3{color:var(--rose)}
+.card.cp h3{color:var(--plum)} .card.co h3{color:#9c5b00}
+
+.hbox{background:var(--surface);border-left:4px solid var(--accent);border-radius:0 11px 11px 0;
+      padding:14px 18px;margin:11px 0;font-size:18px;color:var(--ink);line-height:1.7;
+      box-shadow:0 1px 3px rgba(89,20,41,.05)}
+.hbox.hm{border-color:var(--brand)} .hbox.hr{border-color:var(--rose)}
+.hbox.ho{border-color:var(--orange)} .hbox.hp{border-color:var(--plum)}
+
+.tip{display:flex;align-items:flex-start;gap:12px;background:var(--sky);
+     border:1.5px solid #c6d2ee;border-radius:11px;padding:14px 17px;
+     margin:12px 0;font-size:18px;line-height:1.7;color:var(--ink)}
+.tip.tm{background:#f6eaee;border-color:#e3c9d1}
+.tip.to{background:#fdf3e2;border-color:#f2ddb5}
+.tip.tr{background:#fbeaea;border-color:#efcdcd}
+.tip-ico{font-size:1.4rem;flex-shrink:0;line-height:1.2}
+
+.ic{font-family:var(--f-mono);background:var(--surf2);border:1px solid var(--border);
+    padding:2px 7px;border-radius:6px;font-size:.87em;color:var(--brand);white-space:nowrap}
+
+/* ─── блок коду: світлий, друкується без заливання тонером ─── */
+.dp{border-radius:13px;overflow:hidden;border:1.5px solid var(--border);font-family:var(--f-mono);
+    box-shadow:0 2px 10px rgba(89,20,41,.07);font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+.dp-bar{background:var(--surf2);padding:10px 15px;display:flex;align-items:center;gap:8px;border-bottom:1.5px solid var(--border)}
+.dp-dot{width:11px;height:11px;border-radius:50%}
+.dr{background:#ff5f57}.dy{background:#febc2e}.dg2{background:#28c840}
+.dp-title{flex:1;text-align:center;color:var(--dim);font-size:13px}
+.dp-code{background:#fdf9f9;color:var(--ink);padding:16px 19px;font-size:17px;line-height:1.75;white-space:pre-wrap}
+.dp-out{background:#fff;color:var(--ink);padding:18px 22px;font-family:var(--f-body);border-top:1.5px solid var(--border)}
+/* підсвітка синтаксису — усі пари перевірені на ≥5:1 щодо #fdf9f9 */
+.sk{color:#591429;font-weight:700}  /* ключове слово */
+.ss{color:#0253b3}                  /* рядок */
+.sn{color:#a34500}                  /* число */
+.sf{color:#7a2a5c}                  /* функція */
+.st{color:#0f6b52}                  /* оператор порівняння */
+.cm{color:#7a6a6d;font-style:italic}/* коментар */
+
+.steps{display:flex;flex-direction:column;gap:12px}
+.step{display:flex;align-items:flex-start;gap:15px;background:var(--surface);
+      border:1.5px solid var(--border);border-radius:12px;padding:14px 18px}
+.step-n{width:34px;height:34px;border-radius:9px;background:var(--sky);color:var(--accent);
+        font-family:var(--f-mono);font-weight:700;font-size:16px;display:flex;
+        align-items:center;justify-content:center;flex-shrink:0}
+.step-t{font-size:18px;line-height:1.6;color:var(--ink)}
+
+/* ─── практичний блок із рівнями ⭐ ─── */
+.prac{background:var(--surf2);border:2px solid var(--pink);border-radius:14px;padding:18px 22px}
+.prac-h{display:flex;align-items:center;gap:12px;margin-bottom:13px}
+.prac-h .badge{font-family:var(--f-mono);font-size:12px;letter-spacing:1.4px;text-transform:uppercase;
+   background:var(--brand);color:#fff;padding:5px 12px;border-radius:6px;font-weight:700}
+.prac-h .t{font-family:var(--f-head);font-size:1.35rem;font-weight:800;color:var(--brand)}
+.lvl{display:flex;flex-direction:column;gap:9px}
+.lv{display:flex;align-items:flex-start;gap:13px;background:var(--surface);
+    border:1.5px solid var(--border);border-radius:10px;padding:12px 16px}
+.lv-s{font-size:17px;flex-shrink:0;letter-spacing:1px;min-width:56px}
+.lv-t{font-size:17.5px;line-height:1.65;color:var(--ink)}
+
+.reveal{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.reveal .rv-hint{color:var(--faint);font-size:16px;font-style:italic}
+.reveal .rv-body{display:none;margin-top:12px}
+.reveal.open .rv-body{display:block}
+.reveal.open .rv-hint{display:none}
+
+.center{text-align:center}
+.mt{margin-top:16px}
+
+.chk{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}
+.chk-i{display:flex;align-items:center;gap:11px;background:var(--surface);
+       border:1.5px solid var(--border);border-radius:11px;padding:13px 15px}
+.chk-b{font-size:1.35rem;line-height:1;color:var(--brand);flex-shrink:0}
+.chk-t{font-family:var(--f-mono);font-size:16px;color:var(--ink)}
+.tmr{font-family:var(--f-mono);font-size:15px;color:#9c5b00;background:#fdf0d9;
+     border:1.5px solid #f2ddb5;border-radius:8px;padding:5px 12px;margin-left:auto;flex-shrink:0}
+
+.diagram{width:100%;height:auto;display:block;margin:4px 0}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:stretch}
+.wrong,.right{border-radius:12px;padding:14px 17px;border:2px solid;background:var(--surface)}
+.wrong{border-color:var(--rose)} .right{border-color:#1c6b4e}
+.wrong .lbl,.right .lbl{font-family:var(--f-mono);font-size:13px;font-weight:700;
+  letter-spacing:1.2px;text-transform:uppercase;margin-bottom:8px;display:block}
+.wrong .lbl{color:var(--rose)} .right .lbl{color:#1c6b4e}
+.mono{font-family:var(--f-mono);font-size:16.5px;line-height:1.7;white-space:pre-wrap;color:var(--ink)}
+
+/* ─── ДОДАНО ДЛЯ УРОКУ 3 ─── */
+/* блок «приклад → тепер самостійно» */
+.demo{border:2px solid var(--blue);border-radius:12px;background:var(--surface);
+      padding:13px 16px;margin-bottom:11px}
+.demo .lbl{font-family:var(--f-mono);font-size:12.5px;font-weight:700;letter-spacing:1.2px;
+  text-transform:uppercase;color:var(--blue);display:block;margin-bottom:7px}
+.solo{border:2px dashed var(--brand);border-radius:12px;background:var(--surf2);
+      padding:13px 16px}
+.solo .lbl{font-family:var(--f-mono);font-size:12.5px;font-weight:700;letter-spacing:1.2px;
+  text-transform:uppercase;color:var(--brand);display:block;margin-bottom:7px}
+.solo ul{margin:0 0 0 20px}
+.solo li{font-size:17px;line-height:1.62;margin-bottom:5px;color:var(--ink)}
+
+/* таблиця операторів */
+table.ops{width:100%;border-collapse:collapse;background:var(--surface);
+  border:1.5px solid var(--border);border-radius:12px;overflow:hidden}
+table.ops td,table.ops th{border-bottom:1px solid var(--border);padding:9px 14px;
+  font-size:17px;text-align:left;color:var(--ink)}
+table.ops th{background:var(--surf2);font-family:var(--f-mono);font-size:13px;
+  letter-spacing:1.1px;text-transform:uppercase;color:var(--dim);font-weight:700}
+table.ops tr:last-child td{border-bottom:0}
+table.ops td.o{font-family:var(--f-mono);font-weight:700;color:var(--brand);width:88px}
+table.ops td.r{font-family:var(--f-mono);color:var(--blue);width:120px;white-space:nowrap}
+
+/* банк додаткових завдань */
+.bank{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.bk{background:var(--surface);border:1.5px solid var(--border);border-left:4px solid var(--plum);
+    border-radius:0 10px 10px 0;padding:11px 15px;font-size:16.5px;line-height:1.6;color:var(--ink)}
+.bk b{color:var(--plum)}
+
+/* ─── імітація діалогового вікна Chrome ─── */
+.dlg{border:2px solid var(--border);border-radius:12px;background:var(--surface);
+  overflow:hidden;box-shadow:0 4px 16px rgba(89,20,41,.10);max-width:460px;margin:0 auto}
+.dlg-bar{background:var(--surf2);border-bottom:1.5px solid var(--border);
+  padding:8px 14px;font-family:var(--f-mono);font-size:13px;color:var(--dim)}
+.dlg-body{padding:16px 18px;font-size:17.5px;color:var(--ink)}
+.dlg-in{margin-top:11px;border:1.5px solid var(--border);border-radius:7px;
+  padding:8px 11px;font-family:var(--f-mono);font-size:16px;color:var(--dim);background:var(--bg)}
+.dlg-btn{display:flex;gap:9px;justify-content:flex-end;padding:0 18px 15px}
+.dlg-btn span{border:1.5px solid var(--border);border-radius:8px;padding:7px 17px;font-size:15.5px}
+.dlg-btn span.ok{background:var(--brand);color:#fff;border-color:var(--brand)}
+
+/* ─── ДОДАНО: слайд-довідник (уся родина конструкцій на одному екрані) ─── */
+.rf{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}
+.rf-c{background:var(--surface);border:1.5px solid var(--border);border-top:4px solid var(--brand);
+  border-radius:10px;padding:9px 13px}
+.rf-c h4{font-family:var(--f-mono);font-size:13px;letter-spacing:1.1px;text-transform:uppercase;
+  color:var(--brand);margin-bottom:5px}
+.rf-c pre{font-family:var(--f-mono);font-size:15.5px;line-height:1.48;white-space:pre-wrap;color:var(--ink);
+  font-variant-ligatures:none}
+
+@media print{
+  body{overflow:visible !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  html{overflow:visible !important}
+  body::before{display:none !important}
+  #nav,#progress,.tapzone{display:none !important}
+  #stage{overflow:visible !important;position:static !important;flex:none !important}
+  *,*::before,*::after{transition:none !important;animation:none !important}
+  .slide,.slide.out,.slide.active{
+    display:flex !important;opacity:1 !important;transform:none !important;
+    position:relative !important;pointer-events:all !important;
+    page-break-after:always;break-after:page;
+    width:100vw;height:100vh;padding:44px 68px;inset:auto}
+  .slide:last-of-type{page-break-after:avoid;break-after:avoid}
+  .title-h1{-webkit-text-fill-color:var(--accent) !important;background:none !important}
+  .reveal .rv-body{display:block !important}
+  .reveal .rv-hint{display:none !important}
+}
+
+/* ─── ЗНАКИ, А НЕ ЛІГАТУРИ ──────────────────────────────────────────
+   JetBrains Mono склеює === в один довгий знак, !== в перекреслену
+   рівність, <= і >= в ≤ і ≥, => в стрілку. Діти мають бачити кожен
+   символ окремо — саме так вони його набирають. Правило успадковується,
+   тому одного на файл досить; не прибирати. ─────────────────────── */
+body,body *{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+
+/* ─── ДОДАНО ДЛЯ УРОКУ 8 ─── стовпчик reveal-карток, щільніший .solo,
+   вивід консолі під кодом */
+.solo li{font-size:16.5px;line-height:1.55;margin-bottom:4px}
+.q3{display:grid;grid-template-columns:1fr;gap:10px}
+.q3 .card{padding:13px 17px}
+.q3 .card h3{font-size:1.1rem;margin-bottom:0}
+.q3 .card p{font-size:16.5px}
+.dp-out.mono{font-family:var(--f-mono);white-space:pre-wrap}
+
+/* ─── ДОДАНО ДЛЯ УРОКУ 9 ─── інлайн-код не розривається, вивід консолі */
+.ic{white-space:nowrap}
+.dp-out.con{font-family:var(--f-mono);font-size:16px;line-height:1.55;white-space:pre-wrap;padding:10px 19px}
+.dp-out.con b{color:var(--faint);font-family:var(--f-body);font-size:12px;letter-spacing:1.2px;text-transform:uppercase;display:block;margin-bottom:2px}
+table.ops td.c{text-align:center;font-family:var(--f-mono)}
+.three .mono{font-size:15.5px;line-height:1.55;margin-bottom:6px}
+a.lnk{color:var(--blue);font-family:var(--f-mono);font-size:.9em;border-bottom:1.5px solid var(--blue);text-decoration:none;word-break:break-all}
+/* ─── ДОДАНО ДЛЯ УРОКУ 11 ─── щільна таблиця родини */
+table.ops.s5 td{font-size:15.5px;padding:7px 10px}
+table.ops.s5 td:first-child{white-space:nowrap}
+.chk-i.reveal{cursor:pointer}
+.chk-i .rv-body{display:none;font-family:var(--f-body);font-size:16px;color:var(--dim);margin-top:4px}
+.chk-i.open .rv-body{display:block}
+.chk-i .rv-hint{font-family:var(--f-body);font-size:14px}
+</style></head>
+<body>
+
+<div id="progress"></div>
+
+<div id="stage">
+  <button class="tapzone tl" onclick="prev()" aria-label="Назад"></button>
+  <button class="tapzone tr" onclick="next()" aria-label="Далі"></button>
+
+
+  <!-- ══════════ 1 · ТИТУЛ ══════════ -->
+  <section class="slide active" id="s0"><div class="slide-inner">
+    <div class="title-wrap">
+      <h1 class="title-h1">Обʼєкти</h1>
+      <p class="title-sub">Одна гра — одна змінна з назвою, ціною і наявністю<br>
+        JavaScript · 8 клас · Урок 12 з 35 · 7 грудня</p>
+      <div class="chips">
+        <span class="chip">{ ключ: значення }</span>
+        <span class="chip">game.name</span>
+        <span class="chip">масив обʼєктів</span>
+        <span class="chip">console.table</span>
+        <span class="chip">пошук за назвою</span>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- ══════════ 2 ── СЬОГОДНІ ══════════ -->
+  <section class="slide" id="s1"><div class="slide-inner">
+    <div class="sh"><div class="si">🗺️</div><div>
+      <span class="label lm">Сьогодні</span>
+      <h2>Каталог GameStore — масив обʼєктів</h2>
+    </div></div>
+    <div class="steps">
+      <div class="step"><span class="step-n">1</span>
+        <span class="step-t">Обʼєкт: одна гра — назва, ціна і наявність в одній змінній. Читаємо й міняємо через крапку</span></div>
+      <div class="step"><span class="step-n">2</span>
+        <span class="step-t">Масив обʼєктів — увесь каталог. Перебір циклом і таблиця <span class="ic">console.table</span></span></div>
+      <div class="step"><span class="step-n">3</span>
+        <span class="step-t">Функція <span class="ic">findGame</span> — знайти гру за назвою. Три практики ⭐ / ⭐⭐ / ⭐⭐⭐, прізвище і рівень — першими рядками <span class="ic">script.js</span></span></div>
+    </div>
+    <div class="two mt">
+      <div class="hbox hp">Нова папка <span class="ic">js-8/gamestore</span>: <span class="ic">index.html</span> + <span class="ic">script.js</span>.
+        Каркас <span class="ic">index.html</span> — блок «Старт» на сторінці<br>
+        <a class="lnk" href="https://sv2627.github.io/sc/aplus/8-javascript/u12/kod.html">https://sv2627.github.io/sc/aplus/8-javascript/u12/kod.html</a></div>
+      <div class="hbox hm">Результат — у <b>Console</b>: <span class="ic">F12</span> → вкладка Console</div>
+    </div>
+  </div></section>
+
+  <!-- ══════════ 3 ── ЗГАДУЄМО ══════════ -->
+  <section class="slide" id="s2"><div class="slide-inner">
+    <div class="sh" style="margin-bottom:14px"><div class="si">🔁</div><div>
+      <span class="label lb">Згадуємо · домашнє уроку 11 і масиви</span>
+      <h2>Що покаже консоль?</h2>
+    </div></div>
+    <div class="two" style="gap:16px">
+      <div class="card reveal" onclick="this.classList.toggle('open')" style="padding:14px 18px">
+        <div class="mono" style="font-size:15.5px;line-height:1.55;white-space:pre">const marks = [9, 12, 6, 10, 7, 11, 1];
+function average(arr) {
+  return sum(arr) / arr.length;
+}
+console.log(`Середній бал: ${average(marks)}`);</div>
+        <p class="rv-hint">Це домашнє уроку 11. Скільки?</p>
+        <div class="rv-body" style="margin-top:6px"><p><b>Середній бал: 8</b> — сума 56, оцінок 7. Ще два рядки ДЗ: <b>Найнижча: 1</b>, <b>Нижче 7: 2</b></p></div></div>
+      <div class="card cr reveal" onclick="this.classList.toggle('open')" style="padding:14px 18px">
+        <div class="mono" style="font-size:15.5px;line-height:1.55;white-space:pre">const names = ['Celeste', 'Terraria', 'Hades'];
+const prices = [449, 199, 699];
+console.log(names[2], prices[2]);</div>
+        <p class="rv-hint">Спершу вголос, потім клацни</p>
+        <div class="rv-body" style="margin-top:6px"><p><b>Hades 699</b> — назва в одному масиві, ціна в іншому. Звʼязує їх лише номер <span class="ic">2</span></p></div></div>
+    </div>
+  </div></section>
+
+  <!-- ══════════ 4 ── НАВІЩО ══════════ -->
+  <section class="slide" id="s3"><div class="slide-inner">
+    <div class="sh" style="margin-bottom:14px"><div class="si">🧩</div><div>
+      <span class="label lm">Нове · обʼєкт</span>
+      <h2>Три масиви — чи одна гра в одній змінній?</h2>
+    </div></div>
+    <div class="pair">
+      <div class="wrong"><span class="lbl">Три окремі масиви</span>
+        <div class="mono" style="font-size:15.5px;white-space:pre">const names   = ['Celeste', 'Terraria', 'Hades'];
+const prices  = [449, 699];
+const inStock = [true, true, false];</div>
+        <p style="font-size:17px;margin-top:8px">Ціну Terraria забули — і ціна Hades тепер стоїть під номером <span class="ic">1</span>, навпроти Terraria</p></div>
+      <div class="right"><span class="lbl">Обʼєкт — усе про одну гру</span>
+        <div class="mono" style="font-size:15.5px;white-space:pre">const game = {
+  name: 'Celeste',
+  price: 449,
+  inStock: true
+};</div>
+        <p style="font-size:17px;margin-top:8px">Назва, ціна і наявність не розʼїдуться: вони — частини однієї змінної</p></div>
+    </div>
+    <div class="hbox hp mt">Обʼєкт — це набір <b>властивостей</b>. Кожна властивість — пара: <b>ключ</b> (назва) і <b>значення</b></div>
+  </div></section>
+
+  <!-- ══════════ 5 ── УСЯ РОДИНА ══════════ -->
+  <section class="slide" id="s4"><div class="slide-inner">
+    <div class="sh" style="margin-bottom:12px"><div class="si">🗂️</div><div>
+      <span class="label lb">Уся родина — один обʼєкт</span>
+      <h2>Що можна зробити з обʼєктом</h2>
+    </div></div>
+    <p style="font-size:17px;margin:-6px 0 8px">Для всіх рядків: <span class="ic">const game = { name: 'Celeste', price: 449, inStock: true };</span></p>
+    <table class="ops s5">
+      <tr><th>Що</th><th>Запис</th><th>Результат</th></tr>
+      <tr><td>прочитати через крапку</td><td class="o" style="width:auto">game.name</td><td class="r">'Celeste'</td></tr>
+      <tr><td>прочитати через дужки</td><td class="o" style="width:auto">game['price']</td><td class="r">449</td></tr>
+      <tr><td>ключ лежить у змінній</td><td class="o" style="width:auto">const key = 'name'; game[key]</td><td class="r">'Celeste'</td></tr>
+      <tr><td>такої властивості немає</td><td class="o" style="width:auto">game.year</td><td class="r">undefined</td></tr>
+      <tr><td>змінити значення</td><td class="o" style="width:auto">game.price = 399;</td><td class="r">ціна 399</td></tr>
+      <tr><td>додати властивість</td><td class="o" style="width:auto">game.genre = 'платформер';</td><td class="r">4 властивості</td></tr>
+      <tr><td>видалити властивість</td><td class="o" style="width:auto">delete game.inStock;</td><td class="r">без inStock</td></tr>
+      <tr><td>перевірити, чи є ключ</td><td class="o" style="width:auto">'price' in game</td><td class="r">true</td></tr>
+      <tr><td>показати весь обʼєкт</td><td class="o" style="width:auto">console.log(game)</td><td class="r">{ name: … }</td></tr>
+      <tr><td>масив обʼєктів — таблицею</td><td class="o" style="width:auto">console.table(games)</td><td class="r">таблиця</td></tr>
+      <tr><td>гра з масиву</td><td class="o" style="width:auto">games[1].name</td><td class="r">'Terraria'</td></tr>
+      <tr><td>усі ключі по черзі</td><td class="o" style="width:auto">for (const k in game)</td><td class="r">name, price…</td></tr>
+    </table>
+  </div></section>
+
+  <!-- ══════════ 6 ── БУДОВА ══════════ -->
+  <section class="slide" id="s5"><div class="slide-inner">
+    <div class="sh" style="margin-bottom:14px"><div class="si">🔩</div><div>
+      <span class="label lm">Як це влаштовано</span>
+      <h2>{ ключ: значення, ключ: значення }</h2>
+    </div></div>
+    <div class="two" style="grid-template-columns:1.1fr 1fr">
+      <div class="dp">
+        <div class="dp-bar"><span class="dp-dot dr"></span><span class="dp-dot dy"></span>
+          <span class="dp-dot dg2"></span><span class="dp-title">script.js</span></div>
+<div class="dp-code" style="font-size:17px;line-height:1.8"><span class="sk">const</span> game = {
+  name: <span class="ss">'Celeste'</span>,   <span class="cm">// рядок</span>
+  price: <span class="sn">449</span>,         <span class="cm">// число</span>
+  inStock: <span class="sk">true</span>        <span class="cm">// true / false</span>
+};
+
+console.<span class="sf">log</span>(game);
+<span class="cm">// { name: 'Celeste', price: 449, inStock: true }</span></div>
+      </div>
+      <div>
+        <div class="hbox hm"><b>Ключ</b> — слово без лапок: <span class="ic">name</span>, <span class="ic">price</span>. Після нього — <b>двокрапка</b> <span class="ic">:</span>, не <span class="ic">=</span></div>
+        <div class="hbox hp"><b>Значення</b> — будь-що: рядок, число, <span class="ic">true</span> / <span class="ic">false</span>, навіть масив</div>
+        <div class="hbox hr">Між властивостями — <b>кома</b>. Забута кома — червоний рядок <span class="ic">SyntaxError</span></div>
+        <div class="hbox ho">У Python це словник: <span class="ic">{'name': 'Celeste'}</span> і <span class="ic">game['name']</span>. У JS ключ без лапок і є крапка</div>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- ══════════ 7 ── ЧИТАЄМО І ЗМІНЮЄМО ══════════ -->
+  <section class="slide" id="s6"><div class="slide-inner">
+    <div class="sh" style="margin-bottom:14px"><div class="si">✏️</div><div>
+      <span class="label lm">Крапка</span>
+      <h2>Прочитати, змінити, додати</h2>
+    </div></div>
+    <div class="two" style="grid-template-columns:1.25fr 1fr">
+      <div class="dp">
+        <div class="dp-bar"><span class="dp-dot dr"></span><span class="dp-dot dy"></span>
+          <span class="dp-dot dg2"></span><span class="dp-title">script.js</span></div>
+<div class="dp-code" style="font-size:16px;line-height:1.65">console.<span class="sf">log</span>(game.name);      <span class="cm">// Celeste</span>
+console.<span class="sf">log</span>(game[<span class="ss">'price'</span>]); <span class="cm">// 449</span>
+console.<span class="sf">log</span>(game.year);      <span class="cm">// undefined</span>
+
+game.price = <span class="sn">399</span>;              <span class="cm">// змінити</span>
+game.genre = <span class="ss">'платформер'</span>;     <span class="cm">// додати</span>
+<span class="sk">delete</span> game.inStock;           <span class="cm">// видалити</span>
+
+console.<span class="sf">log</span>(game);
+<span class="cm">// { name: 'Celeste', price: 399,</span>
+<span class="cm">//   genre: 'платформер' }</span></div>
+      </div>
+      <div>
+        <div class="hbox hm"><b>Змінити й додати</b> пишуться однаково: <span class="ic">game.ключ = значення</span>. Ключ був — замінить, не було — додасть</div>
+        <div class="hbox hr"><span class="ic">game.Name</span> — це <b>інший</b> ключ, його немає: <span class="ic">undefined</span>. Великі й малі літери важливі</div>
+        <div class="hbox hp"><span class="ic">const game</span> не дає замінити <b>весь</b> обʼєкт, а властивості міняти можна</div>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- ══════════ 8 ── ПЕРЕДБАЧ ══════════ -->
+  <section class="slide" id="s7"><div class="slide-inner">
+    <div class="sh" style="margin-bottom:14px"><div class="si">🔮</div><div>
+      <span class="label lo">Передбач</span>
+      <h2>Що виведе кожен фрагмент?</h2>
+    </div></div>
+    <div class="two" style="gap:16px">
+      <div class="card reveal" onclick="this.classList.toggle('open')" style="padding:14px 18px">
+        <div class="mono" style="font-size:15.5px;line-height:1.55;white-space:pre">const g = { name: 'Hades', price: 699 };
+g.price = g.price - 100;
+console.log(`${g.name}: ${g.price} грн`);</div>
+        <p class="rv-hint">Спершу вголос, потім клацни</p>
+        <div class="rv-body" style="margin-top:6px"><p><b>Hades: 599 грн</b> — праворуч від <span class="ic">=</span> стара ціна, ліворуч записуємо нову</p></div></div>
+      <div class="card cr reveal" onclick="this.classList.toggle('open')" style="padding:14px 18px">
+        <div class="mono" style="font-size:15.5px;line-height:1.55;white-space:pre">const g = { name: 'Hades', price: 699 };
+console.log(g.Price);
+console.log(g.year);</div>
+        <p class="rv-hint">Два рядки — що в кожному?</p>
+        <div class="rv-body" style="margin-top:6px"><p><b>undefined</b> і <b>undefined</b> — ключів <span class="ic">Price</span> і <span class="ic">year</span> немає. Червоного рядка теж немає</p></div></div>
+    </div>
+    <div class="card cp reveal mt" onclick="this.classList.toggle('open')" style="padding:12px 18px">
+      <div class="mono" style="font-size:15.5px;line-height:1.55;white-space:pre">const t = { name: 'Terraria' };
+t.price = 199;
+console.log(t);</div>
+      <p class="rv-hint">Скільки властивостей у t?</p>
+      <div class="rv-body" style="margin-top:6px"><p><b>{ name: 'Terraria', price: 199 }</b> — дві: ключа <span class="ic">price</span> не було, тож він додався</p></div></div>
+  </div></section>
+
+  <!-- ══════════ 9 ── ПРАКТИКА ⭐ ══════════ -->
+  <section class="slide" id="s8"><div class="slide-inner">
+    <div class="prac">
+      <div class="prac-h"><span class="badge">Практика · ⭐</span>
+        <span class="t">Одна гра — один обʼєкт</span><span class="tmr">8 хвилин</span></div>
+      <div class="two" style="gap:14px;grid-template-columns:1.05fr 1.25fr">
+      <div class="demo" style="margin-bottom:0"><span class="lbl">Приклад</span>
+        <div class="mono" style="font-size:15px;line-height:1.55;white-space:pre">const game = {
+  name: 'Celeste',
+  price: 449,
+  inStock: true
+};
+console.log(`${game.name} — ${game.price} грн`);
+// Celeste — 449 грн
+game.price = 399;
+console.log(game);</div></div>
+      <div class="solo"><span class="lbl">Тепер самостійно</span>
+        <ul>
+          <li>Папка <span class="ic">js-8/gamestore</span>, каркас — блок «Старт»: <a class="lnk" href="https://sv2627.github.io/sc/aplus/8-javascript/u12/kod.html">https://sv2627.github.io/sc/aplus/8-javascript/u12/kod.html</a></li>
+          <li>Обʼєкт <b>своєї</b> гри: <span class="ic">name</span>, <span class="ic">price</span>, <span class="ic">inStock</span></li>
+          <li>Рядок <span class="ic">Назва — ціна грн</span> через шаблонний рядок</li>
+          <li>Знижка: ціна на <b>100</b> менша — і той самий рядок ще раз</li>
+          <li>Додай <span class="ic">genre</span>, потім <span class="ic">console.log(game)</span> — властивостей стало 4?</li>
+          <li>Виведи <span class="ic">game.Name</span> з великої — що в консолі? Чому?</li>
+        </ul>
+      </div>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- ══════════ 10 ── МАСИВ ОБʼЄКТІВ ══════════ -->
+  <section class="slide" id="s9"><div class="slide-inner">
+    <div class="sh" style="margin-bottom:12px"><div class="si">📚</div><div>
+      <span class="label lm">Нове · масив обʼєктів</span>
+      <h2>Увесь каталог — масив, у якому кожен елемент — гра</h2>
+    </div></div>
+    <div class="two" style="grid-template-columns:1.15fr 1fr">
+      <div class="dp">
+        <div class="dp-bar"><span class="dp-dot dr"></span><span class="dp-dot dy"></span>
+          <span class="dp-dot dg2"></span><span class="dp-title">script.js</span></div>
+<div class="dp-code" style="font-size:15.5px;line-height:1.6"><span class="sk">const</span> games = [
+  { name: <span class="ss">'Celeste'</span>, price: <span class="sn">449</span>, inStock: <span class="sk">true</span> },
+  { name: <span class="ss">'Terraria'</span>, price: <span class="sn">199</span>, inStock: <span class="sk">true</span> },
+  { name: <span class="ss">'Hades'</span>, price: <span class="sn">699</span>, inStock: <span class="sk">false</span> },
+  { name: <span class="ss">'Stardew Valley'</span>, price: <span class="sn">319</span>, inStock: <span class="sk">true</span> }
+];
+console.<span class="sf">table</span>(games);</div>
+        <div class="dp-out con" style="padding:6px 12px 10px;white-space:normal"><b>Консоль · console.table</b>
+          <table class="ops s5" style="border-radius:6px">
+            <tr><th>(index)</th><th>name</th><th>price</th><th>inStock</th></tr>
+            <tr><td>0</td><td>'Celeste'</td><td>449</td><td>true</td></tr>
+            <tr><td>1</td><td>'Terraria'</td><td>199</td><td>true</td></tr>
+            <tr><td>2</td><td>'Hades'</td><td>699</td><td>false</td></tr>
+            <tr><td>3</td><td>'Stardew Valley'</td><td>319</td><td>true</td></tr>
+          </table></div>
+      </div>
+      <div>
+        <table class="ops">
+          <tr><th>Запис</th><th>Результат</th></tr>
+          <tr><td class="r" style="width:auto">games.length</td><td>4</td></tr>
+          <tr><td class="r" style="width:auto">games[1]</td><td>уся гра Terraria</td></tr>
+          <tr><td class="r" style="width:auto">games[1].name</td><td>'Terraria'</td></tr>
+          <tr><td class="r" style="width:auto">games[2].price</td><td>699</td></tr>
+        </table>
+        <div class="hbox hm">Спершу <b>номер</b> у масиві <span class="ic">[2]</span>, потім <b>крапка</b> і ключ <span class="ic">.price</span></div>
+        <div class="hbox hp">Між обʼєктами — кома, як між числами в масиві</div>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- ══════════ 11 ── ПЕРЕБІР ══════════ -->
+  <section class="slide" id="s10"><div class="slide-inner">
+    <div class="sh" style="margin-bottom:12px"><div class="si">🔄</div><div>
+      <span class="label lm">Перебір циклом</span>
+      <h2>games[i] — гра номер i, games[i].price — її ціна</h2>
+    </div></div>
+    <div class="two" style="grid-template-columns:1.5fr 1fr">
+      <div class="dp">
+        <div class="dp-bar"><span class="dp-dot dr"></span><span class="dp-dot dy"></span>
+          <span class="dp-dot dg2"></span><span class="dp-title">script.js</span></div>
+<div class="dp-code" style="font-size:15px;line-height:1.55"><span class="sk">for</span> (<span class="sk">let</span> i = <span class="sn">0</span>; i <span class="st">&lt;</span> games.length; i<span class="st">++</span>) {
+  console.<span class="sf">log</span>(<span class="ss">`${games[i].name} — ${games[i].price} грн`</span>);
+}
+
+<span class="sk">let</span> n = <span class="sn">0</span>;       <span class="cm">// лічильник</span>
+<span class="sk">let</span> total = <span class="sn">0</span>;   <span class="cm">// накопичувач</span>
+<span class="sk">for</span> (<span class="sk">let</span> i = <span class="sn">0</span>; i <span class="st">&lt;</span> games.length; i<span class="st">++</span>) {
+  <span class="sk">if</span> (games[i].inStock) {
+    n<span class="st">++</span>;
+    total <span class="st">+=</span> games[i].price;
+  }
+}
+console.<span class="sf">log</span>(n, total);</div>
+        <div class="dp-out con"><b>Консоль</b>Celeste — 449 грн
+Terraria — 199 грн
+Hades — 699 грн
+Stardew Valley — 319 грн
+3 967</div>
+      </div>
+      <div>
+        <div class="hbox hm">Цикл той самий, що з уроку 9. Нове лише <span class="ic">.name</span> і <span class="ic">.price</span> після <span class="ic">games[i]</span></div>
+        <div class="hbox hp"><span class="ic">inStock</span> уже <span class="ic">true</span> або <span class="ic">false</span> — його ставимо в <span class="ic">if</span> без порівняння</div>
+        <div class="hbox ho">Лічильник і накопичувач — з уроку 8. Порахували <b>3</b> гри в наявності на <b>967</b> грн</div>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- ══════════ 12 ── ПЕРЕДБАЧ ══════════ -->
+  <section class="slide" id="s11"><div class="slide-inner">
+    <div class="sh" style="margin-bottom:14px"><div class="si">🔮</div><div>
+      <span class="label lo">Передбач · той самий масив games</span>
+      <h2>Що виведе кожен рядок?</h2>
+    </div></div>
+    <div class="two" style="gap:14px">
+      <div class="card reveal" onclick="this.classList.toggle('open')" style="padding:14px 16px">
+        <div class="mono">console.log(games[0]);</div>
+        <p class="rv-hint">Число, рядок чи обʼєкт?</p>
+        <div class="rv-body"><p><b>{ name: 'Celeste', price: 449, inStock: true }</b> — увесь перший обʼєкт</p></div></div>
+      <div class="card cr reveal" onclick="this.classList.toggle('open')" style="padding:14px 16px">
+        <div class="mono">console.log(games.name);</div>
+        <p class="rv-hint">Чия назва?</p>
+        <div class="rv-body"><p><b>undefined</b> — у масиву немає ключа <span class="ic">name</span>, він є в кожній грі: <span class="ic">games[0].name</span></p></div></div>
+      <div class="card cp reveal" onclick="this.classList.toggle('open')" style="padding:14px 16px">
+        <div class="mono">console.log(games[3].price &gt; 300);</div>
+        <p class="rv-hint">true чи false?</p>
+        <div class="rv-body"><p><b>true</b> — Stardew Valley коштує 319</p></div></div>
+    <div class="card co reveal" onclick="this.classList.toggle('open')" style="padding:14px 16px">
+      <div class="mono" style="font-size:15.5px;line-height:1.55;white-space:pre">let s = 0;
+for (let i = 0; i &lt; games.length; i++) {
+  if (games[i].inStock === false) s += games[i].price;
+}
+console.log(s);</div>
+      <p class="rv-hint">Яке число?</p>
+      <div class="rv-body" style="margin-top:6px"><p><b>699</b> — немає в наявності лише Hades</p></div></div>
+    </div>
+  </div></section>
+
+  <!-- ══════════ 13 ── ПРАКТИКА ⭐⭐ ══════════ -->
+  <section class="slide" id="s12"><div class="slide-inner">
+    <div class="prac">
+      <div class="prac-h"><span class="badge">Практика · ⭐⭐</span>
+        <span class="t">Каталог і звіт</span><span class="tmr">9 хвилин</span></div>
+      <div class="two" style="gap:14px;grid-template-columns:1.12fr 1.18fr">
+      <div class="demo" style="margin-bottom:0"><span class="lbl">Приклад</span>
+        <div class="mono" style="font-size:14.5px;line-height:1.55;white-space:pre">const games = [
+  { name: 'Celeste', price: 449, inStock: true },
+  { name: 'Hades', price: 699, inStock: false }
+];
+console.table(games);
+for (let i = 0; i &lt; games.length; i++) {
+  console.log(`${games[i].name} — ${games[i].price} грн`);
+}</div></div>
+      <div class="solo"><span class="lbl">Тепер самостійно — під кодом ⭐</span>
+        <ul>
+          <li>Масив <span class="ic">games</span> з <b>5 ігор</b>, у кожної <span class="ic">name</span>, <span class="ic">price</span>, <span class="ic">inStock</span>. Хоча б одна — <span class="ic">false</span></li>
+          <li><span class="ic">console.table(games)</span> — таблиця з 5 рядків</li>
+          <li>Цикл: кожна гра рядком <span class="ic">Назва — ціна грн</span></li>
+          <li>Лічильник: <span class="ic">У наявності: 4</span> (твоє число)</li>
+          <li>Накопичувач: сума цін ігор у наявності</li>
+          <li>Найдорожча гра — назва: «рекорд» з уроку 11, порівнюй <span class="ic">.price</span></li>
+        </ul>
+      </div>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- ══════════ 14 ── ПОШУК ЗА НАЗВОЮ ══════════ -->
+  <section class="slide" id="s13"><div class="slide-inner">
+    <div class="sh" style="margin-bottom:14px"><div class="si">🔎</div><div>
+      <span class="label lm">Нове · пошук</span>
+      <h2>findGame: знайшли — одразу повертаємо гру</h2>
+    </div></div>
+    <div class="two" style="grid-template-columns:1.2fr 1fr">
+      <div class="dp">
+        <div class="dp-bar"><span class="dp-dot dr"></span><span class="dp-dot dy"></span>
+          <span class="dp-dot dg2"></span><span class="dp-title">script.js</span></div>
+<div class="dp-code" style="font-size:16px;line-height:1.65"><span class="sk">function</span> <span class="sf">findGame</span>(arr, title) {
+  <span class="sk">for</span> (<span class="sk">let</span> i = <span class="sn">0</span>; i <span class="st">&lt;</span> arr.length; i<span class="st">++</span>) {
+    <span class="sk">if</span> (arr[i].name <span class="st">===</span> title) {
+      <span class="sk">return</span> arr[i];   <span class="cm">// знайшли</span>
+    }
+  }
+  <span class="sk">return</span> <span class="sk">null</span>;       <span class="cm">// не знайшли</span>
+}
+
+<span class="sk">const</span> g = <span class="sf">findGame</span>(games, <span class="ss">'Terraria'</span>);
+console.<span class="sf">log</span>(g.price);   <span class="cm">// 199</span></div>
+      </div>
+      <div>
+        <div class="hbox hm"><span class="ic">return</span> <b>у циклі</b> тут навмисно: гру знайшли — далі шукати не треба. У сумі з уроку 10 так було б помилкою</div>
+        <div class="hbox hp"><span class="ic">return null</span> — <b>після</b> циклу: цикл пройшов увесь масив і нічого не знайшов. <span class="ic">null</span> — «нічого»</div>
+        <div class="hbox hr"><span class="ic">===</span> порівнює точно: <span class="ic">'terraria'</span> і <span class="ic">'Terraria'</span> — різні рядки</div>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- ══════════ 15 ── ПЕРЕДБАЧ ══════════ -->
+  <section class="slide" id="s14"><div class="slide-inner">
+    <div class="sh" style="margin-bottom:14px"><div class="si">🔮</div><div>
+      <span class="label lo">Передбач · findGame і той самий games</span>
+      <h2>Що поверне пошук?</h2>
+    </div></div>
+    <div class="two" style="gap:16px">
+      <div class="card reveal" onclick="this.classList.toggle('open')" style="padding:14px 18px">
+        <div class="mono">console.log(findGame(games, 'Hades'));</div>
+        <p class="rv-hint">Спершу вголос, потім клацни</p>
+        <div class="rv-body" style="margin-top:6px"><p><b>{ name: 'Hades', price: 699, inStock: false }</b> — увесь обʼєкт гри</p></div></div>
+      <div class="card cr reveal" onclick="this.classList.toggle('open')" style="padding:14px 18px">
+        <div class="mono">console.log(findGame(games, 'hades'));</div>
+        <p class="rv-hint">Знайде чи ні?</p>
+        <div class="rv-body" style="margin-top:6px"><p><b>null</b> — мала літера <span class="ic">h</span>, рядки не рівні</p></div></div>
+      <div class="card cp reveal" onclick="this.classList.toggle('open')" style="padding:14px 18px">
+        <div class="mono">console.log(findGame(games, 'Celeste').inStock);</div>
+        <p class="rv-hint">true чи false?</p>
+        <div class="rv-body" style="margin-top:6px"><p><b>true</b> — функція повернула гру, а від гри беремо <span class="ic">.inStock</span></p></div></div>
+      <div class="card co reveal" onclick="this.classList.toggle('open')" style="padding:14px 18px">
+        <div class="mono">console.log(findGame(games, 'Minecraft').price);</div>
+        <p class="rv-hint">Яке число?</p>
+        <div class="rv-body" style="margin-top:6px"><p>Червоний рядок: <b>Cannot read properties of null (reading 'price')</b> — у «нічого» немає ціни</p></div></div>
+    </div>
+  </div></section>
+
+  <!-- ══════════ 16 ── ПРАКТИКА ⭐⭐⭐ ══════════ -->
+  <section class="slide" id="s15"><div class="slide-inner">
+    <div class="prac">
+      <div class="prac-h"><span class="badge">Практика · ⭐⭐⭐</span>
+        <span class="t">Пошук і функції каталогу</span><span class="tmr">10 хвилин</span></div>
+      <div class="two" style="gap:14px;grid-template-columns:1.05fr 1.25fr">
+      <div class="demo" style="margin-bottom:0"><span class="lbl">Приклад — пошук</span>
+        <div class="mono" style="font-size:15px;line-height:1.55;white-space:pre">function findGame(arr, title) {
+  for (let i = 0; i &lt; arr.length; i++) {
+    if (arr[i].name === title) {
+      return arr[i];
+    }
+  }
+  return null;
+}
+console.log(findGame(games, 'Hades'));</div></div>
+      <div class="solo"><span class="lbl">Тепер самостійно — під кодом ⭐⭐</span>
+        <ul>
+          <li><span class="ic">findGame</span> для свого каталогу: перевір назву, яка є, і назву, якої немає</li>
+          <li><span class="ic">cheap(arr, limit)</span> — <b>новий масив</b> ігор, дешевших за <span class="ic">limit</span>. Виведи через <span class="ic">console.table</span></li>
+          <li><span class="ic">totalInStock(arr)</span> — повертає суму цін ігор у наявності</li>
+          <li><span class="ic">sale(arr, 10)</span> — знижка 10 % <b>усім</b> іграм: <span class="ic">Math.round(price * 0.9)</span>. Потім <span class="ic">console.table</span> ще раз</li>
+          <li>Після <span class="ic">sale</span> виклич <span class="ic">totalInStock</span> знову — сума менша?</li>
+        </ul>
+      </div>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- ══════════ 17 ── ВИПРАВ ══════════ -->
+  <section class="slide" id="s16"><div class="slide-inner">
+    <div class="sh" style="margin-bottom:12px"><div class="si">🔧</div><div>
+      <span class="label lo">Виправ · три помилки</span>
+      <h2>Мало бути «Celeste — 449 грн» і «Terraria — 199 грн»</h2>
+    </div></div>
+    <div class="two" style="grid-template-columns:1.35fr 1fr">
+      <div class="dp">
+        <div class="dp-bar"><span class="dp-dot dr"></span><span class="dp-dot dy"></span>
+          <span class="dp-dot dg2"></span><span class="dp-title">script.js · зламано навмисно</span></div>
+<div class="dp-code" style="font-size:14.5px"><span class="cm">1</span>  <span class="sk">const</span> games = [
+<span class="cm">2</span>    { name: <span class="ss">'Celeste'</span>, price: <span class="sn">449</span> },
+<span class="cm">3</span>    { name: <span class="ss">'Terraria'</span> price: <span class="sn">199</span> },
+<span class="cm">4</span>  ];
+<span class="cm">5</span>  <span class="sk">for</span> (<span class="sk">let</span> i = <span class="sn">0</span>; i <span class="st">&lt;=</span> games.length; i<span class="st">++</span>) {
+<span class="cm">6</span>    console.<span class="sf">log</span>(<span class="ss">`${games[i].name} — ${games[i].Price} грн`</span>);
+<span class="cm">7</span>  }</div>
+        <div class="dp-out con"><b>Консоль</b>SyntaxError: Unexpected identifier 'price'</div>
+      </div>
+      <div class="q3">
+        <div class="card cr reveal" onclick="this.classList.toggle('open')">
+          <h3>Помилка 1 — червоний рядок. Клацни</h3>
+          <div class="rv-body"><p><b>Рядок 3:</b> немає коми після <span class="ic">'Terraria'</span>. Має бути <span class="ic">name: 'Terraria', price: 199</span></p></div></div>
+        <div class="card cp reveal" onclick="this.classList.toggle('open')">
+          <h3>Помилка 2 — після виправлення 1. Клацни</h3>
+          <div class="rv-body"><p><b>Рядок 5:</b> <span class="ic">&lt;=</span> заходить на <span class="ic">games[2]</span> — його немає: <b>Cannot read properties of undefined</b>. Має бути <span class="ic">&lt;</span></p></div></div>
+        <div class="card co reveal" onclick="this.classList.toggle('open')">
+          <h3>Помилка 3 — «undefined грн». Клацни</h3>
+          <div class="rv-body"><p><b>Рядок 6:</b> <span class="ic">Price</span> з великої — такого ключа немає. Має бути <span class="ic">.price</span></p></div></div>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- ══════════ 18 ── ДОВІДНИК ══════════ -->
+  <section class="slide" id="s17"><div class="slide-inner">
+    <div class="sh" style="margin-bottom:12px"><div class="si">📌</div><div>
+      <span class="label lm">Довідник — на дошці, поки пишемо</span>
+      <h2>Обʼєкти на одному екрані</h2>
+    </div></div>
+    <div class="rf">
+      <div class="rf-c"><h4>створити</h4><pre>const game = {
+  name: 'Celeste',
+  price: 449,
+  inStock: true
+};</pre></div>
+      <div class="rf-c"><h4>прочитати</h4><pre>game.name       // 'Celeste'
+game['price']   // 449
+game.year       // undefined</pre></div>
+      <div class="rf-c"><h4>змінити · додати · видалити</h4><pre>game.price = 399;
+game.genre = 'платформер';
+delete game.inStock;</pre></div>
+      <div class="rf-c"><h4>масив обʼєктів</h4><pre>const games = [
+  { name: 'A', price: 100 },
+  { name: 'B', price: 200 }
+];
+games[1].name   // 'B'</pre></div>
+      <div class="rf-c"><h4>перебір</h4><pre>for (…) {
+  games[i].name
+}
+console.table(games);</pre></div>
+      <div class="rf-c"><h4>пошук</h4><pre>if (arr[i].name === title) {
+  return arr[i];
+}
+// після циклу:
+return null;</pre></div>
+    </div>
+    <div class="tip to mt"><span class="tip-ico">🔦</span>
+      <div>Бачиш <span class="ic">undefined</span> — перевір літери в ключі й чи є <span class="ic">[i]</span> перед крапкою. Бачиш <span class="ic">SyntaxError</span> — шукай пропущену кому або <span class="ic">=</span> замість <span class="ic">:</span></div></div>
+  </div></section>
+
+  <!-- ══════════ 19 ── БАНК ══════════ -->
+  <section class="slide" id="s18"><div class="slide-inner">
+    <div class="sh"><div class="si">🎒</div><div>
+      <span class="label lp">Зробив усе?</span>
+      <h2>Банк завдань — бери будь-яке</h2>
+    </div></div>
+    <div class="bank">
+      <div class="bk"><b>Найдешевша.</b> <span class="ic">cheapest(arr)</span> — повертає <b>гру</b>, а не ціну. Виведи її назву</div>
+      <div class="bk"><b>Без регістру.</b> Пошук, якому однаково <span class="ic">'hades'</span> чи <span class="ic">'Hades'</span>: <span class="ic">toLowerCase()</span> з обох боків</div>
+      <div class="bk"><b>Усі ключі.</b> <span class="ic">for (const k in games[0])</span> — виведи кожен ключ і його значення</div>
+      <div class="bk"><b>Нова гра.</b> <span class="ic">addGame(arr, name, price)</span> — <span class="ic">push</span> нового обʼєкта з <span class="ic">inStock: true</span></div>
+      <div class="bk"><b>Кошик.</b> Масив назв <span class="ic">['Hades', 'Celeste']</span> → сума цін через <span class="ic">findGame</span></div>
+      <div class="bk"><b>Лише в наявності.</b> <span class="ic">available(arr)</span> — новий масив без ігор з <span class="ic">inStock: false</span></div>
+      <div class="bk"><b>Розпродано.</b> <span class="ic">sellOut(arr, title)</span> — знаходить гру і ставить <span class="ic">inStock = false</span></div>
+      <div class="bk"><b>Звіт одним рядком.</b> «Ігор: 4, у наявності: 3, разом: 967 грн» — шаблонний рядок</div>
+    </div>
+    <div class="hbox hm mt">Усі вісім — тим, що вже було: цикл, масив, функція, і сьогоднішня крапка</div>
+  </div></section>
+
+  <!-- ══════════ 20 ── ЗДАЄМО ══════════ -->
+  <section class="slide" id="s19"><div class="slide-inner">
+    <div class="sh"><div class="si">📤</div><div>
+      <span class="label lm">Здаємо</span>
+      <h2>Підписати рівень і зберегти</h2>
+    </div></div>
+    <div class="two">
+      <div class="steps">
+        <div class="step"><span class="step-n">1</span>
+          <span class="step-t">Усі три практики — в одному <span class="ic">script.js</span>, під кожною функцією — тестовий виклик</span></div>
+        <div class="step"><span class="step-n">2</span>
+          <span class="step-t">У консолі <b>жодного червоного рядка</b> і жодного зайвого <span class="ic">undefined</span></span></div>
+        <div class="step"><span class="step-n">3</span>
+          <span class="step-t">Прізвище і рівень — <b>першими рядками</b> <span class="ic">script.js</span>, потім <span class="ic">Ctrl+S</span></span></div>
+      </div>
+      <div class="dp">
+        <div class="dp-bar"><span class="dp-dot dr"></span><span class="dp-dot dy"></span>
+          <span class="dp-dot dg2"></span><span class="dp-title">gamestore/script.js</span></div>
+        <div class="dp-code" style="font-size:15.5px;line-height:1.6"><span class="cm">// Урок 12 · Обʼєкти · каталог GameStore
+// Прізвище Імʼя · рівень ⭐⭐
+// обʼєкт · масив обʼєктів · лічильник</span>
+
+<span class="sk">const</span> games = [
+  { name: <span class="ss">'Celeste'</span>, price: <span class="sn">449</span>, … },
+  …
+];</div>
+      </div>
+    </div>
+    <p class="center mt" style="color:var(--faint);font-size:17px">Урок 14 · 14 грудня · Міні-проєкт II «Камінь–ножиці–папір»: старт</p>
+  </div></section>
+
+  <!-- ══════════ 21 ── ДОМАШНЄ ЗАВДАННЯ ══════════ -->
+  <section class="slide" id="s20"><div class="slide-inner">
+    <div class="sh" style="margin-bottom:12px"><div class="si">🏠</div><div>
+      <span class="label lo">Домашнє завдання · 10 хвилин</span>
+      <h2>Магазин ігор: допиши три рядки</h2>
+    </div></div>
+    <div class="hbox hm" style="margin-top:0">Заготовка — блок «Домашнє», кнопка «Скопіювати»:
+      <a class="lnk" href="https://sv2627.github.io/sc/aplus/8-javascript/u12/kod.html">https://sv2627.github.io/sc/aplus/8-javascript/u12/kod.html</a> ·
+      <strong>codepen.io</strong>, панель <b>JS</b>, кнопка <b>Console</b> ·
+      код — у <strong>Google Classroom · 8 клас</strong> до <strong>14 грудня</strong></div>
+    <div class="two" style="grid-template-columns:1.05fr 1fr;gap:16px;margin-top:10px">
+      <div class="steps" style="gap:8px">
+        <div class="step" style="padding:9px 15px"><span class="step-n">1</span><span class="step-t" style="font-size:16px">
+          <span class="ic">// ДОПИШИ ТУТ 1</span> — у циклі <span class="ic">showAll</span> виведи гру рядком <span class="ic">Назва — ціна грн</span>. Має бути 4 рядки, перший <span class="ic">Minecraft — 749 грн</span></span></div>
+        <div class="step" style="padding:9px 15px"><span class="step-n">2</span><span class="step-t" style="font-size:16px">
+          <span class="ic">// ДОПИШИ ТУТ 2</span> — у циклі <span class="ic">countInStock</span>: <span class="ic">if (arr[i].inStock) n++;</span>.
+          Має стати <span class="ic">У наявності: 3</span></span></div>
+        <div class="step" style="padding:9px 15px"><span class="step-n">3</span><span class="step-t" style="font-size:16px">
+          <span class="ic">// ДОПИШИ ТУТ 3</span> — у циклі <span class="ic">findGame</span>: якщо назва збігається — <span class="ic">return arr[i];</span>.
+          Має знайтися гра Cuphead, ціна 389</span></div>
+      </div>
+      <div class="dp">
+        <div class="dp-bar"><span class="dp-dot dr"></span><span class="dp-dot dy"></span>
+          <span class="dp-dot dg2"></span><span class="dp-title">заготовка · головне</span></div>
+<div class="dp-code" style="font-size:13.5px;line-height:1.42;padding:10px 14px"><span class="sk">const</span> shop = [
+  { name: <span class="ss">'Minecraft'</span>, price: <span class="sn">749</span>, inStock: <span class="sk">true</span> },
+  <span class="cm">// …ще три гри</span>
+];
+<span class="sk">function</span> <span class="sf">showAll</span>(arr) {
+  <span class="sk">for</span> (<span class="sk">let</span> i = <span class="sn">0</span>; i <span class="st">&lt;</span> arr.length; i<span class="st">++</span>) {
+    <span class="cm">// ДОПИШИ ТУТ 1</span>
+  }
+}
+<span class="cm">// countInStock — ДОПИШИ ТУТ 2</span>
+<span class="cm">// findGame — ДОПИШИ ТУТ 3</span>
+<span class="cm">// зараз: порожньо · У наявності: 0 · null</span></div>
+      </div>
+    </div>
+  </div></section>
+
+</div>
+
+<div id="nav">
+  <button class="nbtn" onclick="prev()">← Назад</button>
+  <div id="dots"></div>
+  <span id="ctr">1 / 1</span>
+  <button class="nbtn" onclick="next()">Далі →</button>
+</div>
+
+<script>
+const TOTAL = document.querySelectorAll('.slide').length;
+let cur = 0;
+
+const dotsEl = document.getElementById('dots');
+for (let i = 0; i < TOTAL; i++) {
+  const d = document.createElement('div');
+  d.className = 'dot' + (i === 0 ? ' on' : '');
+  d.title = 'Слайд ' + (i + 1);
+  d.onclick = () => goTo(i);
+  dotsEl.appendChild(d);
+}
+
+function goTo(n) {
+  const from = document.getElementById('s' + cur);
+  from.classList.remove('active');
+  from.classList.add('out');
+  setTimeout(() => from.classList.remove('out'), 450);
+  cur = Math.max(0, Math.min(TOTAL - 1, n));
+  document.getElementById('s' + cur).classList.add('active');
+  document.getElementById('progress').style.width = ((cur + 1) / TOTAL * 100) + '%';
+  document.getElementById('ctr').textContent = (cur + 1) + ' / ' + TOTAL;
+  document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('on', i === cur));
+}
+function next() { if (cur < TOTAL - 1) goTo(cur + 1); }
+function prev() { if (cur > 0) goTo(cur - 1); }
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); next(); }
+  if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); prev(); }
+  if (e.key === 'Home') { e.preventDefault(); goTo(0); }
+  if (e.key === 'End') { e.preventDefault(); goTo(TOTAL - 1); }
+  if (e.key === 'f' || e.key === 'F' || e.key === 'а' || e.key === 'А') {
+    document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+  }
+});
+
+let tx = 0, ty = 0;
+document.addEventListener('touchstart', e => {
+  tx = e.touches[0].clientX; ty = e.touches[0].clientY;
+}, {passive:true});
+document.addEventListener('touchend', e => {
+  const dx = tx - e.changedTouches[0].clientX;
+  const dy = ty - e.changedTouches[0].clientY;
+  if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy)) dx > 0 ? next() : prev();
+}, {passive:true});
+
+goTo(0);
+</script>
+</body>
+</html>

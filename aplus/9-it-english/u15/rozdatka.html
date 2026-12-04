@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Роздатка · IT-англійська · 9 клас · Урок 15</title>
+<!--
+  ────────────────────────────────────────────────────────────────
+  РОЗДАТКОВИЙ МАТЕРІАЛ · 80 % площі — робота олівцем
+  Курс          IT-англійська (Cambridge Lower Secondary Computing 0860)
+  Клас          9
+  Урок          15 / 36 · 10.12.2026
+  Тема          Compiler and interpreter · Компілятор і інтерпретатор
+  Ціль          9CS.04
+  Видається     У КІНЦІ уроку: на уроці працюють зі слайдів і на листочку.
+                Аркуш = сховище + домашнє завдання (блок унизу; те саме — dz.html).
+  ────────────────────────────────────────────────────────────────
+  ⛔ ДЖЕРЕЛО — `0860 Computing Stage 9 Scheme of Work.docx`, юніт 9.3, блок
+     9CS.04. Resources: «cards containing features of compilers and
+     interpreters» — завд. 3 (4 картки схеми + 2 дослівно з її відповідей);
+     демо «runs up to the point where the error occurs … will not run with a
+     compiler» — завд. 2 (програма наша, помилка `pirnt`, перевірено python3:
+     7, 10, далі NameError у рядку 5). Завд. 4 — наші ситуації на ознаках схеми.
+  ────────────────────────────────────────────────────────────────
+  ДРУК          A4 книжкова · чорно-біло · Ctrl+P → «Зберегти як PDF»
+                Поля «За замовчуванням», фонову графіку НЕ вмикати
+  ПРАВИЛО       Жодного сірого тексту й жодних сірих заливок.
+  ОБСЯГ         Рівно одна сторінка A4.
+  ────────────────────────────────────────────────────────────────
+-->
+<style>
+@page { size: A4 portrait; margin: 12mm 14mm; }
+:root{
+  --line: 2px solid #000;
+  --thin: 1px solid #000;
+  --f: 'PT Sans', 'Arial', 'Helvetica Neue', Helvetica, sans-serif;
+  --fm: 'Courier New', 'DejaVu Sans Mono', monospace;
+}
+*{box-sizing:border-box; margin:0; padding:0}
+html,body{background:#fff; color:#000}
+body{font-family:var(--f); font-size:12.5pt; line-height:1.22}
+.page{width:210mm; min-height:297mm; margin:0 auto; padding:12mm 14mm; background:#fff;
+      display:flex; flex-direction:column}
+
+.hd{border-bottom:4px solid #000; padding-bottom:1.6mm; margin-bottom:2mm}
+.hd .meta{font-family:var(--fm); font-size:9.5pt; font-weight:700;
+  text-transform:uppercase; letter-spacing:.6px; margin-bottom:1mm;
+  display:flex; align-items:flex-end; gap:4mm}
+.hd .meta i{font-style:normal; flex:1; border-bottom:var(--thin); text-align:left}
+.hd h1{font-size:16.5pt; line-height:1.08; font-weight:800; letter-spacing:-.2px}
+
+/* ─── довідка: єдиний стиснутий блок ─── */
+.ref{border:3px solid #000; padding:1.3mm 2mm; margin-bottom:1.8mm}
+.ref h2{font-size:9.5pt; font-weight:800; text-transform:uppercase; letter-spacing:1px;
+  margin-bottom:.8mm}
+.ref p.rh{font-weight:800; text-transform:uppercase; letter-spacing:.5px; font-size:8.8pt}
+.ref .cols{display:grid; grid-template-columns:1fr 1fr 1fr; gap:3.4mm}
+.ref p{font-size:9.2pt; line-height:1.16; margin-bottom:.4mm}
+.ref b{font-weight:800}
+.ref code{font-family:var(--fm); font-weight:700; font-size:9.2pt}
+
+/* ─── завдання ─── */
+.b{margin-bottom:1.4mm; break-inside:avoid}
+.b > h2, .b > div > h2{font-size:11pt; font-weight:800; text-transform:uppercase; letter-spacing:.7px;
+  border-bottom:var(--line); padding-bottom:.4mm; margin-bottom:1.2mm}
+.b h2 .tag{float:right; margin-left:4mm; font-family:var(--fm); font-size:9.5pt; letter-spacing:0; font-weight:700}
+.two{display:grid; grid-template-columns:1fr 1fr; gap:5mm; align-items:start}
+.two.k64{grid-template-columns:1.4fr 1fr}
+.two.k46{grid-template-columns:1fr 1.4fr}
+code{font-family:var(--fm); font-weight:700; font-size:.95em}
+.q{font-size:11pt; line-height:1.22; margin-bottom:.8mm}
+
+/* лінійки для письма */
+.ln{border-bottom:var(--thin); height:7mm}
+.ln.s{height:6.2mm}
+
+/* таблиці */
+table.t{width:100%; border-collapse:collapse}
+table.t td,table.t th{border:var(--thin); padding:1.5mm 1.8mm; font-size:10.5pt; text-align:left}
+table.t th{font-size:9.5pt; text-transform:uppercase; letter-spacing:.6px; font-weight:800}
+table.t td.a{width:26mm; text-align:center}
+table.t td.m{font-family:var(--fm); font-weight:700}
+
+/* словник із порожньою колонкою */
+table.voc{width:100%; border-collapse:collapse}
+table.voc td{border-bottom:var(--thin); padding:1.4mm 0; font-size:11pt; vertical-align:bottom}
+table.voc td.en{width:46%; font-family:var(--fm); font-weight:700; padding-right:2mm}
+
+.ft{border-top:var(--line); margin-top:auto; padding-top:1.6mm; font-family:var(--fm);
+  font-size:9.5pt; font-weight:700; display:flex; justify-content:space-between; gap:4mm}
+.shelter{background:#000; color:#fff; padding:1mm 2.5mm; margin-bottom:1.8mm;
+  font-size:10.5pt; font-weight:800; text-transform:uppercase; letter-spacing:1px}
+
+@media screen{body{background:#d8d8d8; padding:16px 0}
+  .page{box-shadow:0 2px 14px rgba(0,0,0,.3)}}
+@media print{html,body{background:#fff !important; -webkit-print-color-adjust:exact;
+  print-color-adjust:exact} body{padding:0}
+  .page{width:auto; min-height:0; margin:0; padding:0; box-shadow:none}
+  .b{break-inside:avoid}}
+/* ─── блок-схеми й рамки для малювання ─── */
+.fcs{display:block; height:auto; color:#000}
+.shp{display:grid; grid-template-columns:1fr 1fr; gap:.6mm 2mm; text-align:center}
+.shp .fcs{height:7mm; width:auto; margin:0 auto}
+.shp span{font-family:var(--fm); font-weight:700; font-size:8.3pt; display:block}
+.box{border:var(--line); position:relative; padding:1mm 1.6mm}
+.box .ex{font-family:var(--fm); font-weight:700; font-size:9.5pt; white-space:nowrap}
+code{white-space:nowrap}
+pre.c{font-family:var(--fm); font-weight:700; font-size:10.5pt; line-height:1.3; white-space:pre; border:var(--thin); padding:1mm 2mm; margin-bottom:1mm}
+.chk{display:inline-block; width:3.6mm; height:3.6mm; border:1.5px solid #000; vertical-align:-.6mm; margin:0 1mm 0 2.5mm}
+.fc3 .fcs{width:100%}
+table.t td.m{white-space:nowrap; font-size:9.6pt}
+/* ─── ДОДАНО ДЛЯ УРОКУ 10 ─── */
+.ref pre.c{font-size:8.6pt; line-height:1.2; padding:.6mm 1.4mm; margin:0 0 .6mm}
+.cl{display:grid; grid-template-columns:7mm 1fr; align-items:end}
+.cl .ln.s{height:6.4mm}
+.ref .cols{grid-template-columns:1.1fr .85fr 1.25fr; gap:2.6mm}
+.ref pre.c{white-space:pre}
+.cl span{font-family:var(--fm); font-weight:700; font-size:9.5pt}
+/* ─── ДОДАНО ДЛЯ УРОКУ 11 (таблиця масиву) ─── */
+table.arr{border-collapse:collapse; margin-top:.6mm}
+table.arr td,table.arr th{border:var(--thin); padding:1mm 3mm; font-family:var(--fm); font-weight:700; font-size:10pt; text-align:center}
+/* ─── ДОДАНО ДЛЯ УРОКУ 14: блок-схеми підпрограм ─── */
+.fcm{display:block; width:100%; height:auto; color:#000}
+.ref .fcm{max-height:34mm; width:auto; margin:0 auto}
+.fcb .fcm{max-height:41mm; width:auto; margin:0 auto}
+.draw{border:var(--line); height:58mm}
+/* ─── ДОДАНО ДЛЯ УРОКУ 15: ознаки C · I · B ─── */
+table.t td.k{width:11mm; text-align:center}
+table.t.cib td{padding:1.1mm 1.8mm}
+table.t th.k{width:11mm; text-align:center}
+.cl3{display:grid; grid-template-columns:auto 1fr; gap:0 2mm; align-items:end}
+.cl3 span{font-family:var(--fm); font-weight:700; font-size:9.5pt; padding-bottom:.6mm}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="hd">
+    <div class="meta"><span>IT-англійська &#183; 9 клас &#183; Урок 15 / 36 &#183; 10 грудня</span>
+      <span>Ім&#39;я</span><i></i></div>
+    <h1>Compiler and interpreter &#183; компілятор і інтерпретатор</h1>
+  </div>
+
+  <div class="ref">
+    <h2>Help sheet &#183; translators</h2>
+    <div class="cols" style="grid-template-columns:1fr 1fr 1fr">
+      <div>
+        <p class="rh">Translator</p>
+        <p>A computer needs instructions in <b>binary</b>.</p>
+        <p>A translator <b>converts</b> high-level language to low-level language. It also checks for <b>syntax errors</b>.</p>
+      </div>
+      <div>
+        <p class="rh">Compiler</p>
+        <p>checks <b>all the code</b> and reports all errors</p>
+        <p>will <b>not run</b> if there are any syntax errors</p>
+        <p>creates an <b>executable file</b> (<code>.exe</code>)</p>
+      </div>
+      <div>
+        <p class="rh">Interpreter</p>
+        <p>translates <b>one statement</b> at a time</p>
+        <p>runs <b>until it finds</b> an error, and then stops</p>
+        <p>no executable file &#8212; interpreted <b>each time</b></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="shelter">Далі &#8212; олівцем. Комп&#39;ютер не потрібен, можна в сховищі</div>
+
+  <div class="b two k46">
+    <div>
+      <h2>1 &#183; Словник</h2>
+      <table class="voc">
+        <tr><td class="en" style="width:58%">translator</td><td></td></tr>
+        <tr><td class="en">compiler</td><td></td></tr>
+        <tr><td class="en">interpreter</td><td></td></tr>
+        <tr><td class="en">executable file</td><td></td></tr>
+        <tr><td class="en">to convert</td><td></td></tr>
+        <tr><td class="en">machine code</td><td></td></tr>
+        <tr><td class="en">statement</td><td></td></tr>
+      </table>
+    </div>
+    <div>
+      <h2>2 &#183; Where does it stop?</h2>
+      <pre class="c">1  a = 5
+2  b = 2
+3  print(a + b)
+4  print(a * b)
+5  pirnt("Done")</pre>
+      <p class="q">а) In which line is the error? <span style="display:inline-block;width:14mm;border-bottom:var(--thin)"></span></p>
+      <p class="q">б) An <b>interpreter</b> runs it. Write the whole output:</p>
+      <div class="ln s"></div><div class="ln s"></div>
+      <p class="q" style="margin-top:1mm">в) A <b>compiler</b> translates it. What happens? Full sentence:</p>
+      <div class="ln s"></div>
+    </div>
+  </div>
+
+  <div class="b">
+    <h2>3 &#183; Only a compiler, only an interpreter or both? <span class="tag">tick one: C &#183; I &#183; B</span></h2>
+    <table class="t cib">
+      <tr><th>Feature</th><th class="k">C</th><th class="k">I</th><th class="k">B</th></tr>
+      <tr><td>creates an executable file</td><td class="k"></td><td class="k"></td><td class="k"></td></tr>
+      <tr><td>translates high-level language to low-level language</td><td class="k"></td><td class="k"></td><td class="k"></td></tr>
+      <tr><td>will not run if there are any syntax errors</td><td class="k"></td><td class="k"></td><td class="k"></td></tr>
+      <tr><td>will run until it finds a syntax error, and then stops</td><td class="k"></td><td class="k"></td><td class="k"></td></tr>
+      <tr><td>translates just one statement into machine code at a time</td><td class="k"></td><td class="k"></td><td class="k"></td></tr>
+      <tr><td>checks all the code and reports all errors</td><td class="k"></td><td class="k"></td><td class="k"></td></tr>
+    </table>
+  </div>
+
+  <div class="b">
+    <h2>4 &#183; Which translator? <span class="tag">We need a &#8230; because &#8230;</span></h2>
+    <p class="q">&#9733; You sell your game. Other people must not see or edit your code.</p>
+    <div class="ln"></div>
+    <p class="q" style="margin-top:1mm">&#9733;&#9733; You test a new program. You want to see which lines work before the error.</p>
+    <div class="ln"></div>
+    <p class="q" style="margin-top:1mm">&#9733;&#9733;&#9733; How does a compiler differ from an interpreter? Two sentences.</p>
+    <div class="ln"></div><div class="ln"></div>
+  </div>
+
+  <div class="b">
+    <h2>Домашнє завдання &#183; до 17 грудня<span class="tag">10 хв &#183; відповіді повідомленням</span></h2>
+    <p class="q"><b>1</b> &#183; Повним реченням англійською: <i>What does a translator do?</i></p>
+    <p class="q"><b>2</b> &#183; Програма зі сторінки ДЗ, помилка в рядку 3: що виведе <b>interpreter</b>? Що буде з <b>compiler</b>?</p>
+    <p class="q"><b>3</b> &#183; Чотири ознаки зі сторінки ДЗ: біля кожної <b>C</b>, <b>I</b> або <b>B</b>.</p>
+  </div>
+
+  <div class="ft">
+    <span>IT-англійська &#183; 9 клас &#183; 9CS.04</span>
+    <span>Урок 15 &#183; 10.12.2026</span>
+  </div>
+
+</div>
+</body>
+</html>

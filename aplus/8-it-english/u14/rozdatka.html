@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Роздатка · IT-англійська · 8 клас · Урок 14</title>
+<!--
+  ────────────────────────────────────────────────────────────────
+  РОЗДАТКОВИЙ МАТЕРІАЛ · 80 % площі — робота олівцем
+  Курс          IT-англійська (Cambridge Lower Secondary Computing 0860)
+  Клас          8
+  Урок          14 / 36 · 09.12.2026
+  Тема          Test plan and test data · План тестування і дані для нього
+  Ціль          8P.08 · 8P.09 · 8P.10
+  ────────────────────────────────────────────────────────────────
+  ⚠️ Роздається В КІНЦІ уроку (правило 24.09.2026): на уроці всі
+     завдання на слайдах. Аркуш — сховище + ДЗ.
+  ⚠️ МАТЕРІАЛ — схема Stage 8, Unit 8.3, блок 8P.10 / 8P.09 / 8P.08.
+     Reference — «Why do we need to test programs?» (відповідь схеми),
+              п'ять стовпчиків test table, «range of data» (схема)
+     Task 1 — слова зі слайда Vocabulary уроку 14 (не ті, що в ДЗ)
+     Task 2 — програма схеми з number < 10; числа 4, 10, 0, 9 — наші
+     Task 3 — тест-таблиця схеми, рядки 1, 10, 11, -100 зі схеми
+     Task 4 — ⭐⭐⭐ питання обговорення схеми
+     ДЗ — текст зі слайда 20.
+  ────────────────────────────────────────────────────────────────
+  ДРУК          A4 книжкова · чорно-біло · Ctrl+P → «Зберегти як PDF»
+                Поля «За замовчуванням», фонову графіку НЕ вмикати
+  ПРАВИЛО       Жодного сірого тексту й жодних сірих заливок.
+  ОБСЯГ         Рівно одна сторінка A4.
+  ────────────────────────────────────────────────────────────────
+-->
+<style>
+@page { size: A4 portrait; margin: 10mm 12mm; }
+:root{
+  --line: 2px solid #000;
+  --thin: 1px solid #000;
+  --f: 'PT Sans', 'Arial', 'Helvetica Neue', Helvetica, sans-serif;
+  --fm: 'Courier New', 'DejaVu Sans Mono', monospace;
+}
+*{box-sizing:border-box; margin:0; padding:0}
+html,body{background:#fff; color:#000}
+body{font-family:var(--f); font-size:12pt; line-height:1.2}
+.page{width:210mm; min-height:297mm; margin:0 auto; padding:10mm 12mm; background:#fff;
+      display:flex; flex-direction:column}
+
+.hd{border-bottom:4px solid #000; padding-bottom:1.4mm; margin-bottom:1.8mm}
+.hd .meta{font-family:var(--fm); font-size:9pt; font-weight:700;
+  text-transform:uppercase; letter-spacing:.6px; margin-bottom:.8mm;
+  display:flex; align-items:flex-end; gap:4mm}
+.hd .meta i{font-style:normal; flex:1; border-bottom:var(--thin); text-align:left}
+.hd h1{font-size:15.5pt; line-height:1.06; font-weight:800; letter-spacing:-.2px}
+
+.ref{border:3px solid #000; padding:1.2mm 2mm; margin-bottom:1.6mm}
+.ref h2{font-size:9pt; font-weight:800; text-transform:uppercase; letter-spacing:1px;
+  margin-bottom:.6mm}
+.ref .cols{display:grid; grid-template-columns:1fr 1fr 1.15fr; gap:3mm}
+.ref p{font-size:8.8pt; line-height:1.14; margin-bottom:.3mm}
+.ref p.rh{font-weight:800; text-transform:uppercase; letter-spacing:.5px; font-size:8.4pt}
+.ref b{font-weight:800}
+.ref code{font-family:var(--fm); font-weight:700; font-size:8.8pt}
+
+.b{margin-bottom:1.2mm; break-inside:avoid}
+.b h2{font-size:10.5pt; font-weight:800; text-transform:uppercase; letter-spacing:.7px;
+  border-bottom:var(--line); padding-bottom:.3mm; margin-bottom:1mm}
+.b h2 .tag{float:right; margin-left:4mm; font-family:var(--fm); font-size:9pt; letter-spacing:0; font-weight:700}
+code{font-family:var(--fm); font-weight:700; font-size:.95em}
+.q{font-size:10.2pt; line-height:1.2; margin-bottom:.6mm}
+.ln{border-bottom:var(--thin); height:6mm}
+.ln.s{height:5.2mm}
+
+/* ─── СХЕМИ ─── */
+.fcs{display:grid; grid-template-columns:1fr 1fr 1fr; gap:3mm}
+.fcbox{border:var(--thin); padding:1.4mm 1.6mm}
+.fcbox .t{font-family:var(--fm); font-size:8.6pt; font-weight:800;
+  text-transform:uppercase; letter-spacing:.5px; margin-bottom:.8mm; text-align:center}
+.fc{display:flex; flex-direction:column; align-items:center; font-family:var(--fm);
+  font-size:8.6pt; line-height:1.2}
+.fc .n{border:var(--thin); padding:.9mm 1.4mm; text-align:center; min-width:30mm}
+.fc .n.io{transform:skewX(-12deg)}
+.fc .n.io span{display:inline-block; transform:skewX(12deg)}
+.fc .n.dec{border:2px solid #000; font-weight:800; padding:1.4mm 1.4mm}
+.fc .a{padding:.5mm 0; font-size:9pt}
+.fc .sp{display:flex; gap:2mm; align-items:flex-start; width:100%; justify-content:center}
+.fc .br{display:flex; flex-direction:column; align-items:center}
+.fc .lb{font-size:7.6pt; font-weight:800; padding:.3mm 0}
+.fcans{margin-top:1mm}
+.fcans .r{display:flex; align-items:flex-end; gap:1.5mm; font-size:9pt; margin-bottom:.6mm}
+.fcans .r b{font-family:var(--fm); flex-shrink:0; font-size:8.6pt}
+.fcans .r u{text-decoration:none; border-bottom:var(--thin); flex:1; height:4.4mm}
+
+/* ─── ПСЕВДОКОД ─── */
+.pcs{display:grid; grid-template-columns:1fr 1fr 1fr; gap:3mm}
+pre.pc{font-family:var(--fm); font-size:8.8pt; line-height:1.3; border:var(--thin);
+  padding:1.2mm 1.6mm; white-space:pre-wrap; font-weight:700; min-height:26mm}
+
+table.t{width:100%; border-collapse:collapse}
+table.t td,table.t th{border:var(--thin); padding:1.2mm 1.4mm; font-size:9.6pt; text-align:left}
+table.t th{font-size:8.8pt; text-transform:uppercase; letter-spacing:.5px; font-weight:800}
+table.t td.a{width:34mm}
+table.t td.m{font-family:var(--fm); font-weight:700}
+table.t td.w{height:8mm}
+
+table.voc{width:100%; border-collapse:collapse}
+table.voc td{border-bottom:var(--thin); padding:1.2mm 0; font-size:10pt; vertical-align:bottom}
+table.voc td.en{width:54%; font-family:var(--fm); font-weight:700; padding-right:2mm}
+
+.two{display:grid; grid-template-columns:1fr 1fr; gap:4mm; align-items:start}
+.two.k46{grid-template-columns:1fr 1.3fr}
+
+.ft{border-top:var(--line); margin-top:auto; padding-top:1.4mm; font-family:var(--fm);
+  font-size:9pt; font-weight:700; display:flex; justify-content:space-between; gap:4mm}
+.shelter{background:#000; color:#fff; padding:.9mm 2.5mm; margin-bottom:1.6mm;
+  font-size:10pt; font-weight:800; text-transform:uppercase; letter-spacing:1px}
+
+/* ─── ДОДАНО ДЛЯ УРОКУ 4: рядки під запис алгоритму ─── */
+.wl{border-bottom:var(--thin); height:6.4mm; font-size:10pt; display:flex; align-items:flex-end}
+.alg{border:var(--thin); padding:1.2mm 1.8mm}
+u.fill{text-decoration:none; display:inline-block; border-bottom:var(--thin); width:22mm; height:4mm}
+u.fill.w{width:60mm}
+.ln b{font-size:9pt}
+
+/* ─── ДОДАНО ДЛЯ УРОКУ 5: порожні рамки схеми декомпозиції ─── */
+.dg{display:grid; grid-template-columns:1fr 1fr 1fr; gap:2mm; margin-top:1mm}
+.dg div{border:var(--thin); height:7.5mm}
+.dg-top{border:2px solid #000; text-align:center; font-family:var(--fm); font-weight:800;
+  font-size:9.6pt; padding:.8mm; width:40mm; margin:0 auto}
+
+@media screen{body{background:#d8d8d8; padding:16px 0}
+  .page{box-shadow:0 2px 14px rgba(0,0,0,.3)}}
+@media print{html,body{background:#fff !important; -webkit-print-color-adjust:exact;
+  print-color-adjust:exact} body{padding:0}
+  .page{width:auto; min-height:0; margin:0; padding:0; box-shadow:none}
+  .b{break-inside:avoid}}
+/* ─── ДОДАНО ДЛЯ УРОКУ 9 ─── */
+pre.py{font-family:var(--fm); font-size:9.4pt; line-height:1.28; border:var(--thin);
+  padding:1.2mm 1.8mm; white-space:pre; font-weight:700}
+.ref pre.py{font-size:8.4pt; padding:.8mm 1.4mm}
+.box{border:var(--line); min-height:37mm; padding:1.2mm 2mm}
+/* ─── ДОДАНО ДЛЯ УРОКУ 10 ─── */
+table.t td.w{height:6.4mm}
+/* ─── ДОДАНО ДЛЯ УРОКУ 11: таблиці істинності ─── */
+.tts{display:grid; grid-template-columns:1.15fr 1.1fr .75fr; gap:2.4mm; align-items:start}
+table.tt{width:100%; border-collapse:collapse}
+table.tt td,table.tt th{border:var(--thin); padding:.9mm 1.2mm; font-size:9.8pt; text-align:center; font-family:var(--fm); font-weight:700}
+table.tt th{font-size:8.2pt; white-space:nowrap; padding:.9mm .8mm}
+table.tt td.w{width:40%}
+table.tt td{height:8mm}
+.page .b .wl{height:8.4mm}
+table.voc td{padding:2.2mm 0}
+.ln.s{height:6.6mm}
+/* ─── ДОДАНО ДЛЯ УРОКУ 12 ─── */
+.bp{display:grid; grid-template-columns:1fr auto; gap:1.4mm 3mm; font-size:10.2pt; align-items:end}
+.bp .o{font-family:var(--fm); font-weight:800; white-space:nowrap}
+.ref .cols{grid-template-columns:1fr 1.3fr 1.05fr}
+/* ─── ДОДАНО ДЛЯ УРОКУ 14: тест-таблиця під запис ─── */
+table.t td.w{height:5.8mm}
+.page .b .wl{height:7.6mm}
+.ln.s{height:5.8mm}
+table.t td.c{text-align:center; font-family:var(--fm); font-weight:700}
+.yn{display:grid; grid-template-columns:1fr auto; gap:1mm 3mm; font-size:10.2pt; align-items:end}
+.yn .o{font-family:var(--fm); font-weight:800; white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="hd">
+    <div class="meta"><span>IT-English &#183; 8 клас &#183; Lesson 14 / 36</span>
+      <span>Name</span><i></i></div>
+    <h1>Test plan and test data &#183; План тестування і дані для нього</h1>
+  </div>
+
+  <div class="ref">
+    <h2>Reference</h2>
+    <div class="cols">
+      <div>
+        <p class="rh">Why do we test programs?</p>
+        <p>To make sure that they <b>work</b>; to check there are <b>no errors</b>; to check that they give suitable responses to <b>unexpected input</b>.</p>
+      </div>
+      <div>
+        <p class="rh">Test table</p>
+        <p><b>Test number</b> &#8212; номер &#183; <b>Description</b> &#8212; опис &#183; <b>Input data</b> &#8212; що вводимо &#183;
+          <b>Expected result</b> &#8212; що <b>має</b> вивести &#183; <b>Actual result</b> &#8212; що <b>вивела</b></p>
+      </div>
+      <div>
+        <p class="rh">Range of data</p>
+        <p>One or two tests are not sufficient: a program may work with one input but not any other inputs. Not every possibility can be tested.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="shelter">Далі &#8212; олівцем. Комп&#39;ютер не потрібен, можна в сховищі</div>
+
+  <div class="b two k46">
+    <div>
+      <h2>Task 1 &#183; Vocabulary</h2>
+      <p class="q">Напиши переклад українською.</p>
+      <table class="voc">
+        <tr><td class="en">description</td><td></td></tr>
+        <tr><td class="en">unexpected input</td><td></td></tr>
+        <tr><td class="en">inclusive</td><td></td></tr>
+        <tr><td class="en">to be accepted</td><td></td></tr>
+        <tr><td class="en">sufficient</td><td></td></tr>
+      </table>
+    </div>
+    <div>
+      <h2>Task 2 &#183; Will this test find the error?</h2>
+      <pre class="py">if number &gt;= 1 and number &lt; 10:
+  print("Success")
+else:
+  print("Wrong")</pre>
+      <p class="q" style="margin-top:1mm">Програма має прийняти числа від 1 до 10 включно. Обведи <b>Yes</b> або <b>No</b>.</p>
+      <div class="yn">
+        <span>а) We test it only with 4.</span><span class="o">Yes &#160; No</span>
+        <span>б) We test it only with 10.</span><span class="o">Yes &#160; No</span>
+        <span>в) We test it only with 0.</span><span class="o">Yes &#160; No</span>
+        <span>г) We test it only with 9.</span><span class="o">Yes &#160; No</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="b">
+    <h2>Task 3 &#183; Complete the test table</h2>
+    <p class="q">Та сама програма. <b>Expected</b> &#8212; що має вивести, <b>Actual</b> &#8212; що виведе цей код: <b>Success</b> чи <b>Wrong</b>.</p>
+    <table class="t">
+      <tr><th style="width:15mm">Test</th><th>Description</th><th style="width:22mm">Input data</th><th style="width:36mm">Expected result</th><th style="width:36mm">Actual result</th></tr>
+      <tr><td class="c">1</td><td>Testing if 1 is accepted</td><td class="c">1</td><td class="w"></td><td class="w"></td></tr>
+      <tr><td class="c">2</td><td>Testing if 10 is accepted</td><td class="c">10</td><td class="w"></td><td class="w"></td></tr>
+      <tr><td class="c">3</td><td>Testing if 11 is accepted</td><td class="c">11</td><td class="w"></td><td class="w"></td></tr>
+      <tr><td class="c">4</td><td>&#9733;&#9733; Testing if negative numbers are accepted</td><td class="c">-100</td><td class="w"></td><td class="w"></td></tr>
+    </table>
+    <div class="wl" style="margin-top:1mm">&#9733;&#9733; Which test number found the error? &#160;<u class="fill" style="width:12mm"></u></div>
+  </div>
+
+  <div class="b">
+    <h2>Task 4 &#183; &#9733;&#9733;&#9733; Answer in English</h2>
+    <p class="q">Why should you test a program using a range of data?</p>
+    <div class="wl"></div>
+    <div class="wl"></div>
+  </div>
+
+  <div class="b">
+    <h2>Домашнє завдання &#183; до 16 грудня<span class="tag">10 хв</span></h2>
+    <p class="q">Відповіді &#8212; повідомленням на платформі.</p>
+    <div class="two" style="grid-template-columns:1fr 1.15fr">
+      <div>
+        <p class="q"><b>1</b> &#183; Переклади українською: test plan &#183; test data &#183; expected result &#183;
+          actual result &#183; range of data</p>
+        <div class="ln s"></div><div class="ln s"></div>
+        <p class="q" style="margin-top:.8mm"><b>3</b> &#183; Це правда? Напиши <b>T</b> (true &#8212; так, правда)
+          або <b>F</b> (false &#8212; ні, неправда).</p>
+        <p class="q">a) It is sufficient to test a program with one example of test data. &#160;<u class="fill" style="width:9mm"></u></p>
+        <p class="q">b) Testing checks that a program gives suitable responses to unexpected input. &#160;<u class="fill" style="width:9mm"></u></p>
+        <p class="q">c) Every possibility can be tested. &#160;<u class="fill" style="width:9mm"></u></p>
+      </div>
+      <div>
+        <p class="q"><b>2</b> &#183; Напиши <b>Expected result</b> &#8212; Success чи Wrong &#8212; для тестів 1 &#183; 10 &#183; 11 &#183; -5.</p>
+        <pre class="py" style="font-size:8.4pt">number = int(input("Enter a number between 1 and 10 inclusive"))
+if number &gt;= 1 and number &lt;= 10:
+  print("Success")
+else:
+  print("Wrong")</pre>
+        <div class="ln s"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ft">
+    <span>IT-English &#183; 8 клас &#183; Unit 8.3 Programming</span>
+    <span>Lesson 14 &#183; 09.12.2026</span>
+  </div>
+
+</div>
+</body>
+</html>

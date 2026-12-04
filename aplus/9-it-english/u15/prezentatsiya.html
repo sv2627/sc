@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Compiler and interpreter · IT-англійська · 9 клас · Урок 15</title>
+<!--
+────────────────────────────────────────────────────────────────
+  Курс          IT-англійська (Cambridge Lower Secondary Computing 0860)
+  Клас          9
+  Школа         A+ (Архітектурно-Інженерний Колегіум) · четвер
+  Урок          15 з 36 · 10.12.2026
+  Тема          Compiler and interpreter · Компілятор і інтерпретатор
+  Ціль          9CS.04 Understand that there are different types of
+                translator, including the main characteristics of
+                compilers and interpreters.
+  Тривалість    45 хв · 15 слайдів · без компʼютерів (учитель може
+                показати демо на своєму — див. конспект)
+  Акцент        rose (#af3b41)
+  ФОРМАТ        Читання вголос і переклад (14.10.2026); 9 кл. — відповіді
+                повним реченням (15.10.2026). Read aloud — s5, s7, s8 (id).
+  ────────────────────────────────────────────────────────────────
+  ⛔ ДЖЕРЕЛО — ТІЛЬКИ СХЕМА CAMBRIDGE.
+     `0860 Computing Stage 9 Scheme of Work.docx`, юніт 9.3 Programming,
+     блок 9CS.04 — увесь, по порядку. Звідти дослівно:
+       • чотири питання на аркушах по класу і відповіді Binary · Binary ·
+         English · «It has to be converted into binary» — s4 (тут — у
+         парах на листочку, бо аркушів і стікерів немає)
+       • «converting a program into binary is the role of the translator» — s5
+       • демо: «Run a program that contains a syntax error which runs up to
+         the point where the error occurs in an interpreter … it will not
+         run with a compiler» — s6 (програма наша, див. ⚠️)
+       • «What do you run when you want to install … What type of file is
+         this? … Can you view the code for a program that you buy?» — s7
+       • «a compiler produces an executable file … can be run without other
+         people being able to access the code · you can run the file without
+         having to compile it · the interpreter … has to be interpreted each
+         time» — s8
+       • картки ознак (4 зі схеми) і три групи: only interpreter / only
+         compiler / both — s9
+       • чотири питання фінального обговорення з відповідями — s11
+       • Language юніта 9.3: Translator · Compiler / Interpreter · Executable file
+       • Additional notes: «link to copyright, that the code is protected» — s10
+  ────────────────────────────────────────────────────────────────
+  ⚠️ ЩО ДОДАНО ПОНАД СХЕМУ (і чому)
+     • s6 — програма з 5 рядків наша. Помилка — `prnt` замість `print`:
+       Python справді виконує рядки 1–3 і зупиняється на рядку 4. Справжню
+       SyntaxError (нема дужки, коми) Python знаходить ДО запуску всього
+       файлу — тоді демо «працює до помилки» не вийде. Пояснення — конспект.
+     • s9 — ще 4 картки, кожна дослівно з тексту блоку (final answers,
+       пояснення про executable file).
+     • s10 — ситуації «який транслятор?» наші; відповіді спираються лише на
+       ознаки зі схеми (executable file, code protected, runs until error).
+     • s2 — перевірка ДЗ уроку 14; ДЗ п. 2–3.
+  ⚠️ ЧОГО ТУТ СВІДОМО НЕМАЄ
+     • як саме перекладають, асемблер — схема: «Learners do not need to
+       understand how the data is translated, or the use of assembly language»
+     • «компілятор працює швидше» з річного плану — у схемі цього немає
+     • Swift-порівняння з річного плану — у схемі немає
+  ────────────────────────────────────────────────────────────────
+  СЛОВНИК       ТРИЧІ: s3 (вхід, 4) · s5 (word bank, 6) · s12 (вихід, 12)
+  ПРАКТИКИ      s4, s6, s9, s10; відповіді в .reveal
+  ДОМАШНЄ       s14 = dz.html — 3 пункти, ≈ 10 хв, відповіді текстом
+  ────────────────────────────────────────────────────────────────
+  Аркуш A4      rozdatka.html — видається в кінці уроку, слайди на нього не посилаються
+  Конспект      2026-27-teacher/aplus/9-it-english/u15/konspekt.md
+  ────────────────────────────────────────────────────────────────
+  Керування     ← →  ·  Space  ·  свайп  ·  клік по лівому/правому краю
+                F — на весь екран  ·  Ctrl+P — експорт у PDF
+  ────────────────────────────────────────────────────────────────
+-->
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&family=Merriweather:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* ═══ ПАЛІТРА A+ — світла тема, кольори з aplus.ua ═══
+   #591429 бордовий (шапка сайту) · #0253b3 синій · #363732 текст
+   #f4a6b3 рожевий · #fbf7f7 фон · #ff9c00 помаранчевий · Montserrat + Merriweather
+   ПРАВИЛО КОНТРАСТУ (світла тема): основний текст ≥7:1, вторинний ≥4.5:1.
+   --pink і --orange — ТІЛЬКИ заливки й рамки, ніколи не текст.
+   Нових кольорів не заводимо: IT-англійська всіх класів іде на rose. */
+:root{
+  --bg:#fbf7f7; --surface:#ffffff; --surf2:#f6eef0; --border:#e7d9dd;
+  --brand:#591429; --blue:#0253b3; --rose:#af3b41; --plum:#602857;
+  --pink:#f4a6b3; --orange:#ff9c00; --sky:#e2e7f6;
+  --ink:#2e2f2b; --dim:#55564f; --faint:#7b7a74;
+  --accent:var(--rose);
+  --f-head:'Montserrat','Trebuchet MS','Segoe UI',system-ui,sans-serif;
+  --f-body:'Montserrat','Segoe UI',system-ui,-apple-system,sans-serif;
+  --f-ser:'Merriweather',Georgia,'Times New Roman',serif;
+  --f-mono:'JetBrains Mono','SF Mono',Menlo,Consolas,'Courier New',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{font-family:var(--f-body);font-size:18px;background:var(--bg);color:var(--ink);
+     display:flex;flex-direction:column;height:100vh}
+body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:linear-gradient(rgba(89,20,41,.035) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(89,20,41,.035) 1px,transparent 1px);
+  background-size:44px 44px}
+#progress{height:4px;background:linear-gradient(90deg,var(--accent),var(--brand));transition:width .45s ease;flex-shrink:0;position:relative;z-index:3}
+#stage{flex:1;position:relative;overflow:hidden;z-index:1}
+
+.slide{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  padding:30px 54px;opacity:0;transform:translateX(56px);pointer-events:none;
+  transition:opacity .4s cubic-bezier(.4,0,.2,1),transform .4s cubic-bezier(.4,0,.2,1)}
+.slide.active{opacity:1;transform:translateX(0);pointer-events:all}
+.slide.out{opacity:0;transform:translateX(-56px)}
+.slide-inner{max-width:1060px;width:100%}
+
+.tapzone{position:absolute;top:0;bottom:0;width:9%;z-index:2;cursor:pointer;border:0;background:transparent;-webkit-tap-highlight-color:transparent}
+.tapzone.tl{left:0}
+.tapzone.tr{right:0}
+.tapzone:active{background:rgba(89,20,41,.05)}
+
+#nav{display:flex;align-items:center;justify-content:center;gap:18px;padding:10px 24px;
+     border-top:1px solid var(--border);background:var(--surface);flex-shrink:0;position:relative;z-index:3;min-height:60px}
+.nbtn{background:var(--surface);border:1.5px solid var(--border);color:var(--ink);
+  padding:13px 30px;border-radius:11px;cursor:pointer;font-family:var(--f-body);
+  font-size:17px;font-weight:700;min-height:48px;min-width:130px;
+  transition:background .2s,border-color .2s;-webkit-tap-highlight-color:transparent}
+.nbtn:hover,.nbtn:active{background:var(--surf2);border-color:var(--accent)}
+#ctr{font-family:var(--f-mono);font-size:15px;color:var(--dim);min-width:72px;text-align:center}
+#dots{display:flex;gap:6px;align-items:center}
+.dot{width:9px;height:9px;border-radius:5px;background:var(--border);transition:all .3s;cursor:pointer}
+.dot.on{background:var(--accent);width:26px}
+
+h1,h2,h3{font-family:var(--f-head);line-height:1.15;color:var(--ink)}
+h2{font-weight:800;font-size:2.1rem}
+h3{font-weight:700;font-size:1.3rem}
+p{font-size:19px;line-height:1.75;color:var(--ink)}
+strong,b{color:var(--brand);font-weight:700}
+ul{margin-left:22px}
+li{font-size:19px;line-height:1.8;color:var(--ink);margin-bottom:7px}
+
+.title-wrap{text-align:center}
+.title-h1{font-size:3.2rem;font-weight:900;letter-spacing:-1px;color:var(--accent);margin-bottom:14px}
+.title-sub{font-family:var(--f-ser);font-size:1.3rem;color:var(--dim);margin-bottom:26px;line-height:1.6}
+.chips{display:flex;gap:11px;justify-content:center;flex-wrap:wrap}
+.chip{background:var(--surface);border:1.5px solid var(--border);border-radius:22px;padding:8px 18px;font-size:16px;color:var(--dim)}
+
+.sh{display:flex;align-items:center;gap:15px;margin-bottom:20px}
+.si{width:50px;height:50px;border-radius:13px;display:flex;align-items:center;
+    justify-content:center;font-size:1.5rem;flex-shrink:0;background:var(--sky)}
+.label{display:inline-block;font-family:var(--f-mono);font-size:11px;letter-spacing:1.6px;
+       text-transform:uppercase;padding:4px 10px;border-radius:5px;margin-bottom:11px;font-weight:700}
+.lb{background:var(--sky);color:var(--blue)}
+.lm{background:#f3e3e7;color:var(--brand)}
+.lr{background:#fae7e8;color:var(--rose)}
+.lo{background:#fdf0d9;color:#9c5b00}
+.lp{background:#f0e5ee;color:var(--plum)}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}
+.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;align-items:start}
+
+.card{background:var(--surface);border:1.5px solid var(--border);border-radius:14px;padding:20px 22px;
+      box-shadow:0 1px 3px rgba(89,20,41,.05)}
+.card h3{margin-bottom:9px;color:var(--accent)}
+.card p,.card li{font-size:17px;line-height:1.7;color:var(--dim)}
+.card.cm h3{color:var(--brand)}
+
+.hbox{background:var(--surface);border-left:4px solid var(--accent);border-radius:0 11px 11px 0;
+      padding:14px 18px;margin:11px 0;font-size:18px;color:var(--ink);line-height:1.7;
+      box-shadow:0 1px 3px rgba(89,20,41,.05)}
+.hbox.hm{border-color:var(--brand)}
+.hbox.ho{border-color:var(--orange)}
+
+.tip{display:flex;align-items:flex-start;gap:12px;background:var(--sky);
+     border:1.5px solid #c6d2ee;border-radius:11px;padding:14px 17px;
+     margin:12px 0;font-size:18px;line-height:1.7;color:var(--ink)}
+.tip.tm{background:#f6eaee;border-color:#e3c9d1}
+.tip.to{background:#fdf3e2;border-color:#f2ddb5}
+.tip-ico{font-size:1.4rem;flex-shrink:0;line-height:1.2}
+
+.ic{font-family:var(--f-mono);background:var(--surf2);border:1px solid var(--border);
+    padding:2px 7px;border-radius:6px;font-size:.87em;color:var(--brand)}
+
+/* ─── блок коду: світлий, друкується без заливання тонером ─── */
+.dp{border-radius:13px;overflow:hidden;border:1.5px solid var(--border);font-family:var(--f-mono);
+    box-shadow:0 2px 10px rgba(89,20,41,.07);font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+.dp-bar{background:var(--surf2);padding:10px 15px;display:flex;align-items:center;gap:8px;border-bottom:1.5px solid var(--border)}
+.dp-dot{width:11px;height:11px;border-radius:50%}
+.dr{background:#ff5f57}.dy{background:#febc2e}.dg2{background:#28c840}
+.dp-title{flex:1;text-align:center;color:var(--dim);font-size:13px}
+.dp-code{background:#fdf9f9;color:var(--ink);padding:16px 19px;font-size:17px;line-height:1.75;white-space:pre-wrap}
+/* підсвітка синтаксису — усі пари перевірені на ≥5:1 щодо #fdf9f9 */
+.sk{color:#591429;font-weight:700}  /* ключове слово */
+.ss{color:#0253b3}                  /* рядок */
+.sn{color:#a34500}                  /* число */
+.sf{color:#7a2a5c}                  /* функція */
+.cm{color:#7a6a6d;font-style:italic}/* коментар */
+
+.steps{display:flex;flex-direction:column;gap:12px}
+.step{display:flex;align-items:flex-start;gap:15px;background:var(--surface);
+      border:1.5px solid var(--border);border-radius:12px;padding:14px 18px}
+.step-n{width:34px;height:34px;border-radius:9px;background:var(--sky);color:var(--accent);
+        font-family:var(--f-mono);font-weight:700;font-size:16px;display:flex;
+        align-items:center;justify-content:center;flex-shrink:0}
+.step-t{font-size:18px;line-height:1.6;color:var(--ink)}
+
+/* ─── практичний блок із рівнями ⭐ ─── */
+.prac{background:var(--surf2);border:2px solid var(--pink);border-radius:14px;padding:18px 22px}
+.prac-h{display:flex;align-items:center;gap:12px;margin-bottom:13px;flex-wrap:wrap}
+.prac-h .badge{font-family:var(--f-mono);font-size:12px;letter-spacing:1.4px;text-transform:uppercase;
+   background:var(--brand);color:#fff;padding:5px 12px;border-radius:6px;font-weight:700}
+.prac-h .t{font-family:var(--f-head);font-size:1.35rem;font-weight:800;color:var(--brand)}
+.prac-h .tmr{font-family:var(--f-mono);font-size:14.5px;color:var(--dim);margin-left:auto}
+.prac-lead{font-size:17.5px;line-height:1.6;color:var(--ink);margin-bottom:12px}
+.lvl{display:flex;flex-direction:column;gap:9px}
+.lv{display:flex;align-items:flex-start;gap:13px;background:var(--surface);
+    border:1.5px solid var(--border);border-radius:10px;padding:12px 16px}
+.lv-s{font-size:17px;flex-shrink:0;letter-spacing:1px;min-width:56px}
+.lv-t{font-size:17.5px;line-height:1.65;color:var(--ink)}
+
+.reveal{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.reveal .rv-hint{color:var(--faint);font-size:16px;font-style:italic}
+.reveal .rv-body{display:none;margin-top:12px}
+.reveal.open .rv-body{display:block}
+.reveal.open .rv-hint{display:none}
+
+.center{text-align:center}
+.mt{margin-top:16px}
+.note{font-size:16.5px;color:var(--faint);line-height:1.6}
+
+.en{font-family:var(--f-mono);font-weight:700;color:var(--rose)}
+.uk{color:var(--dim)}
+
+/* ═══ СЛОВНИК ═══ */
+.mini{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.mw{background:var(--surface);border:2px solid var(--pink);border-radius:14px;padding:15px 19px}
+.mw .w{font-family:var(--f-mono);font-weight:700;font-size:1.5rem;color:var(--rose);
+       line-height:1.2;margin-bottom:5px}
+.mw .t{font-size:17px;color:var(--dim);line-height:1.5}
+.vg{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.vg3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.vp{background:var(--surface);border:1.5px solid var(--border);border-radius:11px;padding:11px 14px}
+.vp .en{display:block;font-size:17px;margin-bottom:3px;line-height:1.3}
+.vp .uk{display:block;font-size:16.5px;line-height:1.45}
+/* картки слів: .vp .uk не має відкривати відповідь до кліку */
+.vp.reveal .rv-body{display:none}
+.vp.reveal.open .rv-body{display:block}
+
+/* чекбокси */
+.can{display:flex;flex-direction:column;gap:10px}
+.can-i{display:flex;align-items:center;gap:14px;background:var(--surface);
+       border:1.5px solid var(--border);border-radius:11px;padding:12px 17px;
+       font-size:17.5px;line-height:1.5}
+.can-b{width:23px;height:23px;border:2px solid var(--rose);border-radius:6px;flex-shrink:0}
+
+/* ─── успадковано з уроків 4 і 8 ─── */
+/* графіки хвилі (inline SVG) */
+.gw{background:var(--surface);border:1.5px solid var(--border);border-radius:12px;padding:8px 10px 4px}
+.card .gw{border:0;padding:4px 0 0}
+.gw svg{display:block}
+/* слайд «тест» */
+.big-test{text-align:center}
+.big-test h2{font-size:2.6rem}
+/* словник на 16 слів — чотири колонки */
+.vg4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px}
+.defn{font-family:var(--f-ser);font-size:1.3rem;line-height:1.6;color:var(--ink)}
+
+.tbl{width:100%;border-collapse:collapse;background:var(--surface);
+  border:1.5px solid var(--border);border-radius:12px;overflow:hidden}
+.tbl th,.tbl td{border-bottom:1px solid var(--border);padding:9px 13px;font-size:17px;text-align:left}
+.tbl th{font-family:var(--f-mono);font-size:12.5px;letter-spacing:1.2px;text-transform:uppercase;
+  color:var(--faint);font-weight:700}
+.tbl tr:last-child td{border-bottom:0}
+.tbl td.c{text-align:center;font-family:var(--f-mono);font-weight:700;color:var(--brand)}
+.tbl td.m{font-family:var(--f-mono);font-weight:700}
+
+/* ─── компактний режим для низьких екранів (дошка 1280×720, ноутбуки 13") ─── */
+@media (max-height:800px){
+  .slide{padding:18px 44px}
+  h2{font-size:1.8rem} h3{font-size:1.2rem}
+  .sh{margin-bottom:12px}
+  .si{width:42px;height:42px;font-size:1.25rem;border-radius:11px}
+  p,li{font-size:17px;line-height:1.6}
+  .card{padding:15px 17px} .card p,.card li{font-size:16px;line-height:1.55}
+  .hbox{font-size:16.5px;padding:11px 15px;margin:8px 0}
+  .tip{font-size:16.5px;padding:11px 14px;margin:9px 0}
+  .tip-ico{font-size:1.2rem}
+  .label{margin-bottom:8px}
+  .mt{margin-top:11px}
+  .two{gap:16px} .three{gap:12px}
+  .step{padding:11px 14px} .step-t{font-size:16.5px}
+  .step-n{width:30px;height:30px;font-size:15px}
+  .can-i{font-size:16px;padding:10px 14px}
+  .prac{padding:14px 17px} .lv{padding:10px 13px} .lv-t{font-size:16px}
+  .mw{padding:12px 15px} .mw .w{font-size:1.3rem} .mw .t{font-size:15.5px}
+  .vp{padding:9px 12px} .vp .en{font-size:16px} .vp .uk{font-size:15.5px}
+  .vg{gap:9px} .vg3{gap:8px} .vg4{gap:8px}
+  .big-test h2{font-size:2.2rem} .defn{font-size:1.15rem}
+  .gw{padding:6px 8px 2px}
+  .title-h1{font-size:2.6rem} .title-sub{font-size:1.15rem;margin-bottom:20px}
+  .dp-code{font-size:15px;line-height:1.6} .dp-bar{padding:7px 12px}
+  .tbl th,.tbl td{padding:7px 11px;font-size:15.5px}
+}
+
+@media print{
+  body{overflow:visible !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  html{overflow:visible !important}
+  body::before{display:none !important}
+  #nav,#progress,.tapzone{display:none !important}
+  #stage{overflow:visible !important;position:static !important;flex:none !important}
+  *,*::before,*::after{transition:none !important;animation:none !important}
+  .slide,.slide.out,.slide.active{
+    display:flex !important;opacity:1 !important;transform:none !important;
+    position:relative !important;pointer-events:all !important;
+    page-break-after:always;break-after:page;
+    width:100vw;height:100vh;padding:44px 68px;inset:auto}
+  .slide:last-of-type{page-break-after:avoid;break-after:avoid}
+  .title-h1{-webkit-text-fill-color:var(--accent) !important;background:none !important}
+  .reveal .rv-body{display:block !important}
+  .reveal .rv-hint{display:none !important}
+}
+
+/* ─── ЗНАКИ, А НЕ ЛІГАТУРИ ──────────────────────────────────────────
+   JetBrains Mono склеює === в один довгий знак, !== в перекреслену
+   рівність, <= і >= в ≤ і ≥, => в стрілку. Діти мають бачити кожен
+   символ окремо — саме так вони його набирають. Правило успадковується,
+   тому одного на файл досить; не прибирати. ─────────────────────── */
+body,body *{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+/* ─── ДОДАНО: Words in use ─── */
+.wu{display:grid;grid-template-columns:1fr 1fr;gap:9px 16px}
+.wu-i{background:var(--surface);border:1.5px solid var(--border);border-radius:11px;padding:8px 13px}
+.wu-w{display:block;font-family:var(--f-mono);font-weight:700;font-size:15.5px;
+      color:var(--accent);margin-bottom:3px}
+.wu-p{display:block;font-size:15px;line-height:1.34;margin-bottom:1px}
+.wu-p::before{content:"· ";color:var(--faint)}
+/* ─── ДОДАНО ДЛЯ УРОКУ 8: логічні схеми й читання вголос ─── */
+.lc{display:block;width:100%;height:auto;color:var(--ink)}
+.cw{background:var(--surface);border:1.5px solid var(--border);border-radius:12px;padding:10px 14px}
+.cw .ex{font-family:var(--f-mono);font-weight:700;font-size:18px;color:var(--brand);margin-bottom:6px}
+.shp{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.shp .cw{text-align:center}
+.shp .cw .lc{max-height:92px}
+.shp .nm{font-family:var(--f-mono);font-weight:700;font-size:20px;color:var(--rose);margin-top:4px}
+.quiz{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.quiz .cw{text-align:center;padding:8px 6px}
+.quiz .q-n{font-family:var(--f-mono);font-weight:700;color:var(--faint);font-size:15px}
+.quiz .rv-body{margin-top:4px;font-family:var(--f-mono);font-weight:700;color:var(--rose);font-size:18px}
+.quiz .rv-hint{font-size:14px}
+.ra{display:flex;flex-direction:column;gap:9px}
+.ra-i{display:flex;align-items:flex-start;gap:14px;background:var(--surface);
+      border:1.5px solid var(--border);border-radius:11px;padding:10px 16px}
+.ra-n{width:30px;height:30px;border-radius:8px;background:#f0e5ee;color:var(--plum);
+      font-family:var(--f-mono);font-weight:700;font-size:15px;display:flex;
+      align-items:center;justify-content:center;flex-shrink:0}
+.ra-e{font-size:19px;line-height:1.5;color:var(--ink);font-weight:600}
+.ra-i .rv-body{margin-top:3px;font-size:17px;color:var(--dim);line-height:1.45}
+.ra-i .rv-hint{font-size:14px}
+.tt{border-collapse:collapse;background:var(--surface);border:1.5px solid var(--border);width:100%}
+.tt th,.tt td{border:1px solid var(--border);padding:5px 10px;text-align:center;font-family:var(--f-mono);font-size:17px}
+.tt th{font-size:13px;letter-spacing:1px;color:var(--faint)}
+.tt td.o{color:var(--brand);font-weight:700}
+.g6{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}
+.g6 .cw{padding:8px 12px}
+.g6 .cw .ex{font-size:15.5px;margin-bottom:2px}
+.g6 .cw .lc{max-height:118px}
+.g6 .rv-body p{font-size:15.5px;line-height:1.4}
+.g6 .rv-hint{font-size:14px}
+@media (max-height:800px){
+  .ra-e{font-size:17px} .ra-i{padding:8px 13px} .ra{gap:7px}
+  .ra-i .rv-body{font-size:15.5px}
+  .cw .ex{font-size:16px}
+  .shp .cw .lc{max-height:74px}
+  .g6 .cw .lc{max-height:96px} .g6{gap:8px}
+  .tt th,.tt td{padding:4px 8px;font-size:15.5px}
+}
+/* ─── ДОДАНО ДЛЯ УРОКУ 9: блок-схеми циклу (inline SVG) ─── */
+.fcs{display:block;width:100%;height:auto;color:var(--ink)}
+.fcw{background:var(--surface);border:1.5px solid var(--border);border-radius:12px;padding:10px 14px}
+.fcw .fcs{max-height:430px;width:auto;max-width:100%;margin:0 auto}
+.fcw.sm .fcs{max-height:360px}
+.fcw.big .fcs{max-height:480px}
+.shp4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.shp4 .cw{text-align:center}
+.shp4 .fcs{max-height:74px;width:auto;margin:0 auto}
+.shp4 .nm{font-family:var(--f-mono);font-weight:700;font-size:16px;color:var(--rose);margin-top:4px}
+.dp-code .k{color:#591429;font-weight:700}
+.vote{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.vote .dp-code{font-size:16px;line-height:1.55;padding:10px 14px}
+.vote .rv-body p{font-size:16px;line-height:1.45}
+.vote .rv-hint{font-size:14px;padding:0 14px 8px}
+.vote .rv-body{padding:0 14px 10px;margin-top:0;font-family:var(--f-body)}
+code.nw,.nw{white-space:nowrap}
+@media (max-height:800px){
+  .fcw .fcs{max-height:340px} .fcw.sm .fcs{max-height:290px} .fcw.big .fcs{max-height:395px}
+  .shp4 .fcs{max-height:58px}
+  .vote .dp-code{font-size:14.5px;line-height:1.45;padding:8px 12px}
+  .vote .rv-body p{font-size:14.5px}
+}
+/* ─── ДОДАНО ДЛЯ УРОКУ 10: help sheet, розбір рядка for, чотири програми ─── */
+.anat{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px}
+.anat span{background:var(--surface);border:1.5px solid var(--border);border-radius:9px;padding:6px 11px;font-size:16px;line-height:1.35}
+.anat b{font-family:var(--f-mono);color:var(--rose)}
+.hs{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.hs .dp-code{font-size:15.5px;line-height:1.55;padding:9px 14px}
+.hs .dp-bar{padding:6px 12px}
+.sent9{font-family:var(--f-ser);font-size:1.55rem;line-height:1.6;text-align:center;
+  background:var(--surface);border:2px solid var(--pink);border-radius:14px;padding:18px 24px}
+.vote.v4 .dp-code{font-size:14.5px;line-height:1.5;padding:8px 12px}
+.vote.v4 .dp-bar{padding:5px 12px}
+@media (max-height:800px){
+  .anat span{font-size:14.5px;padding:4px 9px}
+  .hs .dp-code{font-size:14px;line-height:1.45;padding:7px 11px} .hs{gap:8px}
+  .sent9{font-size:1.3rem;padding:13px 18px}
+  .vote.v4 .dp-code{font-size:13px;line-height:1.4;padding:6px 10px}
+  .vote.v4 .rv-body p{font-size:13.5px}
+}
+
+/* ─── ПОКРОКОВІ АНІМАЦІЇ УРОКУ 11 ───
+   У розмітці записаний КІНЦЕВИЙ стан, тому друк і PDF не змінюються.
+   .anim[data-max] — кількість кроків · data-from — з якого кроку діє вигляд
+   data-bgfrom — те саме для фону · data-mid — проміжний колір brown
+   data-cue — на яких кроках підсвічено · fx-hide — до свого кроку невидиме, місце тримає */
+.actl,.amark,.only{display:none}
+.anim.armed .actl{display:flex;align-items:center;gap:10px;margin-top:10px;min-height:56px}
+.abtn{min-width:0;min-height:48px;padding:8px 16px;font-size:16px;white-space:nowrap;flex-shrink:0}
+.abtn:disabled{color:var(--dim);cursor:default}
+.acaps{flex:1;font-size:16.5px;line-height:1.35;font-weight:600;color:var(--ink)}
+.acaps::before{content:attr(data-step);display:block;font-family:var(--f-mono);font-size:13px;
+  font-weight:700;color:var(--accent)}
+.acap{display:none}
+.acap.now{display:block}
+.only.now{display:inline}
+.anim.armed .amark{display:inline-block}
+.amark{font-family:var(--f-mono);font-size:13px;font-weight:700;font-style:normal;
+       padding:1px 6px;border-radius:5px;margin-left:8px;white-space:nowrap}
+.amark.y{background:#e8f2e4;color:#1f5c14}
+.amark.n{background:#fbeaea;color:#a01818}
+.anim [data-from],.anim [data-bgfrom]{transition:color .35s,background-color .35s,font-size .35s}
+.cue.now{background:#fdf0d9;outline:2px solid var(--orange);border-radius:4px;animation:acue 1s ease-out}
+.an.cue.now{border-radius:10px;border-color:var(--orange)}
+@keyframes acue{0%{outline-offset:6px}100%{outline-offset:0}}
+@media screen{
+  .anim.armed .pre.amark,.pre.fx-gone{display:none}
+  .pre.fx-txt{color:var(--ink) !important;font-weight:400 !important}
+  .pre.fx-size{font-size:17px !important}
+  .prebg{background:transparent !important}
+  .pre.mid{color:brown !important;font-weight:400 !important}
+  .pre.fx-hide{visibility:hidden}
+}
+/* летючі значення: колір чи клас вилітає з коду й падає на елемент */
+.flyer{position:absolute;left:0;top:0;z-index:4;pointer-events:none;display:inline-flex;align-items:center;gap:7px;
+       background:var(--surface);color:var(--ink);border:2.5px solid var(--c);border-radius:20px;padding:4px 12px;
+       font-family:var(--f-mono);font-size:17px;font-weight:700;white-space:nowrap;box-shadow:0 6px 16px rgba(89,20,41,.25)}
+.flyer i{width:14px;height:14px;border-radius:50%;background:var(--c);border:1px solid var(--dim)}
+.flyer.drop{padding:0;width:11px;height:11px;border-radius:50%;background:var(--c);border:1px solid var(--dim);box-shadow:none}
+@media print{.flyer{display:none !important}}
+@media (prefers-reduced-motion:reduce){
+  .cue.now{animation:none}
+  .anim [data-from],.anim [data-bgfrom]{transition:none}
+}
+@media print{
+  .actl,.amark,.only{display:none !important}
+  .cue.now{background:none !important;outline:0 !important}
+}
+
+/* ─── ДОДАНО ДЛЯ УРОКУ 14: блок-схеми підпрограм ─── */
+.fcw .fcs.sub{max-height:420px}
+.fcw .fcs.main{max-height:230px}
+.fcw .fcs.km{max-height:300px}
+.fcw h3{font-size:1rem;color:var(--dim);font-family:var(--f-mono);margin-bottom:6px;text-align:center}
+.act{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.act .cw{padding:10px 14px}
+.seq{font-family:var(--f-mono);font-weight:700;font-size:17px;line-height:1.55;color:var(--brand)}
+.seq span{display:inline-block;background:var(--surface);border:1.5px solid var(--border);border-radius:8px;padding:2px 9px;margin:3px 2px}
+@media (max-height:800px){
+  .fcw .fcs.sub{max-height:330px} .fcw .fcs.main{max-height:180px} .fcw .fcs.km{max-height:230px}
+  .seq{font-size:15px;line-height:1.4} .seq span{padding:1px 7px;margin:2px 1px}
+}
+
+/* ─── ДОДАНО ДЛЯ УРОКУ 15: картки ознак і два транслятори ─── */
+.sort{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}
+.sort .ra-i{padding:8px 14px}
+.sort .ra-e{font-size:17px}
+.sort .rv-body{font-family:var(--f-mono);font-weight:700;color:var(--rose);font-size:16px}
+.tr2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.out{font-family:var(--f-mono);font-size:16px;line-height:1.55;background:var(--surface);
+     border:1.5px solid var(--border);border-radius:10px;padding:8px 13px;white-space:pre}
+.ln-n{color:var(--faint)}
+@media (max-height:800px){
+  .sort .ra-e{font-size:15.5px} .sort .ra-i{padding:6px 12px} .sort{gap:6px 10px}
+  .out{font-size:14.5px;padding:6px 11px}
+}
+</style>
+</head>
+<body>
+
+<div id="progress"></div>
+
+<div id="stage">
+  <button class="tapzone tl" onclick="prev()" aria-label="Назад"></button>
+  <button class="tapzone tr" onclick="next()" aria-label="Далі"></button>
+
+  <!-- ══════════ 1 ══════════ -->
+  <section class="slide active" id="s0"><div class="slide-inner">
+    <div class="title-wrap">
+      <h1 class="title-h1">Compiler and interpreter</h1>
+      <p class="title-sub">Компілятор і інтерпретатор · як програма стає зрозумілою компʼютеру<br>
+        IT-англійська · 9 клас · Урок 15 з 36 · 10 грудня</p>
+      <div class="chips">
+        <span class="chip">translator</span>
+        <span class="chip">compiler</span>
+        <span class="chip">interpreter</span>
+        <span class="chip">executable file</span>
+        <span class="chip">9CS.04</span>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- ══════════ 2 ── СЬОГОДНІ ══════════ -->
+  <section class="slide" id="s1"><div class="slide-inner">
+    <div class="sh"><div class="si">🗓️</div><div>
+      <span class="label lm">Today</span>
+      <h2>Сьогодні</h2>
+    </div></div>
+    <div class="steps">
+      <div class="step"><span class="step-n">1</span><span class="step-t">Домашнє уроку 14 — підпрограми</span></div>
+      <div class="step"><span class="step-n">2</span><span class="step-t"><span class="en">In what language does a computer need instructions?</span></span></div>
+      <div class="step"><span class="step-n">3</span><span class="step-t"><span class="en">Translator</span>: <span class="en">compiler</span> і <span class="en">interpreter</span> — де кожен зупиняється на помилці</span></div>
+      <div class="step"><span class="step-n">4</span><span class="step-t"><span class="en">Executable file</span> — навіщо компілятор його створює</span></div>
+      <div class="step"><span class="step-n">5</span><span class="step-t">Картки: <span class="en">only compiler · only interpreter · both</span> — відповіді повним реченням</span></div>
+    </div>
+  </div></section>
+
+  <!-- ══════════ 3 ── ПЕРЕВІРКА ДЗ УРОКУ 14 ══════════ -->
+  <section class="slide" id="s2"><div class="slide-inner">
+    <div class="sh"><div class="si">📝</div><div>
+      <span class="label lo">Check · homework lesson 14</span>
+      <h2>Домашнє уроку 14</h2>
+    </div></div>
+    <div class="three">
+      <div class="card reveal">
+        <h3>1 · Full sentence</h3>
+        <p><span class="en">What is a sub-routine?</span></p>
+        <p class="rv-hint">Клацни.</p>
+        <div class="rv-body"><p>A sub-routine is a set of commands that is given an identifier and can be called from anywhere in an algorithm.</p></div>
+      </div>
+      <div class="card reveal">
+        <h3>2 · subtraction()</h3>
+        <p>Користувач вводить 10, потім 4. Що виведе?</p>
+        <p class="rv-hint">Клацни.</p>
+        <div class="rv-body"><p><span class="ic nw">10 - 4 = 6</span></p></div>
+      </div>
+      <div class="card reveal">
+        <h3>3 · multiplication()</h3>
+        <p>5 рядків псевдокоду за зразком <span class="ic nw">subtraction()</span></p>
+        <p class="rv-hint">Клацни.</p>
+        <div class="rv-body"><div class="dp"><div class="dp-code" style="font-size:12.5px;line-height:1.45;white-space:pre;padding:8px 10px"><span class="k">subroutine</span> multiplication()
+  firstNumber = input(...)
+  secondNumber = input(...)
+  result = firstNumber * secondNumber
+  print(firstNumber, <span class="ss">" * "</span>,
+    secondNumber, <span class="ss">" = "</span>, result)
+<span class="k">endsubroutine</span></div></div></div>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- ══════════ 4 ── MINI-VOCAB ══════════ -->
+  <section class="slide" id="s3"><div class="slide-inner">
+    <div class="sh"><div class="si">📖</div><div>
+      <span class="label lp">Words first</span>
+      <h2>Чотири слова, які сьогодні прозвучать</h2>
+    </div></div>
+    <div class="mini">
+      <div class="mw"><div class="w">translator</div>
+        <div class="t">транслятор — програма, що перетворює твій код на зрозумілий компʼютеру</div></div>
+      <div class="mw"><div class="w">compiler</div>
+        <div class="t">компілятор — один із двох типів транслятора</div></div>
+      <div class="mw"><div class="w">interpreter</div>
+        <div class="t">інтерпретатор — другий тип транслятора</div></div>
+      <div class="mw"><div class="w">executable file</div>
+        <div class="t">виконуваний файл, наприклад <span class="ic">game.exe</span></div></div>
+    </div>
+  </div></section>
+
+  <!-- ══════════ 5 ── ПРАКТИКА 1: ЧОТИРИ ПИТАННЯ ══════════ -->
+  <section class="slide" id="s4"><div class="slide-inner">
+    <div class="prac" style="padding:12px 18px"><div class="prac-h" style="margin-bottom:4px"><span class="badge">Practice 1 · in pairs</span><span class="t">Four questions</span><span class="tmr">4 хвилини</span></div><p class="prac-lead" style="margin-bottom:0">Прочитайте питання вголос. Домовтеся в парі й запишіть відповідь <b>повним реченням</b> на листочку. Потім — клацаємо.</p></div>
+    <div class="ra mt"><div class="ra-i reveal"><span class="ra-n">1</span><div><div class="ra-e">In what language does a computer store data?</div><div class="rv-hint">відповідь</div><div class="rv-body">A computer stores data in binary.</div></div></div><div class="ra-i reveal"><span class="ra-n">2</span><div><div class="ra-e">In what language does a computer need instructions, to execute them?</div><div class="rv-hint">відповідь</div><div class="rv-body">A computer needs instructions in binary.</div></div></div><div class="ra-i reveal"><span class="ra-n">3</span><div><div class="ra-e">In what language is a text-based programming language, such as Python?</div><div class="rv-hint">відповідь</div><div class="rv-body">Python is in English: we write words like print and input.</div></div></div><div class="ra-i reveal"><span class="ra-n">4</span><div><div class="ra-e">What has to happen for a computer to run the program you write?</div><div class="rv-hint">відповідь</div><div class="rv-body">The program has to be converted into binary.</div></div></div>
+    </div>
+  </div></section>
+
+  <!-- ══════════ 6 ── READ ALOUD 1 + WORD BANK ══════════ -->
+  <section class="slide" id="s5"><div class="slide-inner">
+    <div class="sh"><div class="si">🗣️</div><div>
+      <span class="label lp">Read aloud · word bank</span>
+      <h2>What does a translator do?</h2>
+    </div></div>
+    <div class="two" style="grid-template-columns:1.25fr 1fr;align-items:start">
+      <div class="ra"><div class="ra-i reveal"><span class="ra-n">1</span><div><div class="ra-e">Converting a program into binary is the role of the translator.</div><div class="rv-hint">переклад</div><div class="rv-body">Перетворювати програму на двійковий код — це робота транслятора.</div></div></div><div class="ra-i reveal"><span class="ra-n">2</span><div><div class="ra-e">A translator converts high-level language to low-level language.</div><div class="rv-hint">переклад</div><div class="rv-body">Транслятор перетворює мову високого рівня на мову низького рівня.</div></div></div><div class="ra-i reveal"><span class="ra-n">3</span><div><div class="ra-e">It also checks for syntax errors.</div><div class="rv-hint">переклад</div><div class="rv-body">Він також перевіряє синтаксичні помилки.</div></div></div><div class="ra-i reveal"><span class="ra-n">4</span><div><div class="ra-e">There are two types of translator: compilers and interpreters.</div><div class="rv-hint">переклад</div><div class="rv-body">Є два типи транслятора: компілятори та інтерпретатори.</div></div></div>
+      </div>
+      <div class="vg" style="grid-template-columns:1fr">
+        <div class="vp"><span class="en">binary</span><span class="uk">двійковий код (0 і 1)</span></div>
+        <div class="vp"><span class="en">to convert</span><span class="uk">перетворювати</span></div>
+        <div class="vp"><span class="en">high-level language</span><span class="uk">мова високого рівня — як Python</span></div>
+        <div class="vp"><span class="en">low-level language</span><span class="uk">мова низького рівня — ближче до машини</span></div>
+        <div class="vp"><span class="en">machine code</span><span class="uk">машинний код</span></div>
+        <div class="vp"><span class="en">statement</span><span class="uk">інструкція, один рядок програми</span></div>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- ══════════ 7 ── ПРАКТИКА 2: ДЕ ЗУПИНИТЬСЯ ══════════ -->
+  <section class="slide" id="s6"><div class="slide-inner">
+    <div class="prac" style="padding:10px 18px"><div class="prac-h" style="margin-bottom:4px"><span class="badge">Practice 2 · on paper</span><span class="t">Where does it stop?</span><span class="tmr">5 хвилин</span></div><p class="prac-lead" style="margin-bottom:0">У рядку 4 — помилка. <b>Interpreter</b> виконує рядок за рядком і зупиняється на помилці. <b>Compiler</b> спершу перевіряє весь код — з помилкою програма не запускається.</p></div>
+    <div class="two mt" style="grid-template-columns:1fr 1.15fr;align-items:start">
+      <div class="dp"><div class="dp-bar"><span class="dp-title">the program</span></div><div class="dp-code" style="white-space:pre;font-size:16px;line-height:1.6"><span class="ln-n">1</span>  <span class="sf">print</span>(<span class="ss">"Hello"</span>)
+<span class="ln-n">2</span>  total = <span class="sn">3</span> + <span class="sn">4</span>
+<span class="ln-n">3</span>  <span class="sf">print</span>(total)
+<span class="ln-n">4</span>  prnt(<span class="ss">"Goodbye"</span>)
+<span class="ln-n">5</span>  <span class="sf">print</span>(<span class="ss">"The end"</span>)</div></div>
+      <div class="ra"><div class="ra-i reveal"><span class="ra-n">⭐</span><div><div class="ra-e">Find the error. How should line 4 be?</div><div class="rv-hint">відповідь</div><div class="rv-body">The error is in line 4: prnt. It should be <span class="ic nw">print("Goodbye")</span>.</div></div></div><div class="ra-i reveal"><span class="ra-n">⭐⭐</span><div><div class="ra-e">An interpreter runs this program. Write the whole output.</div><div class="rv-hint">відповідь</div><div class="rv-body"><div class="out">Hello
+7
+error in line 4</div>The interpreter runs lines 1, 2 and 3, and then it stops at line 4.</div></div></div><div class="ra-i reveal"><span class="ra-n">⭐⭐⭐</span><div><div class="ra-e">A compiler translates this program. What is the output? Explain in a full sentence.</div><div class="rv-hint">відповідь</div><div class="rv-body">There is no output. The program will not run with a compiler, because it has a syntax error. The compiler reports the error in line 4.</div></div></div>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- ══════════ 8 ── READ ALOUD 2: EXECUTABLE FILE ══════════ -->
+  <section class="slide" id="s7"><div class="slide-inner">
+    <div class="sh"><div class="si">💿</div><div>
+      <span class="label lp">Read aloud · discuss</span>
+      <h2>When you install a program…</h2>
+    </div></div>
+    <p class="note">Спершу кілька відповідей класу — тоді клацаємо.</p>
+    <div class="ra mt"><div class="ra-i reveal"><span class="ra-n">1</span><div><div class="ra-e">What do you run when you want to install, or run, a program on a computer?</div><div class="rv-hint">відповідь</div><div class="rv-body">A single file is usually opened that installs the software.</div></div></div><div class="ra-i reveal"><span class="ra-n">2</span><div><div class="ra-e">What type of file is this?</div><div class="rv-hint">відповідь</div><div class="rv-body">This is an executable file. Look at the end of the filename: <span class="ic nw">setup.exe</span></div></div></div><div class="ra-i reveal"><span class="ra-n">3</span><div><div class="ra-e">Can you view the code for a program that you buy?</div><div class="rv-hint">відповідь</div><div class="rv-body">No, you cannot usually view the code for a program that you buy.</div></div></div>
+    </div>
+  </div></section>
+
+  <!-- ══════════ 9 ── READ ALOUD 3: COMPILER → EXECUTABLE ══════════ -->
+  <section class="slide" id="s8"><div class="slide-inner">
+    <div class="sh"><div class="si">📄</div><div>
+      <span class="label lp">Read aloud · translate</span>
+      <h2>A compiler produces an executable file</h2>
+    </div></div>
+    <div class="ra"><div class="ra-i reveal"><span class="ra-n">1</span><div><div class="ra-e">A compiler produces an executable file when it is run.</div><div class="rv-hint">переклад</div><div class="rv-body">Компілятор, коли його запускають, створює виконуваний файл.</div></div></div><div class="ra-i reveal"><span class="ra-n">2</span><div><div class="ra-e">The program can be run without other people being able to access the code.</div><div class="rv-hint">переклад</div><div class="rv-body">Програму можна запускати так, що інші люди не мають доступу до коду.</div></div></div><div class="ra-i reveal"><span class="ra-n">3</span><div><div class="ra-e">You can run the file without having to compile it.</div><div class="rv-hint">переклад</div><div class="rv-body">Файл можна запускати, не компілюючи його знову.</div></div></div><div class="ra-i reveal"><span class="ra-n">4</span><div><div class="ra-e">The interpreter does not produce this. It has to be interpreted each time.</div><div class="rv-hint">переклад</div><div class="rv-body">Інтерпретатор такого файлу не створює. Програму треба інтерпретувати щоразу.</div></div></div>
+    </div>
+  </div></section>
+
+  <!-- ══════════ 10 ── ПРАКТИКА 3: КАРТКИ ══════════ -->
+  <section class="slide" id="s9"><div class="slide-inner">
+    <div class="prac" style="padding:10px 18px"><div class="prac-h" style="margin-bottom:4px"><span class="badge">Practice 3 · in pairs</span><span class="t">Only compiler, only interpreter or both?</span><span class="tmr">6 хвилин</span></div><p class="prac-lead" style="margin-bottom:0">Запиши номери карток у три стовпчики: <b>C</b> — only a compiler · <b>I</b> — only an interpreter · <b>B</b> — both. ⭐⭐ Скажи про дві картки повним реченням: <i>Only a compiler…</i></p></div>
+    <div class="sort mt"><div class="ra-i reveal"><span class="ra-n">1</span><div><div class="ra-e">creates an executable file</div><div class="rv-hint">клацни</div><div class="rv-body">C · only a compiler</div></div></div><div class="ra-i reveal"><span class="ra-n">2</span><div><div class="ra-e">translates high-level language to low-level language</div><div class="rv-hint">клацни</div><div class="rv-body">B · both</div></div></div><div class="ra-i reveal"><span class="ra-n">3</span><div><div class="ra-e">will not run if there are any syntax errors</div><div class="rv-hint">клацни</div><div class="rv-body">C · only a compiler</div></div></div><div class="ra-i reveal"><span class="ra-n">4</span><div><div class="ra-e">will run until it finds a syntax error, and then stops</div><div class="rv-hint">клацни</div><div class="rv-body">I · only an interpreter</div></div></div><div class="ra-i reveal"><span class="ra-n">5</span><div><div class="ra-e">translates just one statement into machine code at a time</div><div class="rv-hint">клацни</div><div class="rv-body">I · only an interpreter</div></div></div><div class="ra-i reveal"><span class="ra-n">6</span><div><div class="ra-e">checks all the code and reports all errors</div><div class="rv-hint">клацни</div><div class="rv-body">C · only a compiler</div></div></div><div class="ra-i reveal"><span class="ra-n">7</span><div><div class="ra-e">checks for syntax errors</div><div class="rv-hint">клацни</div><div class="rv-body">B · both</div></div></div><div class="ra-i reveal"><span class="ra-n">8</span><div><div class="ra-e">has to translate the program each time it runs</div><div class="rv-hint">клацни</div><div class="rv-body">I · only an interpreter</div></div></div>
+    </div>
+    <p class="note mt">⭐⭐⭐ Яка картка — головна відмінність? Поясни одним реченням з <span class="en">because</span>.</p>
+  </div></section>
+
+  <!-- ══════════ 11 ── ПРАКТИКА 4: ЯКИЙ ТРАНСЛЯТОР? ══════════ -->
+  <section class="slide" id="s10"><div class="slide-inner">
+    <div class="prac" style="padding:10px 18px"><div class="prac-h" style="margin-bottom:4px"><span class="badge">Practice 4 · on paper</span><span class="t">Which translator?</span><span class="tmr">5 хвилин</span></div><p class="prac-lead" style="margin-bottom:0">Обери <b>compiler</b> чи <b>interpreter</b> і поясни повним реченням: <i>We need a … because …</i></p></div>
+    <div class="ra mt"><div class="ra-i reveal"><span class="ra-n">⭐</span><div><div class="ra-e">You sell your game. Other people must not see or edit your code.</div><div class="rv-hint">відповідь</div><div class="rv-body">We need a compiler, because it creates an executable file and other people cannot access the code.</div></div></div><div class="ra-i reveal"><span class="ra-n">⭐⭐</span><div><div class="ra-e">You test a new program. You want to see which lines work before the error.</div><div class="rv-hint">відповідь</div><div class="rv-body">We need an interpreter, because it runs the program until it finds an error, and then it stops.</div></div></div><div class="ra-i reveal"><span class="ra-n">⭐⭐</span><div><div class="ra-e">Your friend does not have a translator, but wants to run your program many times.</div><div class="rv-hint">відповідь</div><div class="rv-body">We need a compiler, because you can run the executable file without having to compile it.</div></div></div><div class="ra-i reveal"><span class="ra-n">⭐⭐⭐</span><div><div class="ra-e">Why is the code of a compiled program protected? Link it to copyright.</div><div class="rv-hint">відповідь</div><div class="rv-body">The code is protected because people get only the executable file, so nobody can steal or edit the code.</div></div></div>
+    </div>
+  </div></section>
+
+  <!-- ══════════ 12 ── DISCUSSION ══════════ -->
+  <section class="slide" id="s11"><div class="slide-inner">
+    <div class="sh"><div class="si">💬</div><div>
+      <span class="label lp">Discussion · answer in English</span>
+      <h2>How does a compiler differ from an interpreter?</h2>
+    </div></div>
+    <p class="note">Відповідай повним реченням. Клацни — зразок відповіді.</p>
+    <div class="ra mt"><div class="ra-i reveal"><span class="ra-n">1</span><div><div class="ra-e">What software is used to allow you to run your program code?</div><div class="rv-hint">зразок</div><div class="rv-body">A translator is used to allow you to run your program code.</div></div></div><div class="ra-i reveal"><span class="ra-n">2</span><div><div class="ra-e">What actions does a translator perform?</div><div class="rv-hint">зразок</div><div class="rv-body">It converts high-level language to low-level language. It also checks for syntax errors.</div></div></div><div class="ra-i reveal"><span class="ra-n">3</span><div><div class="ra-e">What are the two types of translator?</div><div class="rv-hint">зразок</div><div class="rv-body">The two types of translator are compilers and interpreters.</div></div></div><div class="ra-i reveal"><span class="ra-n">4</span><div><div class="ra-e">How does a compiler differ from an interpreter?</div><div class="rv-hint">зразок</div><div class="rv-body">A compiler checks all the code, reports all errors and creates an executable file. An interpreter translates just one statement of a program into machine code at a time.</div></div></div>
+    </div>
+  </div></section>
+
+  <!-- ══════════ 13 ── СЛОВНИК ══════════ -->
+  <section class="slide" id="s12"><div class="slide-inner">
+    <div class="sh"><div class="si">📖</div><div>
+      <span class="label lp">Key vocabulary</span>
+      <h2>Дванадцять слів цього уроку</h2>
+    </div></div>
+    <div class="vg4" style="grid-template-columns:1fr 1fr 1fr">
+      <div class="vp"><span class="en">translator</span><span class="uk">транслятор</span></div>
+      <div class="vp"><span class="en">compiler</span><span class="uk">компілятор</span></div>
+      <div class="vp"><span class="en">interpreter</span><span class="uk">інтерпретатор</span></div>
+      <div class="vp"><span class="en">executable file</span><span class="uk">виконуваний файл</span></div>
+      <div class="vp"><span class="en">binary</span><span class="uk">двійковий код</span></div>
+      <div class="vp"><span class="en">to convert</span><span class="uk">перетворювати</span></div>
+      <div class="vp"><span class="en">high-level language</span><span class="uk">мова високого рівня</span></div>
+      <div class="vp"><span class="en">low-level language</span><span class="uk">мова низького рівня</span></div>
+      <div class="vp"><span class="en">machine code</span><span class="uk">машинний код</span></div>
+      <div class="vp"><span class="en">statement</span><span class="uk">інструкція (рядок програми)</span></div>
+      <div class="vp"><span class="en">syntax error</span><span class="uk">синтаксична помилка</span></div>
+      <div class="vp"><span class="en">to install</span><span class="uk">встановлювати</span></div>
+    </div>
+  </div></section>
+
+  <!-- ══════════ 14 ── I CAN ══════════ -->
+  <section class="slide" id="s13"><div class="slide-inner">
+    <div class="sh"><div class="si">☑️</div><div>
+      <span class="label lr">I can…</span>
+      <h2>Чек-лист уроку</h2>
+    </div></div>
+    <div class="can">
+      <div class="can-i"><div class="can-b"></div><div>I can say what a <span class="en">translator</span> does — in a full sentence.</div></div>
+      <div class="can-i"><div class="can-b"></div><div>I can name the two types of translator.</div></div>
+      <div class="can-i"><div class="can-b"></div><div>I can say where an <span class="en">interpreter</span> stops and why a <span class="en">compiler</span> does not run a program with an error.</div></div>
+      <div class="can-i"><div class="can-b"></div><div>I can explain what an <span class="en">executable file</span> is and which translator creates it.</div></div>
+      <div class="can-i"><div class="can-b"></div><div>I can sort features into <i>only a compiler · only an interpreter · both</i>.</div></div>
+    </div>
+    <p class="center mt" style="color:var(--faint);font-size:16px">Урок 16 · 17 грудня · All constructs, real data</p>
+  </div></section>
+
+  <!-- ══════════ 15 ── ДОМАШНЄ ══════════ -->
+  <section class="slide" id="s14"><div class="slide-inner">
+    <div class="sh"><div class="si">📝</div><div>
+      <span class="label lo">Homework</span>
+      <h2>Домашнє завдання</h2>
+    </div></div>
+    <div class="hbox hm">Відповіді — <strong>повідомленням на платформі</strong> до <strong>17 грудня</strong>.</div>
+    <div class="steps mt">
+      <div class="step"><span class="step-n">1</span>
+        <span class="step-t">Дай відповідь <b>повним реченням</b> англійською: <span class="en">What does a translator do?</span></span></div>
+      <div class="step"><span class="step-n">2</span>
+        <span class="step-t">Програма з чотирьох рядків, помилка в рядку 3. Що виведе <b>interpreter</b>? Що виведе <b>compiler</b>? Програма — на сторінці ДЗ.</span></div>
+      <div class="step"><span class="step-n">3</span>
+        <span class="step-t">Чотири ознаки: напиши біля кожної <b>C</b> (only a compiler), <b>I</b> (only an interpreter) або <b>B</b> (both).</span></div>
+    </div>
+  </div></section>
+
+</div>
+
+<div id="nav">
+  <button class="nbtn" onclick="prev()">← Назад</button>
+  <div id="dots"></div>
+  <span id="ctr">1 / 1</span>
+  <button class="nbtn" onclick="next()">Далі →</button>
+</div>
+
+<script>
+/* ═════════ НАВІГАЦІЯ ═════════ */
+const TOTAL = document.querySelectorAll('.slide').length;
+let cur = 0;
+
+const dotsEl = document.getElementById('dots');
+for (let i = 0; i < TOTAL; i++) {
+  const d = document.createElement('div');
+  d.className = 'dot' + (i === 0 ? ' on' : '');
+  d.title = 'Слайд ' + (i + 1);
+  d.onclick = () => goTo(i);
+  dotsEl.appendChild(d);
+}
+
+function goTo(n) {
+  const from = document.getElementById('s' + cur);
+  from.classList.remove('active');
+  from.classList.add('out');
+  setTimeout(() => from.classList.remove('out'), 450);
+  cur = Math.max(0, Math.min(TOTAL - 1, n));
+  document.getElementById('s' + cur).classList.add('active');
+  document.getElementById('progress').style.width = ((cur + 1) / TOTAL * 100) + '%';
+  document.getElementById('ctr').textContent = (cur + 1) + ' / ' + TOTAL;
+  document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('on', i === cur));
+}
+function next() { if (cur < TOTAL - 1) goTo(cur + 1); }
+function prev() { if (cur > 0) goTo(cur - 1); }
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); next(); }
+  if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); prev(); }
+  if (e.key === 'Home') { e.preventDefault(); goTo(0); }
+  if (e.key === 'End') { e.preventDefault(); goTo(TOTAL - 1); }
+  if (e.key === 'f' || e.key === 'F' || e.key === 'а' || e.key === 'А') {
+    document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+  }
+});
+
+document.querySelectorAll('.reveal').forEach(el => el.addEventListener('click', () => el.classList.toggle('open')));
+
+document.querySelectorAll('.tapzone.tl').forEach(b => b.onclick = prev);
+document.querySelectorAll('.tapzone.tr').forEach(b => b.onclick = next);
+
+/* свайп */
+let tx = 0, ty = 0;
+document.addEventListener('touchstart', e => {
+  tx = e.touches[0].clientX; ty = e.touches[0].clientY;
+}, {passive:true});
+document.addEventListener('touchend', e => {
+  const dx = tx - e.changedTouches[0].clientX;
+  const dy = ty - e.changedTouches[0].clientY;
+  if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy)) dx > 0 ? next() : prev();
+}, {passive:true});
+
+goTo(0);
+</script>
+</body>
+</html>

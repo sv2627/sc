@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Урок 25 · код уроку · Flutter 10 клас</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏛️</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&family=Merriweather:wght@400;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fbf7f7;--surface:#ffffff;--surf2:#eef1f8;--border:#dcdfe9;
+--brand:#591429;--blue:#0253b3;--rose:#af3b41;--plum:#602857;
+--pink:#f4a6b3;--orange:#ff9c00;--sky:#e2e7f6;
+--ink:#2e2f2b;--dim:#55564f;--faint:#7b7a74;--accent:var(--blue);
+--f-head:'Montserrat','Trebuchet MS','Segoe UI',system-ui,sans-serif;
+--f-body:'Montserrat','Segoe UI',system-ui,-apple-system,sans-serif;
+--f-ser:'Merriweather',Georgia,'Times New Roman',serif;
+--f-mono:'JetBrains Mono','SF Mono',Menlo,Consolas,'Courier New',monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--f-body);font-size:18px;background:var(--bg);color:var(--ink);
+min-height:100vh;padding:34px 26px 60px;line-height:1.6}
+body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+background-image:linear-gradient(rgba(2,83,179,.035) 1px,transparent 1px),
+linear-gradient(90deg,rgba(2,83,179,.035) 1px,transparent 1px);background-size:44px 44px}
+.wrap{max-width:1000px;margin:0 auto;position:relative;z-index:1}
+a{color:inherit;text-decoration:none}
+.crumb{font-size:16px;color:var(--dim);margin-bottom:22px;display:flex;
+flex-wrap:wrap;align-items:center;gap:9px}
+.crumb a{color:var(--dim);border-bottom:1px solid transparent;padding:10px 0}
+.crumb a:hover{color:var(--accent);border-color:var(--accent)}
+.crumb .sep{color:#aab4cc}
+h1{font-family:var(--f-head);font-weight:900;font-size:2.6rem;letter-spacing:-.5px;
+color:var(--accent);line-height:1.12;margin-bottom:10px}
+.lead{font-size:19px;color:var(--dim);margin-bottom:32px;max-width:760px}
+.kicker{font-family:var(--f-mono);font-size:13px;letter-spacing:1.6px;text-transform:uppercase;
+color:var(--faint);margin-bottom:9px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;
+padding:24px 26px;display:block;box-shadow:0 1px 3px rgba(2,83,179,.05);
+transition:border-color .18s,background .18s,transform .18s,box-shadow .18s}
+a.card:hover{border-color:var(--accent);background:var(--surf2);transform:translateY(-2px);
+box-shadow:0 4px 12px rgba(2,83,179,.09)}
+.card .k{font-family:var(--f-mono);font-size:12px;letter-spacing:1.6px;text-transform:uppercase;
+color:var(--faint);display:block;margin-bottom:9px}
+.card h2{font-family:var(--f-head);font-size:1.5rem;font-weight:800;margin-bottom:7px;line-height:1.2}
+.card p{font-size:16.5px;color:var(--dim)}
+.hero{background:var(--surface);border:1px solid var(--border);border-left:5px solid var(--accent);
+border-radius:0 16px 16px 0;padding:22px 26px;margin-bottom:26px;
+box-shadow:0 1px 3px rgba(2,83,179,.05)}
+.hero .k{font-family:var(--f-mono);font-size:12px;letter-spacing:1.6px;text-transform:uppercase;
+color:var(--accent);display:block;margin-bottom:8px}
+.hero p{font-size:17px;color:var(--dim)}
+.hero ul{margin:0;padding-left:22px;font-size:17px;color:var(--dim)}
+.hero li{margin-bottom:6px}
+.hero li:last-child{margin-bottom:0}
+.en{font-family:var(--f-mono);font-weight:700;color:var(--blue)}
+code{font-family:var(--f-mono);font-size:.92em;background:var(--surf2);
+border:1px solid var(--border);padding:2px 7px;border-radius:5px}
+.foot{margin-top:44px;padding-top:22px;border-top:1px solid var(--border);
+font-size:15px;color:var(--dim)}
+@media (max-width:640px){body{padding:24px 16px 44px}h1{font-size:2rem}
+.card{padding:19px 20px}.hero{padding:18px 20px}}
+
+/* ─── ЗНАКИ, А НЕ ЛІГАТУРИ ──────────────────────────────────────────
+   JetBrains Mono склеює === в один довгий знак, !== в перекреслену
+   рівність, <= і >= в ≤ і ≥, => в стрілку. Діти мають бачити кожен
+   символ окремо — саме так вони його набирають. Правило успадковується,
+   тому одного на файл досить; не прибирати. ─────────────────────── */
+body,body *{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+
+.codebox{background:var(--surface);border:1px solid var(--border);border-radius:16px;margin-top:18px;overflow:hidden}
+.codebar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 18px;
+  background:var(--surf2);border-bottom:1px solid var(--border);flex-wrap:wrap}
+.codebar b{font-family:var(--f-head);color:var(--accent)}
+.copy{font:700 16px var(--f-body);background:var(--accent);color:#fff;border:0;border-radius:10px;
+  padding:10px 18px;min-height:44px;cursor:pointer}
+.copy.ok{background:#1d7a3a}
+pre.dart{font-family:var(--f-mono);font-size:15px;line-height:1.55;padding:18px;overflow-x:auto;
+  white-space:pre;tab-size:2;color:var(--ink)}
+.cm{color:#5c6b5e;font-style:italic}
+
+.steps-note{font-size:16.5px;color:var(--dim);margin-top:10px}
+.open{display:inline-block;font:700 16px var(--f-body);background:#1d7a3a;color:#fff;border-radius:10px;
+  padding:10px 18px;min-height:44px;margin-top:14px}
+</style>
+</head>
+<body><div class="wrap">
+<nav class="crumb"><a href="../../../">Матеріали</a><span class="sep">/</span><a href="../../">A+</a><span class="sep">/</span><a href="../">10 клас · Flutter</a><span class="sep">/</span><a href="./">Урок 25</a><span class="sep">/</span><span>Код</span></nav>
+<div class="kicker">Урок 25 / 68 · 10.12.2026 · код уроку</div>
+<h1>Код уроку і домашнього</h1>
+<p class="lead">Домашнє — для DartPad, вдома Flutter SDK не потрібен: «Скопіювати», відкрий <a href="https://dartpad.dev/?sample=counter" target="_blank" rel="noopener" style="color:var(--accent);border-bottom:1px solid">dartpad.dev</a>, заміни весь код і натисни Run. Код уроку працює в <code>lib/main.dart</code> проєкту <code>first_app</code> з картинками з уроку 24. Пояснення — у коментарях після <code>//</code>.</p>
+<div class="kicker" style="margin-top:28px">Домашнє завдання · до 16 грудня · DartPad</div>
+<div class="codebox"><div class="codebar"><b>Картка фільму · допиши три місця</b>
+  <button class="copy" data-for="dz">Скопіювати</button></div>
+<pre class="dart" id="dz"><span class="cm">// Домашнє · урок 25 · «Картка фільму». Прізвище: ...</span>
+<span class="cm">// DartPad: заміни весь код цим, натисни Run. Допиши три місця з позначкою ДОПИШИ ТУТ.</span>
+import 'package:flutter/material.dart';
+
+void main() =&gt; runApp(const MyApp());
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      <span class="cm">// 3. ДОПИШИ ТУТ: заміни Colors.teal на свій колір, наприклад Colors.orange</span>
+      theme: ThemeData(colorSchemeSeed: Colors.teal),
+      home: const MovieScreen(),
+    );
+  }
+}
+
+class MovieScreen extends StatelessWidget {
+  const MovieScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Movie'),
+        backgroundColor: Theme.of(context).colorScheme.inversePrimary, <span class="cm">// колір з теми</span>
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          children: [
+            Stack(
+              children: [
+                <span class="cm">// обкладинка з інтернету; немає мережі — сірий прямокутник</span>
+                Image.network(
+                  'https://sv2627.github.io/sc/aplus/10-flutter/u24/img/banner.png',
+                  width: double.infinity,
+                  height: 180,
+                  fit: BoxFit.cover,
+                  errorBuilder: (context, error, stackTrace) =&gt;
+                      Container(height: 180, color: Colors.grey),
+                ),
+                <span class="cm">// 1. ДОПИШИ ТУТ: бейдж з роком 2001 у верхньому лівому куті</span>
+                <span class="cm">//    підказка: Positioned(top: 8, left: 8, child: Container(...))</span>
+              ],
+            ),
+            const SizedBox(height: 12),
+            <span class="cm">// 2. ДОПИШИ ТУТ: довга назва вилазить за край — жовто-чорна смуга праворуч.</span>
+            <span class="cm">//    Обгорни Text з назвою в Expanded</span>
+            const Row(
+              children: [
+                Icon(Icons.movie),
+                SizedBox(width: 8),
+                Text(
+                  'The Lord of the Rings: The Fellowship of the Ring',
+                  style: TextStyle(fontSize: 28),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}</pre></div>
+<div class="kicker" style="margin-top:34px">Практика 1 · фінальний вигляд</div>
+<div class="codebox"><div class="codebar"><b>1 · Обкладинка з написами: Stack і Positioned ⭐–⭐⭐</b>
+  <button class="copy" data-for="p1">Скопіювати</button></div>
+<pre class="dart" id="p1"><span class="cm">// Урок 25 · практика 1 · обкладинка з написами поверх — Stack і Positioned. Фінальний вигляд.</span>
+<span class="cm">// Картинки — з уроку 24: assets/images/, зареєстровано в pubspec.yaml.</span>
+import 'package:flutter/material.dart';
+
+void main() =&gt; runApp(const MyApp());
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: Scaffold(
+        appBar: AppBar(title: const Text('Cover')),
+        body: Center(
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(16),
+            <span class="cm">// Stack — шари: перша дитина внизу, кожна наступна — поверх</span>
+            child: Stack(
+              children: [
+                Image.asset('assets/images/puzzle.png', width: 220, height: 220, fit: BoxFit.cover),
+                <span class="cm">// бейдж у правому верхньому куті: 8 від верху і 8 від правого краю</span>
+                Positioned(
+                  top: 8,
+                  right: 8,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    decoration: BoxDecoration(color: Colors.red, borderRadius: BorderRadius.circular(8)),
+                    child: const Text('NEW', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                  ),
+                ),
+                <span class="cm">// смуга з назвою: притиснута до низу, від лівого до правого краю</span>
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  child: Container(
+                    color: Colors.black54, <span class="cm">// чорний, напівпрозорий</span>
+                    padding: const EdgeInsets.all(8),
+                    child: const Text('Portal 2', style: TextStyle(color: Colors.white, fontSize: 18)),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}</pre></div>
+<p class="steps-note">Картинки — з уроку 24, у <code>assets/images/</code> проєкту <code>first_app</code>.</p>
+<div class="kicker" style="margin-top:34px">Практика 2 · зразок</div>
+<div class="codebox"><div class="codebar"><b>2 · Сторінка гри: Stack, Expanded, тема ⭐–⭐⭐⭐</b>
+  <button class="copy" data-for="p2">Скопіювати</button></div>
+<pre class="dart" id="p2"><span class="cm">// Урок 25 · практика 2 · сторінка гри · зразок ⭐–⭐⭐⭐.</span>
+<span class="cm">// ⭐ Stack: обкладинка + ціна поверх · ⭐⭐ Row з Expanded, тема з одного кольору</span>
+<span class="cm">// ⭐⭐⭐ серце поверх обкладинки і перемикач темної теми.</span>
+import 'package:flutter/material.dart';
+
+void main() =&gt; runApp(const MyApp());
+
+class Game {
+  final String title;
+  final String genre;
+  final double price;
+  final String cover;
+  const Game(this.title, this.genre, this.price, this.cover);
+}
+
+const Game game = Game('Hades', 'Roguelike', 24.99, 'assets/images/roguelike.png');
+
+<span class="cm">// ⭐⭐⭐ тему перемикаємо над MaterialApp — тому MyApp зі станом</span>
+class MyApp extends StatefulWidget {
+  const MyApp({super.key});
+
+  @override
+  State&lt;MyApp&gt; createState() =&gt; _MyAppState();
+}
+
+class _MyAppState extends State&lt;MyApp&gt; {
+  bool _dark = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      <span class="cm">// ⭐⭐ один колір — і з нього Flutter будує всю палітру</span>
+      theme: ThemeData(colorSchemeSeed: Colors.teal),
+      darkTheme: ThemeData(colorSchemeSeed: Colors.teal, brightness: Brightness.dark),
+      themeMode: _dark ? ThemeMode.dark : ThemeMode.light,
+      home: GameScreen(
+        dark: _dark,
+        onDark: (bool v) {
+          setState(() {
+            _dark = v;
+          });
+        },
+      ),
+    );
+  }
+}
+
+class GameScreen extends StatefulWidget {
+  final bool dark;
+  final ValueChanged&lt;bool&gt; onDark; <span class="cm">// функція, яка отримує true / false</span>
+  const GameScreen({super.key, required this.dark, required this.onDark});
+
+  @override
+  State&lt;GameScreen&gt; createState() =&gt; _GameScreenState();
+}
+
+class _GameScreenState extends State&lt;GameScreen&gt; {
+  bool _liked = false;
+
+  @override
+  Widget build(BuildContext context) {
+    ColorScheme colors = Theme.of(context).colorScheme; <span class="cm">// кольори з теми</span>
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Game'),
+        backgroundColor: colors.inversePrimary,
+        actions: [
+          const Icon(Icons.dark_mode),
+          Switch(value: widget.dark, onChanged: widget.onDark), <span class="cm">// ⭐⭐⭐</span>
+        ],
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(16),
+            child: Stack(
+              children: [
+                Image.asset(game.cover, width: double.infinity, height: 200, fit: BoxFit.cover),
+                <span class="cm">// ⭐ ціна поверх картинки, правий нижній кут</span>
+                Positioned(
+                  right: 12,
+                  bottom: 12,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    decoration: BoxDecoration(color: colors.primary, borderRadius: BorderRadius.circular(10)),
+                    child: Text('\$${game.price}', style: TextStyle(color: colors.onPrimary, fontSize: 18)),
+                  ),
+                ),
+                <span class="cm">// ⭐⭐⭐ серце: натиснув — заповнилось</span>
+                Positioned(
+                  top: 4,
+                  right: 4,
+                  child: IconButton(
+                    icon: Icon(_liked ? Icons.favorite : Icons.favorite_border, color: Colors.white),
+                    onPressed: () {
+                      setState(() {
+                        _liked = !_liked;
+                      });
+                    },
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          <span class="cm">// ⭐⭐ рядок ділить ширину 2 : 1</span>
+          Row(
+            children: [
+              Expanded(
+                flex: 2,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(game.title, style: Theme.of(context).textTheme.headlineSmall),
+                    Text(game.genre),
+                  ],
+                ),
+              ),
+              Expanded(
+                flex: 1,
+                child: ElevatedButton(onPressed: () {}, child: const Text('Buy')),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}</pre></div>
+<p class="steps-note">Це зразок для звірки: кожен робить сторінку своєї гри.</p>
+
+</div>
+<script>
+document.querySelectorAll('.copy').forEach(b => b.onclick = async () => {
+  const t = document.getElementById(b.dataset.for).innerText;
+  try { await navigator.clipboard.writeText(t); }
+  catch (e) { const r = document.createRange(); r.selectNodeContents(document.getElementById(b.dataset.for));
+    const s = getSelection(); s.removeAllRanges(); s.addRange(r); document.execCommand('copy'); }
+  b.textContent = 'Скопійовано ✓'; b.classList.add('ok');
+  setTimeout(() => { b.textContent = 'Скопіювати'; b.classList.remove('ok'); }, 2000);
+});
+</script>
+</body>
+</html>
