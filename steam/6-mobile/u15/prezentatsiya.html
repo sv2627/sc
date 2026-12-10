@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Міні-проєкт «Моя гра». Оформлення і показ · Розробка мобільних додатків · 6 клас · Урок 15</title>
+<!--
+────────────────────────────────────────────────────────────────
+  Курс          Розробка мобільних додатків (MIT App Inventor)
+  Клас          6
+  Школа         STEAM (Республіка) · вівторок, 2-й урок 09:55 · к. 324-ц
+  Урок          15 з 35 · 22.12.2026 · останній урок II чверті
+  Тема          Міні-проєкт «Моя гра». Оформлення і показ
+  Тривалість    45 хв — ДЗ і міні-проєкт ~6 · оформлення ~3 ·
+                практика 1 ~8 · повзунок і передбач ~2 · практика 2 ~6 ·
+                помилки, довідник, перевірка ~3 · показ ~12 ·
+                підсумок, здача, канікули ~5
+  Акцент        goldink (#8a5a10) — як у всьому курсі
+  ────────────────────────────────────────────────────────────────
+  ДУГА MoyaGra  u10 полотно · u11 змінна baly · u12 random · u13 Clock1 ·
+                u14 процедури + ПР № 2 · u15 оформлення (своє тло, свій
+                персонаж, звук, вібрація, повзунок швидкості) і показ.
+                ТЕСТУ НЕМАЄ — урок завершується показом готової гри.
+  ────────────────────────────────────────────────────────────────
+  НОВЕ          s5 Media → Upload File, Canvas1.BackgroundImage,
+                ImageSprite1.Picture · s6 Sound1.Play, Sound1.Vibrate ·
+                s8 Slider1 (план 2.15, резерв — тут ⭐⭐/⭐⭐⭐)
+  ПЕРЕДБАЧ      s9 (після s8)
+  ПРАКТИКА      s7 (8 хв) вигляд гри · s10 (6 хв) повзунок і доробка
+                за вимогами · s15 банк на 8 завдань (під час практик)
+  ДОВІДНИК      s12 — лишається на дошці під час доробки
+  ПОКАЗ         s13 перевірка перед показом · s14 показ (12 хв)
+  ОБСЯГ         19 слайдів (s17 — як здати міні-проєкт, s18 — завдання
+                на канікули, 5–10 хв, Google Classroom 6ІТ до 12.01.2027,
+                dz.html)
+     ПРИ БРАКУ ЧАСУ ріжуться s9 (передбач), s11 (помилки), s16 (підсумок
+     — одним реченням).
+     ⛔ НЕ різати s4 (вимоги), s7, s10 (практика), s14 (показ), s17.
+  ⚠️ Вимоги міні-проєкту на s4 — без балів. Критерії й шкала — у конспекті.
+  ⛔ СВІДОМО НЕМАЄ: if і «кінець гри» (урок 16, 12.01), рекорд, TinyDB,
+     параметри процедур, слайд зі словами.
+  ────────────────────────────────────────────────────────────────
+  ВІДЕО         не вставлено: перевірених посилань до уроку не було
+  План          office/republic/«Розробка мобільних додатків — 6 клас.docx»,
+                урок 15 «Міні-проєкт «Моя гра». Складання і показ»;
+                office/plany/02-mobilna-6.md, 2.15 (оформлення) і 2.16
+  Аркуш A4      rozdatka.html — для сховища, у класі не видається
+  Конспект      2026-27-teacher/steam/6-mobile/u15/konspekt.md
+  Каркас        HTML/CSS — копія u14 + блок «ДОДАНО ДЛЯ УРОКУ 15»
+  ────────────────────────────────────────────────────────────────
+  Керування     ← →  ·  Space  ·  свайп  ·  клік по лівому/правому краю
+                F — на весь екран  ·  Ctrl+P — експорт у PDF
+  ────────────────────────────────────────────────────────────────
+-->
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700;8..60,900&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f7f8fa; --surface:#ffffff; --surf2:#f1f3f7; --border:#e0e3e9;
+  --brand:#591429; --green:#227354; --forest:#154734; --gold:#f2c75c;
+  --goldink:#8a5a10; --brick:#a8392f; --steel:#3c5a72;
+  --teal:#227354; --blue:#3c5a72; --pink:#a8392f; --yellow:#8a5a10;
+  --purple:#8a5a10; --green2:#154734;
+  --text:#282a29; --ink:#282a29; --dim:#5c605e; --faint:#84888a;
+  --accent:var(--goldink);
+  --f-head:'Source Serif 4','Meta Serif Pro',Georgia,'Times New Roman',serif;
+  --f-body:'Source Sans 3','Source Sans Pro','Segoe UI',system-ui,-apple-system,sans-serif;
+  --f-mono:'JetBrains Mono','SF Mono',Menlo,Consolas,'Courier New',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{font-family:var(--f-body);font-size:18px;background:var(--bg);color:var(--text);
+     display:flex;flex-direction:column;height:100vh}
+body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:linear-gradient(rgba(208,168,245,.025) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(208,168,245,.025) 1px,transparent 1px);
+  background-size:44px 44px}
+#progress{height:4px;background:linear-gradient(90deg,var(--accent),var(--pink));transition:width .45s ease;flex-shrink:0;position:relative;z-index:3}
+#stage{flex:1;position:relative;overflow:hidden;z-index:1}
+
+.slide{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  padding:30px 54px;opacity:0;transform:translateX(56px);pointer-events:none;
+  transition:opacity .4s cubic-bezier(.4,0,.2,1),transform .4s cubic-bezier(.4,0,.2,1)}
+.slide.active{opacity:1;transform:translateX(0);pointer-events:all}
+.slide.out{opacity:0;transform:translateX(-56px)}
+.slide-inner{max-width:1060px;width:100%}
+
+.tapzone{position:absolute;top:0;bottom:0;width:9%;z-index:2;cursor:pointer;border:0;background:transparent;-webkit-tap-highlight-color:transparent}
+.tapzone.tl{left:0}
+.tapzone.tr{right:0}
+.tapzone:active{background:rgba(40,42,41,.05)}
+
+#nav{display:flex;align-items:center;justify-content:center;gap:18px;padding:10px 24px;
+     border-top:1px solid var(--border);flex-shrink:0;position:relative;z-index:3;min-height:60px}
+.nbtn{background:var(--surface);border:1px solid var(--border);color:var(--text);
+  padding:13px 30px;border-radius:11px;cursor:pointer;font-family:var(--f-body);
+  font-size:17px;font-weight:700;min-height:48px;min-width:130px;
+  transition:background .2s,border-color .2s;-webkit-tap-highlight-color:transparent}
+.nbtn:hover,.nbtn:active{background:var(--surf2);border-color:var(--accent)}
+#ctr{font-family:var(--f-mono);font-size:15px;color:var(--dim);min-width:72px;text-align:center}
+#dots{display:flex;gap:6px;align-items:center}
+.dot{width:9px;height:9px;border-radius:5px;background:var(--border);transition:all .3s;cursor:pointer}
+.dot.on{background:var(--accent);width:26px}
+
+h1,h2,h3{font-family:var(--f-head);line-height:1.15}
+h2{font-weight:800;font-size:2.1rem}
+h3{font-weight:600;font-size:1.3rem}
+p{font-size:19px;line-height:1.75;color:var(--text)}
+strong{color:var(--brand);font-weight:700}
+ul{margin-left:22px}
+li{font-size:19px;line-height:1.8;color:var(--text);margin-bottom:7px}
+
+.title-wrap{text-align:center}
+.title-h1{font-size:3.2rem;font-weight:900;letter-spacing:-1px;color:var(--accent);margin-bottom:14px}
+.title-sub{font-size:1.35rem;color:var(--dim);margin-bottom:26px}
+.chips{display:flex;gap:11px;justify-content:center;flex-wrap:wrap}
+.chip{background:var(--surface);border:1px solid var(--border);border-radius:22px;padding:8px 18px;font-size:16px;color:var(--dim)}
+
+.sh{display:flex;align-items:center;gap:15px;margin-bottom:20px}
+.si{width:50px;height:50px;border-radius:13px;display:flex;align-items:center;
+    justify-content:center;font-size:1.5rem;flex-shrink:0;background:rgba(208,168,245,.13)}
+.label{display:inline-block;font-family:var(--f-mono);font-size:11px;letter-spacing:1.6px;
+       text-transform:uppercase;padding:4px 10px;border-radius:5px;margin-bottom:11px}
+.lt{background:#e3efe9;color:var(--teal)}
+.lb{background:#e4eaf0;color:var(--blue)}
+.ly{background:#f7eeda;color:var(--yellow)}
+.lp{background:#f6e5e3;color:var(--pink)}
+.lg{background:#e2ebe6;color:var(--green)}
+.lpu{background:rgba(208,168,245,.13);color:var(--purple)}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}
+.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px 22px}
+.card h3{margin-bottom:9px;color:var(--accent)}
+.card p,.card li{font-size:17px;line-height:1.7;color:var(--dim)}
+.card.ct h3{color:var(--teal)} .card.cy h3{color:var(--yellow)}
+.card.cp h3{color:var(--pink)} .card.cg h3{color:var(--green)} .card.cb h3{color:var(--blue)}
+
+.hbox{background:var(--surface);border-left:4px solid var(--accent);border-radius:0 11px 11px 0;
+      padding:14px 18px;margin:11px 0;font-size:18px;color:var(--text);line-height:1.7}
+.hbox.ht{border-color:var(--teal)} .hbox.hy{border-color:var(--yellow)}
+.hbox.hp{border-color:var(--pink)} .hbox.hg{border-color:var(--green)}
+
+.tip{display:flex;align-items:flex-start;gap:12px;background:rgba(208,168,245,.07);
+     border:1px solid rgba(208,168,245,.25);border-radius:11px;padding:14px 17px;
+     margin:12px 0;font-size:18px;line-height:1.7}
+.tip.ty{background:#fbf6ea;border-color:#e8d5a8}
+.tip.tp{background:#fbf1f0;border-color:#e6c6c2}
+.tip.tg{background:#eef3f0;border-color:#c3d6cc}
+.tip-ico{font-size:1.4rem;flex-shrink:0;line-height:1.2}
+
+.ic{font-family:var(--f-mono);background:var(--surf2);border:1px solid var(--border);
+    padding:2px 7px;border-radius:6px;font-size:.87em}
+
+/* ─── макет телефона ─── */
+.phone{width:190px;border:3px solid var(--border);border-radius:22px;background:#fff;
+       padding:26px 14px 20px;position:relative;margin:0 auto;box-shadow:0 8px 30px rgba(0,0,0,.4)}
+.phone::before{content:'';position:absolute;top:9px;left:50%;transform:translateX(-50%);
+       width:52px;height:5px;border-radius:3px;background:#d0d0d0}
+.ph-label{color:#111;font-size:17px;font-weight:700;text-align:center;margin-bottom:14px;font-family:var(--f-body)}
+.ph-btn{background:#e8e8e8;border:1px solid #b8b8b8;border-radius:5px;color:#111;
+        font-size:15px;text-align:center;padding:8px 10px;font-family:var(--f-body)}
+
+/* ─── візуальні блоки App Inventor ─── */
+.blk{font-family:var(--f-body);font-size:16px;color:#2b2b2b;border-radius:7px;
+     padding:9px 14px;display:inline-block;font-weight:600;box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.blk-event{background:#d5a04b;border:1px solid #b7863a}
+.blk-set{background:#6fbf5f;border:1px solid #5aa04c}
+.blk-text{background:#e57a72;border:1px solid #c9645d}
+.blk-wrap{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px 20px}
+.blk-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:11px}
+.blk-row:last-child{margin-bottom:0}
+.blk-indent{margin-left:34px}
+
+.steps{display:flex;flex-direction:column;gap:12px}
+.step{display:flex;align-items:flex-start;gap:15px;background:var(--surface);
+      border:1px solid var(--border);border-radius:12px;padding:14px 18px}
+.step-n{width:34px;height:34px;border-radius:9px;background:rgba(208,168,245,.15);color:var(--accent);
+        font-family:var(--f-mono);font-weight:700;font-size:16px;display:flex;
+        align-items:center;justify-content:center;flex-shrink:0}
+.step-t{font-size:18px;line-height:1.6}
+
+.big{text-align:center}
+.big .big-ico{font-size:4rem;margin-bottom:16px}
+.big h2{font-size:2.6rem;margin-bottom:14px;color:var(--accent)}
+.big .big-time{display:inline-block;font-family:var(--f-mono);font-size:19px;color:var(--yellow);
+               background:#f9f2e2;border:1px solid rgba(255,217,122,.3);
+               border-radius:9px;padding:8px 18px;margin-bottom:20px}
+
+.reveal{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.reveal .rv-hint{color:var(--faint);font-size:16px;font-style:italic}
+.reveal .rv-body{display:none;margin-top:12px}
+.reveal.open .rv-body{display:block}
+.reveal.open .rv-hint{display:none}
+
+/* ─── макет робочої області Blocks ─── */
+.bl-ide{display:flex;gap:0;border:1px solid var(--border);border-radius:13px;overflow:hidden}
+.bl-rail{width:172px;background:var(--surf2);border-right:1px solid var(--border);
+         padding:13px 12px;flex-shrink:0}
+.bl-rail-t{font-family:var(--f-mono);font-size:11px;letter-spacing:1.4px;text-transform:uppercase;
+           color:var(--faint);margin-bottom:11px}
+.bl-item{font-family:var(--f-mono);font-size:14.5px;color:var(--dim);
+         padding:7px 10px;border-radius:6px;margin-bottom:5px}
+.bl-item.on{background:rgba(208,168,245,.15);color:var(--purple);font-weight:700}
+.bl-canvas{flex:1;background:var(--surface);padding:18px 20px;
+           background-image:radial-gradient(rgba(40,42,41,.05) 1px,transparent 1px);
+           background-size:17px 17px}
+.bl-cap{margin-top:13px;font-size:14.5px;color:var(--faint);font-style:italic}
+
+.center{text-align:center}
+.mt{margin-top:16px}
+
+@media print{
+  body{overflow:visible !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  html{overflow:visible !important}
+  body::before{display:none !important}
+  #nav,#progress,.tapzone{display:none !important}
+  #stage{overflow:visible !important;position:static !important;flex:none !important}
+  *,*::before,*::after{transition:none !important;animation:none !important}
+  .slide,.slide.out,.slide.active{
+    display:flex !important;opacity:1 !important;transform:none !important;
+    position:relative !important;pointer-events:all !important;
+    page-break-after:always;break-after:page;
+    width:100vw;height:100vh;padding:44px 68px;inset:auto}
+  .slide:last-of-type{page-break-after:avoid;break-after:avoid}
+  .title-h1{-webkit-text-fill-color:var(--accent) !important;background:none !important}
+  .reveal .rv-body{display:block !important}
+  .reveal .rv-hint{display:none !important}
+}
+
+/* ─── ДОДАНО ДЛЯ УРОКУ 2 ─── */
+.diagram{width:100%;height:auto;display:block;margin:4px 0}
+.prac{background:var(--surf2);border:2px solid var(--accent);border-radius:14px;padding:17px 21px}
+.prac-h{display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.pbadge{font-family:var(--f-mono);font-size:12px;letter-spacing:1.4px;text-transform:uppercase;
+  background:var(--accent);color:#fff;padding:5px 12px;border-radius:6px;font-weight:700}
+.prac-h .t{font-family:var(--f-head);font-size:1.3rem;font-weight:800;color:var(--accent)}
+.tmr{font-family:var(--f-mono);font-size:15px;color:var(--goldink);background:#f9f2e2;
+  border:1px solid var(--gold);border-radius:8px;padding:5px 12px;margin-left:auto;flex-shrink:0}
+.lvl{display:flex;flex-direction:column;gap:8px}
+.lv{display:flex;align-items:flex-start;gap:13px;background:var(--surface);
+  border:1px solid var(--border);border-radius:10px;padding:11px 15px}
+.lv-s{font-size:16px;flex-shrink:0;letter-spacing:1px;min-width:54px}
+.lv-t{font-size:17px;line-height:1.6;color:var(--text)}
+.vs{font-family:var(--f-mono);font-size:14px;letter-spacing:1.2px;text-transform:uppercase;
+  color:var(--faint);margin-bottom:7px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:stretch}
+.wrong,.right{border-radius:12px;padding:14px 17px;border:2px solid}
+.wrong{border-color:var(--brick);background:var(--surface)}
+.right{border-color:var(--forest);background:var(--surface)}
+.wrong .lbl,.right .lbl{font-family:var(--f-mono);font-size:13px;font-weight:700;
+  letter-spacing:1.2px;text-transform:uppercase;margin-bottom:8px;display:block}
+.wrong .lbl{color:var(--brick)} .right .lbl{color:var(--forest)}
+.mono{font-family:var(--f-mono);font-size:16.5px;line-height:1.7;white-space:pre-wrap;color:var(--text)}
+
+
+/* ─── ДОДАНО ДЛЯ УРОКУ 3: «приклад → тепер самостійно» ─── */
+.demo{border:2px solid var(--steel);border-radius:12px;background:var(--surface);
+      padding:13px 16px;margin-bottom:11px}
+.demo .lbl{font-family:var(--f-mono);font-size:12.5px;font-weight:700;letter-spacing:1.2px;
+  text-transform:uppercase;color:var(--steel);display:block;margin-bottom:7px}
+.solo{border:2px dashed var(--accent);border-radius:12px;background:var(--surf2);
+      padding:13px 16px}
+.solo .lbl{font-family:var(--f-mono);font-size:12.5px;font-weight:700;letter-spacing:1.2px;
+  text-transform:uppercase;color:var(--accent);display:block;margin-bottom:7px}
+.solo ul{margin:0 0 0 20px}
+.solo li{font-size:17px;line-height:1.62;margin-bottom:5px;color:var(--text,var(--ink))}
+.mono{font-family:var(--f-mono);font-size:16.5px;line-height:1.7;white-space:pre-wrap}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:stretch}
+.wrong,.right{border-radius:12px;padding:14px 17px;border:2px solid;background:var(--surface)}
+.wrong{border-color:var(--brick)} .right{border-color:var(--forest)}
+.wrong .lbl,.right .lbl{font-family:var(--f-mono);font-size:13px;font-weight:700;
+  letter-spacing:1.2px;text-transform:uppercase;margin-bottom:8px;display:block}
+.wrong .lbl{color:var(--brick)} .right .lbl{color:var(--forest)}
+/* банк додаткових завдань */
+.bank{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.bk{background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--accent);
+    border-radius:0 10px 10px 0;padding:11px 15px;font-size:16.5px;line-height:1.6}
+.bk b{color:var(--accent)}
+
+
+/* ─── дерево компонентів (панель Components) ─── */
+.tree{font-family:var(--f-mono);font-size:17px;line-height:1.85;color:var(--dim);
+      background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px 22px}
+.tree b{color:var(--accent);font-weight:700}
+.cm{color:#6b6f6d;font-style:italic}
+
+
+/* ─── ДОДАНО ДЛЯ УРОКУ 4: блок-«підкова» події ───
+   Кольори — справжні кольори App Inventor (подія — жовта, дія — зелена,
+   текст — червоний), не з палітри школи: дитина має впізнати їх на екрані.
+   Текст на блоках темний, контраст ≥7:1. */
+.cblk{display:inline-block;background:#d5a04b;border:1px solid #b7863a;border-radius:9px;
+      padding:0 0 11px 0;box-shadow:0 2px 0 rgba(0,0,0,.18);font-family:var(--f-body);
+      vertical-align:top}
+.cblk-h{padding:8px 14px 7px;font-weight:700;font-size:16px;color:#2b2b2b;white-space:nowrap}
+.cblk-h .dl{font-weight:600}
+.cblk-b{margin-left:24px;background:var(--surface);border:1px solid #b7863a;border-right:0;
+        border-radius:7px 0 0 7px;padding:8px 10px;display:flex;flex-direction:column;
+        gap:7px;min-height:24px;min-width:220px}
+.cblk-b .blk-row{margin-bottom:0;gap:6px;flex-wrap:nowrap}
+.cblk-b .blk{padding:6px 11px;font-size:15px;white-space:nowrap}
+.blk-num{background:#6f97cf;border:1px solid #577db4}
+.blk-log{background:#8fbf5f;border:1px solid #74a24a}
+.blk-col{background:#e3e3e3;border:1px solid #a9a9a9;padding:6px 9px !important}
+.sw{display:inline-block;width:17px;height:17px;border-radius:4px;border:1px solid rgba(0,0,0,.35);
+    vertical-align:-3px}
+.blk-float{margin-top:10px;margin-left:30px}
+.cblk-pair{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}
+
+/* проста таблиця */
+.tb{width:100%;border-collapse:collapse;background:var(--surface);
+    border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.tb th,.tb td{padding:9px 14px;text-align:left;border-bottom:1px solid var(--border);
+    font-size:17px;line-height:1.45;color:var(--text)}
+.tb th{font-family:var(--f-head);font-weight:800;color:var(--accent);background:var(--surf2);font-size:16px}
+.tb td.mono{font-family:var(--f-mono);font-size:15.5px;white-space:nowrap}
+.tb tr:last-child td{border-bottom:0}
+.tb tr.rare td{color:var(--dim)}
+
+/* слайд-довідник: три колонки */
+.ref3{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:14px}
+.ref3 .card{padding:15px 17px}
+.ref3 .card p{font-family:var(--f-mono);font-size:15px;line-height:1.75;color:var(--text)}
+.ref3 .card .nt{font-family:var(--f-body);font-size:15px;color:var(--dim);margin-top:6px;line-height:1.5}
+
+.bank.b4{grid-template-columns:1fr 1fr}
+.bank.b4 .bk{padding:9px 14px;font-size:16px;line-height:1.5}
+.errs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.errs .card{padding:15px 16px}
+.errs .card p{font-size:16px;line-height:1.55}
+.errs .mono{font-size:14.5px;line-height:1.55;background:var(--surf2);border-radius:8px;
+            padding:8px 10px;margin:4px 0 8px;white-space:pre-wrap}
+.hbox.hb{border-color:var(--blue)}
+
+
+/* ─── ДОДАНО ДЛЯ УРОКУ 5: блок-команда call і невидимі компоненти ───
+   Фіолетовий — справжній колір блоків-команд App Inventor (call …),
+   не з палітри школи: дитина має впізнати його на екрані.
+   Текст темний, контраст ≥ 6.5:1. */
+.blk-call{background:#b39ddb;border:1px solid #8e72bd;color:#1a1a1a}
+.nvis{margin-top:12px;border-top:2px dashed var(--border);padding-top:9px;font-size:14px;
+      color:var(--dim);text-align:center}
+.nvis b{display:inline-block;margin-top:5px;font-family:var(--f-mono);font-size:14px;
+      color:var(--text);background:var(--surf2);border:1px solid var(--border);
+      border-radius:6px;padding:3px 9px}
+.ph-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.ph-grid .ph-btn{padding:10px 4px;font-size:14px}
+.phone.wide{width:230px}
+
+
+/* ─── ДОДАНО ДЛЯ УРОКУ 6: картинка, факти, повідомлення на телефоні ───
+   Сірий тост — так ShowAlert виглядає на Android; вікно-діалог — біле
+   з тінню. Текст на них ≥7:1. Нових кольорів палітри не заводимо. */
+.ph-img{height:74px;border:2px dashed var(--steel);border-radius:8px;display:flex;
+        align-items:center;justify-content:center;font-size:2rem;margin-bottom:8px;background:var(--surf2)}
+.ph-fact{color:#111;font-size:13px;text-align:center;margin-bottom:3px;font-family:var(--f-body)}
+.ph-row{display:flex;gap:6px;margin:8px 0 6px}
+.ph-row .ph-btn{flex:1;padding:7px 3px;font-size:13px}
+.ph-toast{margin:10px auto 0;background:#323232;color:#fff;border-radius:16px;padding:7px 12px;
+          font-size:13px;text-align:center;font-family:var(--f-body);width:fit-content}
+.ph-dlg{border:1px solid #b8b8b8;border-radius:8px;background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.25);
+        padding:10px 12px;margin-top:8px;color:#111;font-family:var(--f-body);text-align:left}
+.ph-dlg .dt{font-weight:700;font-size:15px;margin-bottom:5px}
+.ph-dlg .dm{font-size:13.5px;line-height:1.4;margin-bottom:8px}
+.ph-dlg .db{text-align:right;font-weight:700;font-size:13.5px;color:var(--steel);text-transform:uppercase}
+.phone.dim .ph-label,.phone.dim .ph-img,.phone.dim .ph-btn{opacity:.35}
+/* блок-команда з кількома гніздами: ShowMessageDialog */
+.blk-multi{display:inline-flex !important;flex-direction:column;gap:5px;white-space:nowrap}
+.blk-multi .sk{display:flex;align-items:center;justify-content:flex-end;gap:7px;font-size:14px;font-weight:600}
+.blk-multi .sk .blk{font-size:14px !important;padding:4px 9px !important}
+.tree.sm{font-size:15px;line-height:1.55;padding:12px 18px;white-space:pre}
+.card .q{font-size:16.5px;line-height:1.55;color:var(--text);margin-bottom:5px}
+.mini{font-family:var(--f-mono);font-size:14px;color:var(--dim);margin-bottom:6px}
+/* ─── ДОДАНО ДЛЯ УРОКУ 8: слайд «Контрольна — як заповнювати» ───
+   Тільки змінні палітри курсу, нових кольорів немає. */
+.fillrow{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.fillrow .card{padding:14px 18px}
+.fillrow .card h3{font-size:1.2rem;margin-bottom:6px}
+.smp{font-size:18px !important;line-height:1.9 !important;color:var(--text) !important}
+.circ{display:inline-block;border:3px solid var(--brick);border-radius:50%;padding:0 8px;line-height:1.4}
+.wr{display:inline-block;min-width:44px;border-bottom:2px solid var(--text);text-align:center;
+    font-family:var(--f-mono);font-weight:700;color:var(--brick)}
+.frm{display:inline-block;border:2px solid var(--text);border-radius:6px;padding:0 10px}
+/* ─── ЗНАКИ, А НЕ ЛІГАТУРИ ──────────────────────────────────────────
+   JetBrains Mono склеює === в один довгий знак, !== в перекреслену
+   рівність, <= і >= в ≤ і ≥, => в стрілку. Діти мають бачити кожен
+   символ окремо — саме так вони його набирають. Правило успадковується,
+   тому одного на файл досить; не прибирати. ─────────────────────── */
+body,body *{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+/* ─── ДОДАНО ДЛЯ УРОКУ 9: полотно гри на телефоні, дорога проєкту ───
+   Тільки змінні палітри курсу, нових кольорів немає. */
+.cnv{position:relative;height:150px;border:2px dashed var(--steel);border-radius:8px;
+     background:var(--surf2);margin:6px 0 8px}
+.cnv .spr{position:absolute;font-size:2rem;line-height:1}
+.cnv .cap{position:absolute;left:6px;bottom:4px;font-family:var(--f-mono);font-size:11px;color:var(--dim)}
+.road{display:grid;grid-template-columns:repeat(6,1fr);gap:9px}
+.road .rd{background:var(--surface);border:1px solid var(--border);border-top:4px solid var(--accent);
+    border-radius:10px;padding:9px 11px;text-align:center}
+.road .d{font-family:var(--f-mono);font-size:14px;color:var(--dim)}
+.road .w{font-size:16px;line-height:1.35;margin-top:3px}
+.road .rd.fin{border-top-color:var(--brand)}
+.idea{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.idea .card{padding:13px 16px}
+.idea .card h3{font-size:1.15rem;margin-bottom:5px}
+.idea .card p{font-size:16px;line-height:1.5}
+.idea .em{font-size:1.8rem;line-height:1;margin-bottom:4px}
+/* ─── ДОДАНО ДЛЯ УРОКУ 10: полотно з координатами, параметри події ───
+   Тільки змінні палітри курсу. Помаранчевий .prm і .blk-var — справжній
+   колір параметрів і змінних App Inventor (як .blk-call у уроці 5):
+   дитина має впізнати його на екрані. Текст темний, контраст ≥7:1. */
+.xy{position:relative;width:270px;height:270px;border:2px solid var(--steel);border-radius:6px;
+    background:var(--surface);margin:22px 0 0 34px;
+    background-image:linear-gradient(rgba(60,90,114,.13) 1px,transparent 1px),
+                     linear-gradient(90deg,rgba(60,90,114,.13) 1px,transparent 1px);
+    background-size:45px 45px}
+.xy .o{position:absolute;left:-7px;top:-7px;width:14px;height:14px;border-radius:50%;background:var(--brick)}
+.xy .ol{position:absolute;left:-30px;top:-27px;font-family:var(--f-mono);font-size:14px;font-weight:700;color:var(--brick)}
+.xy .ax{position:absolute;font-family:var(--f-mono);font-size:15px;font-weight:700;color:var(--steel)}
+.xy .ax.x{top:-26px;right:0}
+.xy .ax.y{left:-30px;bottom:0}
+.xy .spr{position:absolute;font-size:2.1rem;line-height:1}
+.xy .pt{position:absolute;font-family:var(--f-mono);font-size:13px;color:var(--dim);white-space:nowrap}
+.xy.sm{width:140px;height:140px;margin:8px 0 0 0;background-size:23.3px 23.3px}
+.xy.sm .spr{font-size:1.25rem}
+.prm{display:inline-block;background:#f0a868;border:1px solid #c9803f;border-radius:5px;
+     padding:0 7px;font-size:14px;font-weight:600;color:#2b2b2b;margin-left:3px}
+.blk-var{background:#f0a868;border:1px solid #c9803f}
+.blk-op{display:inline-flex !important;align-items:center;gap:7px;white-space:nowrap;padding:5px 10px !important}
+.blk-op .blk{padding:4px 9px !important;font-size:14.5px !important;box-shadow:none}
+.pal{font-family:var(--f-mono);font-size:15px;line-height:1.9;background:var(--surface);
+     border:1px solid var(--border);border-radius:12px;padding:13px 17px}
+.pal .ph{font-size:12px;letter-spacing:1.3px;text-transform:uppercase;color:var(--faint)}
+.pal b{color:var(--accent)}
+.pv4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.pv4 .card{padding:13px 14px}
+.pv4 .card h3{font-size:1.15rem;margin-bottom:5px}
+/* ─── ДОДАНО ДЛЯ УРОКУ 14: блоки процедур ───
+   Бузковий — справжній колір блоків Procedures в App Inventor
+   (to … do і call …), не з палітри школи: дитина має впізнати його
+   на екрані. Текст темний, контраст ≥7:1. .same — позначка
+   однакових блоків на слайді «той самий блок двічі». */
+.cblk.proc{background:#a58bd1;border-color:#7f63b0}
+.cblk.proc .cblk-b{border-color:#7f63b0}
+.blk-proc{background:#a58bd1;border:1px solid #7f63b0;color:#1a1a1a}
+.blk-row.same{outline:3px dashed var(--brick);outline-offset:3px;border-radius:6px}
+/* ─── ДОДАНО ДЛЯ УРОКУ 15: повзунок на телефоні, тло полотна ───
+   Тільки змінні палітри курсу. Повзунок — як Slider на Android:
+   смуга і кружечок. Тло полотна — штрихування var(--surf2)/var(--border). */
+.sld{position:relative;height:6px;border-radius:3px;background:var(--border);margin:16px 6px 8px}
+.sld .fill{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--steel)}
+.sld .thumb{position:absolute;top:50%;width:18px;height:18px;border-radius:50%;background:var(--steel);
+  transform:translate(-50%,-50%);box-shadow:0 1px 3px rgba(0,0,0,.35)}
+.sld-cap{font-family:var(--f-mono);font-size:12px;color:var(--dim);display:flex;justify-content:space-between}
+.cnv.bg{background-image:repeating-linear-gradient(45deg,var(--surf2) 0 10px,var(--border) 10px 20px)}
+.ph-title{background:var(--steel);color:#fff;font-family:var(--f-body);font-size:13px;font-weight:700;
+  padding:5px 8px;border-radius:5px;margin:-8px 0 10px}
+.show{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.show .card{padding:13px 15px}
+.show .card h3{font-size:1.1rem;margin-bottom:5px}
+.show .card p{font-size:16px;line-height:1.5;color:var(--text)}
+.show .em{font-size:1.8rem;line-height:1;margin-bottom:6px}
+</style></head>
+<body>
+
+<div id="progress"></div>
+
+<div id="stage">
+  <button class="tapzone tl" onclick="prev()" aria-label="Назад"></button>
+  <button class="tapzone tr" onclick="next()" aria-label="Далі"></button>
+
+<!-- ══════════ 1 · ТИТУЛ ══════════ -->
+  <section class="slide active" id="s0"><div class="slide-inner title-wrap">
+    <div class="title-h1">Міні-проєкт «Моя гра». Оформлення і показ</div>
+    <div class="title-sub">Розробка мобільних додатків · 6 клас · Урок 15 · 22 грудня 2026</div>
+    <div class="chips">
+      <span class="chip">🖼️ Своє тло</span>
+      <span class="chip">🔊 Звук</span>
+      <span class="chip">⏱️ Повзунок</span>
+      <span class="chip">🎮 Показ гри</span>
+    </div>
+  </div></section>
+
+  <!-- ══════════ 2 · СЬОГОДНІ ══════════ -->
+  <section class="slide" id="s1"><div class="slide-inner">
+    <div class="sh"><div class="si">🎯</div><div>
+      <span class="label ly">Сьогодні</span>
+      <h2>Твоя гра — гарна, з назвою, і її бачить клас</h2>
+    </div></div>
+    <div class="steps">
+      <div class="step"><span class="step-n">1</span>
+        <span class="step-t"><b>Перевіряємо домашнє</b>: назва гри, тло або звук</span></div>
+      <div class="step"><span class="step-n">2</span>
+        <span class="step-t"><b>Оформлення</b>: свій персонаж, своє тло полотна, звук і вібрація на дотик</span></div>
+      <div class="step"><span class="step-n">3</span>
+        <span class="step-t">Нове: <b>повзунок</b> — гравець сам обирає швидкість</span></div>
+      <div class="step"><span class="step-n">4</span>
+        <span class="step-t"><b>Показ</b>: кожен показує свою гру, клас грає</span></div>
+    </div>
+    <div class="tip mt"><span class="tip-ico">🆕</span>
+      <div>Нове сьогодні: Media → <b>Upload File</b> · <span class="ic">Canvas1.BackgroundImage</span> · <span class="ic">Slider1</span>.</div></div>
+  </div></section>
+
+  <!-- ══════════ 3 ── ПЕРЕВІРЯЄМО ДЗ ══════════ -->
+  <section class="slide" id="s2"><div class="slide-inner">
+    <div class="sh"><div class="si">🏠</div><div>
+      <span class="label lp">Перевіряємо домашнє</span>
+      <h2>Гра до показу</h2>
+    </div></div>
+    <div class="two">
+      <div>
+        <div class="phone wide">
+          <div class="ph-title">Злови жука</div>
+          <div class="ph-label">Бали: 3</div>
+          <div class="cnv bg"><span class="spr" style="left:50%;top:35%">🐞</span>
+            <span class="cap">Canvas1 · BackgroundImage</span></div>
+          <div class="ph-row"><div class="ph-btn">Старт</div><div class="ph-btn">Стоп</div><div class="ph-btn">Скинути</div></div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div class="card cp reveal"><h3>1</h3>
+          <p class="q">Назва «Злови жука» вгорі екрана. Де її змінюють?</p>
+          <p class="rv-hint">Клацніть, щоб перевірити.</p>
+          <div class="rv-body"><p>Designer → <b>Screen1</b> → <b>Title</b>. Не в Label1</p></div></div>
+        <div class="card cp reveal"><h3>2</h3>
+          <p class="q">Тло — у <span class="ic">Screen1.BackgroundImage</span>. Чому не видно?</p>
+          <p class="rv-hint">Клацніть, щоб перевірити.</p>
+          <div class="rv-body"><p>Полотно його <b>закриває</b>. Тло гри — <b>Canvas1 → BackgroundImage</b></p></div></div>
+        <div class="card cp reveal"><h3>3</h3>
+          <p class="q">Звук на дотик: який блок і в яку підкову?</p>
+          <p class="rv-hint">Клацніть, щоб перевірити.</p>
+          <div class="rv-body"><p><span class="ic">call&nbsp;Sound1.Play</span> у <b>when ImageSprite1.Touched</b></p></div></div>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- ══════════ 4 ── МІНІ-ПРОЄКТ: ЗАСТАВКА ══════════ -->
+  <section class="slide" id="s3"><div class="slide-inner">
+    <div class="big">
+      <div class="big-ico">🎮</div>
+      <h2>Міні-проєкт «Моя гра»</h2>
+      <div class="big-time">17 листопада → 22 грудня · сьогодні фініш</div>
+    </div>
+    <div class="road mt">
+      <div class="rd"><div class="d">17.11</div><div class="w">полотно і персонаж</div></div>
+      <div class="rd"><div class="d">24.11</div><div class="w">змінна — бали</div></div>
+      <div class="rd"><div class="d">01.12</div><div class="w">random — стрибок навмання</div></div>
+      <div class="rd"><div class="d">08.12</div><div class="w">таймер — Старт і Стоп</div></div>
+      <div class="rd"><div class="d">15.12</div><div class="w">процедури</div></div>
+      <div class="rd fin"><div class="d">22.12</div><div class="w">оформлення і показ</div></div>
+    </div>
+    <div class="hbox mt">Шість уроків — <b>одна гра</b>. Сьогодні вона отримує свій вигляд і звук, і ти показуєш її класу.</div>
+  </div></section>
+
+  <!-- ══════════ 5 ── ВИМОГИ ══════════ -->
+  <section class="slide" id="s4"><div class="slide-inner">
+    <div class="sh"><div class="si">🗂️</div><div>
+      <span class="label ly">Міні-проєкт · проєкт MoyaGra</span>
+      <h2>Що має вміти гра на показі</h2>
+    </div></div>
+    <div class="lvl">
+      <div class="lv"><span class="lv-s">⭐</span><span class="lv-t"><b>Назва гри</b> вгорі. <b>Свій персонаж</b> на полотні, видно повністю.
+        Дотик — <b>+1 бал</b>, на екрані «Бали: 5», персонаж стрибає навмання (<span class="ic">call&nbsp;peremistyty</span>).
+        «Скинути» — гра з початку (<span class="ic">call&nbsp;skynutyGru</span>)</span></div>
+      <div class="lv"><span class="lv-s">⭐⭐</span><span class="lv-t"><b>+</b> своє <b>тло полотна</b> і <b>звук</b> на дотик.
+        Таймер: «Старт» — персонаж стрибає сам, «Стоп» — стоїть</span></div>
+      <div class="lv"><span class="lv-s">⭐⭐⭐</span><span class="lv-t"><b>+</b> <b>повзунок швидкості</b> або другий персонаж-«бомба» — <b>−3 бали</b>.
+        І щось своє: вібрація, іконка застосунку, звук на «Скинути»</span></div>
+    </div>
+    <div class="tip tg mt"><span class="tip-ico">🧭</span>
+      <div>Спершу гра працює на ⭐ — потім оформлення.</div></div>
+  </div></section>
+
+  <!-- ══════════ 6 ── ПЕРСОНАЖ І ТЛО ══════════ -->
+  <section class="slide" id="s5"><div class="slide-inner">
+    <div class="sh"><div class="si">🖼️</div><div>
+      <span class="label lt">Оформлення · Designer</span>
+      <h2>Свій персонаж і своє тло</h2>
+    </div></div>
+    <div class="two">
+      <div class="steps">
+        <div class="step"><span class="step-n">1</span>
+          <span class="step-t">Панель <b>Media</b> (під Components) → <b>Upload File…</b> → картинка PNG чи JPG з компʼютера</span></div>
+        <div class="step"><span class="step-n">2</span>
+          <span class="step-t"><span class="ic">ImageSprite1</span> → <b>Picture</b> — твій персонаж</span></div>
+        <div class="step"><span class="step-n">3</span>
+          <span class="step-t">Персонаж завеликий? <b>Width</b> і <b>Height</b> → <b>80 pixels</b></span></div>
+        <div class="step"><span class="step-n">4</span>
+          <span class="step-t"><span class="ic">Canvas1</span> → <b>BackgroundImage</b> — тло гри. Або просто <b>BackgroundColor</b></span></div>
+      </div>
+      <div>
+        <div class="tree sm">Screen1          <span class="cm">Title — назва гри</span>
+├─ Label1        <span class="cm">«Бали: 0»</span>
+├─ <b>Canvas1</b>       <span class="cm">BackgroundImage</span>
+│  └─ <b>ImageSprite1</b> <span class="cm">Picture · 80 × 80</span>
+├─ HorizontalArrangement1
+│  ├─ ButtonStart
+│  ├─ ButtonStop
+│  └─ ButtonSkynuty
+├─ Clock1        <span class="cm">невидимий</span>
+└─ Sound1        <span class="cm">невидимий · Source</span></div>
+        <div class="hbox hp">Персонаж 80, полотно 300: у <span class="ic">random</span> лишається <b>220</b> — тоді не втече за край.</div>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- ══════════ 7 ── ЗВУК І ВІБРАЦІЯ ══════════ -->
+  <section class="slide" id="s6"><div class="slide-inner">
+    <div class="sh"><div class="si">🔊</div><div>
+      <span class="label lt">Оформлення · Blocks</span>
+      <h2>Звук і вібрація на дотик</h2>
+    </div></div>
+    <div class="two">
+      <div>
+        <div class="cblk">
+          <div class="cblk-h">when ImageSprite1.Touched <span class="prm">x</span> <span class="prm">y</span> <span class="dl">do</span></div>
+          <div class="cblk-b">
+            <div class="blk-row"><span class="blk blk-var">set global baly to …</span></div>
+            <div class="blk-row"><span class="blk blk-set">set Label1.Text to …</span></div>
+            <div class="blk-row"><span class="blk blk-call">call Sound1.Play</span></div>
+            <div class="blk-row"><span class="blk blk-call">call Sound1.Vibrate</span> <span class="prm">millisecs</span> <span class="blk blk-num">200</span></div>
+            <div class="blk-row"><span class="blk blk-proc">call peremistyty</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="steps">
+        <div class="step"><span class="step-n">1</span>
+          <span class="step-t">Palette → <b>Media</b> → <span class="ic">Sound</span> на екран. Він невидимий — зʼявиться під телефоном</span></div>
+        <div class="step"><span class="step-n">2</span>
+          <span class="step-t"><span class="ic">Sound1</span> → <b>Source</b> — звук із Media (MP3 чи WAV)</span></div>
+        <div class="step"><span class="step-n">3</span>
+          <span class="step-t"><span class="ic">call&nbsp;Sound1.Play</span> — грає звук · <span class="ic">call&nbsp;Sound1.Vibrate</span> — телефон дзижчить, <b>200</b> = 0,2 секунди</span></div>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- ══════════ 8 ── ПРАКТИКА 1 ══════════ -->
+  <section class="slide" id="s7"><div class="slide-inner">
+    <div class="prac">
+      <div class="prac-h"><span class="pbadge">Практика 1</span>
+        <span class="t">Вигляд гри</span><span class="tmr">8 хвилин</span></div>
+      <div class="demo"><span class="lbl">Приклад — робимо разом</span>
+        <div class="mono">Media → Upload File… → zhuk.png      ImageSprite1 → Picture: zhuk.png · Width 80 · Height 80
+Canvas1 → BackgroundColor: Light Gray    when ImageSprite1.Touched do  …  call Sound1.Play</div></div>
+      <div class="solo"><span class="lbl">Тепер самостійно</span>
+        <ul>
+          <li>⭐ <span class="ic">Screen1&nbsp;→&nbsp;Title</span> — назва твоєї гри (якщо ще не зробив удома)</li>
+          <li>⭐ Свій персонаж: Upload File → <span class="ic">ImageSprite1.Picture</span>, розмір 80 × 80</li>
+          <li>⭐⭐ Своє тло: <span class="ic">Canvas1.BackgroundImage</span> — картинка або <span class="ic">BackgroundColor</span></li>
+          <li>⭐⭐ Звук на дотик: <span class="ic">Sound1</span>, Source, <span class="ic">call&nbsp;Sound1.Play</span></li>
+          <li>⭐⭐⭐ Вібрація 200 на дотик — перевір на телефоні в руці</li>
+          <li>⭐⭐⭐ Іконка застосунку: <span class="ic">Screen1&nbsp;→&nbsp;Icon</span> — картинка з Media</li>
+        </ul>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- ══════════ 9 ── НОВЕ: ПОВЗУНОК ══════════ -->
+  <section class="slide" id="s8"><div class="slide-inner">
+    <div class="sh"><div class="si">⏱️</div><div>
+      <span class="label lt">Нове · Palette → User Interface → Slider</span>
+      <h2>Повзунок — гравець обирає швидкість</h2>
+    </div></div>
+    <div class="two">
+      <div>
+        <div class="phone wide">
+          <div class="ph-label">Бали: 2</div>
+          <div class="cnv"><span class="spr" style="left:30%;top:30%">🐞</span>
+            <span class="cap">Canvas1</span></div>
+          <div class="sld"><div class="fill" style="width:40%"></div><div class="thumb" style="left:40%"></div></div>
+          <div class="sld-cap"><span>200</span><span>Slider1</span><span>1500</span></div>
+        </div>
+      </div>
+      <div>
+        <table class="tb">
+          <tr><th>Slider1 → властивість</th><th>Що ставимо</th></tr>
+          <tr><td class="mono">MinValue</td><td><b>200</b> — найменше число</td></tr>
+          <tr><td class="mono">MaxValue</td><td><b>1500</b> — найбільше число</td></tr>
+          <tr><td class="mono">ThumbPosition</td><td><b>1000</b> — де кружечок на старті</td></tr>
+        </table>
+        <div class="cblk mt">
+          <div class="cblk-h">when Slider1.PositionChanged <span class="prm">thumbPosition</span> <span class="dl">do</span></div>
+          <div class="cblk-b">
+            <div class="blk-row"><span class="blk blk-set">set Clock1.TimerInterval to</span> <span class="blk blk-var">get thumbPosition</span></div>
+          </div>
+        </div>
+        <div class="hbox hp">Число — це <b>мілісекунди між стрибками</b>. Менше число — <b>швидше</b>.</div>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- ══════════ 10 ── ПЕРЕДБАЧ ══════════ -->
+  <section class="slide" id="s9"><div class="slide-inner">
+    <div class="sh"><div class="si">🤔</div><div>
+      <span class="label ly">Передбач · повзунок від 200 до 1500, гра на «Старт»</span>
+      <h2>Що з персонажем?</h2>
+    </div></div>
+    <div class="pv4">
+      <div class="card reveal"><h3>а · кружечок на 500</h3>
+        <p class="rv-hint">Клацніть, щоб перевірити.</p>
+        <div class="rv-body"><p><b>Двічі на секунду</b>: 500 мс = пів секунди</p></div></div>
+      <div class="card reveal"><h3>б · кружечок до кінця праворуч</h3>
+        <p class="rv-hint">Клацніть, щоб перевірити.</p>
+        <div class="rv-body"><p><b>Повільніше</b>: 1500 мс — раз на півтори секунди</p></div></div>
+      <div class="card reveal"><h3>в · натиснули «Стоп», рухаємо повзунок</h3>
+        <p class="rv-hint">Клацніть, щоб перевірити.</p>
+        <div class="rv-body"><p><b>Стоїть</b>: TimerEnabled — false. Швидкість зміниться після «Старт»</p></div></div>
+      <div class="card reveal"><h3>г · у блоці замість get thumbPosition — 1000</h3>
+        <p class="rv-hint">Клацніть, щоб перевірити.</p>
+        <div class="rv-body"><p>Повзунок <b>нічого не міняє</b>: щоразу ставимо те саме 1000</p></div></div>
+    </div>
+  </div></section>
+
+  <!-- ══════════ 11 ── ПРАКТИКА 2 ══════════ -->
+  <section class="slide" id="s10"><div class="slide-inner">
+    <div class="prac">
+      <div class="prac-h"><span class="pbadge">Практика 2</span>
+        <span class="t">Повзунок і гра за вимогами</span><span class="tmr">6 хвилин</span></div>
+      <div class="demo"><span class="lbl">Приклад — робимо разом</span>
+        <div class="mono">Slider1:  MinValue 200 · MaxValue 1500 · ThumbPosition 1000
+when Slider1.PositionChanged thumbPosition do   set Clock1.TimerInterval to  get thumbPosition</div></div>
+      <div class="solo"><span class="lbl">Тепер самостійно</span>
+        <ul>
+          <li>Звір гру з вимогами: ⭐ готово? Ні — спершу доробляй ⭐</li>
+          <li>⭐⭐ Таймера ще немає? <span class="ic">Clock1</span>, у <span class="ic">Clock1.Timer</span> — <span class="ic">call&nbsp;peremistyty</span>, «Старт» і «Стоп»</li>
+          <li>⭐⭐⭐ Повзунок під полотном: <span class="ic">Slider1</span> і блок зі зразка. Рухай — персонаж швидшає?</li>
+          <li>⭐⭐⭐ Над повзунком напис «Швидкість» — <span class="ic">Label2</span></li>
+          <li>⭐⭐⭐ Або «бомба»: <span class="ic">ImageSprite2</span>, дотик — <span class="ic">get&nbsp;global&nbsp;baly&nbsp;−&nbsp;3</span></li>
+        </ul>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- ══════════ 12 ── ЗНАЙДИ ПОМИЛКУ ══════════ -->
+  <section class="slide" id="s11"><div class="slide-inner">
+    <div class="sh"><div class="si">🔎</div><div>
+      <span class="label lp">Знайди помилку</span>
+      <h2>Чому не так?</h2>
+    </div></div>
+    <div class="errs">
+      <div class="card reveal"><h3>1 · Персонаж на півполотна</h3>
+        <p class="mini">Picture — фото з інтернету, Width і Height — Automatic</p>
+        <p class="rv-hint">Клацніть, щоб перевірити.</p>
+        <div class="rv-body"><p>Картинка велика, і спрайт такий самий. Постав <b>Width і Height 80 pixels</b></p></div></div>
+      <div class="card reveal"><h3>2 · Звуку немає</h3>
+        <div class="cblk" style="transform:scale(.9);transform-origin:left top">
+          <div class="cblk-h">when ImageSprite1.Touched <span class="dl">do</span></div>
+          <div class="cblk-b"><div class="blk-row"><span class="blk blk-call">call Sound1.Play</span></div></div>
+        </div>
+        <p class="mini">Sound1 → Source: <b>None</b></p>
+        <p class="rv-hint">Клацніть, щоб перевірити.</p>
+        <div class="rv-body"><p>Не вибрано, <b>що грати</b>. Source — звук із Media</p></div></div>
+      <div class="card reveal"><h3>3 · Повзунок не міняє швидкість</h3>
+        <div class="cblk" style="transform:scale(.9);transform-origin:left top">
+          <div class="cblk-h">when Slider1.PositionChanged <span class="dl">do</span></div>
+          <div class="cblk-b"><div class="blk-row"><span class="blk blk-set">set Slider1.ThumbPosition to</span> <span class="blk blk-var">get thumbPosition</span></div></div>
+        </div>
+        <p class="rv-hint">Клацніть, щоб перевірити.</p>
+        <div class="rv-body"><p>Міняють не те. Треба <b>set Clock1.TimerInterval</b></p></div></div>
+    </div>
+  </div></section>
+
+  <!-- ══════════ 13 ── ДОВІДНИК ══════════ -->
+  <section class="slide" id="s12"><div class="slide-inner">
+    <div class="sh"><div class="si">📌</div><div>
+      <span class="label ly">Довідник — лишається на дошці</span>
+      <h2>Уся гра на одному екрані</h2>
+    </div></div>
+    <div class="ref3">
+      <div class="card"><h3>Designer</h3>
+        <p>Screen1 → Title · Icon<br>Canvas1 → BackgroundImage<br>ImageSprite1 → Picture<br>Width · Height → 80<br>Sound1 → Source<br>Slider1 → Min · Max · Thumb</p>
+        <div class="nt">картинки й звуки — Media → Upload File</div></div>
+      <div class="card cy"><h3>Події і змінна</h3>
+        <p>when ImageSprite1.Touched<br>when Clock1.Timer<br>when ButtonSkynuty.Click<br>when Slider1.PositionChanged<br>initialize global baly to 0</p>
+        <div class="nt">бал: set global baly to get global baly + 1</div></div>
+      <div class="card cg"><h3>Команди і процедури</h3>
+        <p>call peremistyty<br>call skynutyGru<br>call Sound1.Play<br>call Sound1.Vibrate 200<br>set Clock1.TimerInterval to</p>
+        <div class="nt">TimerEnabled: true — іде, false — стоїть</div></div>
+    </div>
+  </div></section>
+
+  <!-- ══════════ 14 ── ПЕРЕВІР ПЕРЕД ПОКАЗОМ ══════════ -->
+  <section class="slide" id="s13"><div class="slide-inner">
+    <div class="sh"><div class="si">📲</div><div>
+      <span class="label lt">Перевір на телефоні · 2 хвилини</span>
+      <h2>Пройди свою гру від початку до кінця</h2>
+    </div></div>
+    <div class="two">
+      <div class="steps">
+        <div class="step"><span class="step-n">1</span>
+          <span class="step-t">Угорі — <b>назва гри</b>, на старті «Бали: 0»</span></div>
+        <div class="step"><span class="step-n">2</span>
+          <span class="step-t">5 дотиків — <b>«Бали: 5»</b>, персонаж стрибає, чути звук</span></div>
+        <div class="step"><span class="step-n">3</span>
+          <span class="step-t">Персонаж видно <b>повністю</b>, за край не тікає</span></div>
+      </div>
+      <div class="steps">
+        <div class="step"><span class="step-n">4</span>
+          <span class="step-t">«Старт» — стрибає сам · «Стоп» — стоїть</span></div>
+        <div class="step"><span class="step-n">5</span>
+          <span class="step-t">«Скинути» — «Бали: 0», гра з початку</span></div>
+        <div class="step"><span class="step-n">6</span>
+          <span class="step-t">Не працює щось одне — <b>прибери</b> це з показу, покажи те, що працює</span></div>
+      </div>
+    </div>
+    <div class="tip mt"><span class="tip-ico">🔌</span>
+      <div>Телефон не бачить проєкт — <b>Connect → Reset Connection</b>, потім знову AI Companion.</div></div>
+  </div></section>
+
+  <!-- ══════════ 15 ── ПОКАЗ ══════════ -->
+  <section class="slide" id="s14"><div class="slide-inner">
+    <div class="sh"><div class="si">🎤</div><div>
+      <span class="label lb">Показ · 1 хвилина на гру</span>
+      <h2>Покажи свою гру класу</h2>
+    </div></div>
+    <div class="show">
+      <div class="card"><div class="em">🏷️</div><h3>1 · Назва</h3>
+        <p>Як називається гра і <b>кого ловимо</b></p></div>
+      <div class="card"><div class="em">🕹️</div><h3>2 · Зіграй</h3>
+        <p>Дай телефон <b>сусідові</b>: 20 секунд гри. Скільки балів?</p></div>
+      <div class="card"><div class="em">🟪</div><h3>3 · Процедура</h3>
+        <p>Яка процедура є в грі і <b>що вона робить</b></p></div>
+      <div class="card"><div class="em">⭐</div><h3>4 · Своє</h3>
+        <p>Що в грі <b>твоє</b>: персонаж, тло, звук, повзунок, бомба</p></div>
+    </div>
+    <div class="hbox hb mt">Хто дивиться — після гри каже <b>одне, що сподобалося</b>, і <b>одне, що додати</b>.</div>
+  </div></section>
+
+  <!-- ══════════ 16 ── БАНК ══════════ -->
+  <section class="slide" id="s15"><div class="slide-inner">
+    <div class="sh"><div class="si">🎒</div><div>
+      <span class="label lt">Гра готова і працює?</span>
+      <h2>Банк завдань — бери будь-яке</h2>
+    </div></div>
+    <div class="bank b4">
+      <div class="bk"><b>Вібрація.</b> Дотик — <span class="ic">call&nbsp;Sound1.Vibrate</span> 200</div>
+      <div class="bk"><b>Бомба.</b> <span class="ic">ImageSprite2</span>: дотик — <span class="ic">get&nbsp;global&nbsp;baly&nbsp;−&nbsp;3</span> і стрибок</div>
+      <div class="bk"><b>Напис швидкості.</b> У <span class="ic">PositionChanged</span> ще <span class="ic">set&nbsp;Label2.Text</span> — <span class="ic">get&nbsp;thumbPosition</span></div>
+      <div class="bk"><b>Звук «Скинути».</b> <span class="ic">Sound2</span> — інший звук, <span class="ic">call&nbsp;Sound2.Play</span> у <span class="ic">skynutyGru</span></div>
+      <div class="bk"><b>Іконка.</b> <span class="ic">Screen1&nbsp;→&nbsp;Icon</span> — твій персонаж</div>
+      <div class="bk"><b>Бонус.</b> <span class="ic">Ball1</span>: дотик — +2 бали і теж стрибає навмання</div>
+      <div class="bk"><b>Колір екрана.</b> <span class="ic">Screen1&nbsp;→&nbsp;BackgroundColor</span> під тло полотна</div>
+      <div class="bk">⭐⭐⭐ <b>Процедура startGry.</b> Бали 0, напис, <span class="ic">TimerEnabled</span> true. «Старт» викликає її</div>
+    </div>
+    <div class="tip mt"><span class="tip-ico">🧰</span>
+      <div>Усі вісім робляться <strong>тим, що є на сьогоднішніх слайдах і в довіднику</strong>.</div></div>
+  </div></section>
+
+  <!-- ══════════ 17 ── ПІДСУМОК ТЕМИ ══════════ -->
+  <section class="slide" id="s16"><div class="slide-inner">
+    <div class="sh"><div class="si">🏁</div><div>
+      <span class="label ly">Тема «Гра на полотні» — готово</span>
+      <h2>Що ти вже вмієш в App Inventor</h2>
+    </div></div>
+    <div class="three">
+      <div class="card"><h3>Полотно</h3>
+        <p><span class="ic">Canvas</span> і <span class="ic">ImageSprite</span>, координати X і Y, <span class="ic">MoveTo</span>, дотик <span class="ic">Touched</span></p></div>
+      <div class="card cy"><h3>Памʼять і випадок</h3>
+        <p>Змінна <span class="ic">baly</span>: <span class="ic">initialize</span>, <span class="ic">get</span>, <span class="ic">set</span>. <span class="ic">random&nbsp;integer</span></p></div>
+      <div class="card cg"><h3>Час і свої блоки</h3>
+        <p><span class="ic">Clock</span>: Старт і Стоп. <b>Процедури</b>: <span class="ic">to&nbsp;…&nbsp;do</span> і <span class="ic">call</span></p></div>
+    </div>
+    <div class="hbox mt">12 січня — <b>умови</b>: гра вирішує сама. «Якщо бали 10 — ти переміг», «якщо 0 — спробуй ще».</div>
+  </div></section>
+
+  <!-- ══════════ 18 ── ЯК ЗДАТИ ══════════ -->
+  <section class="slide" id="s17"><div class="slide-inner">
+    <div class="sh"><div class="si">📤</div><div>
+      <span class="label lb">Робимо зараз разом · 3 хвилини</span>
+      <h2>Здай міні-проєкт у Classroom</h2>
+    </div></div>
+    <div class="steps">
+      <div class="step"><span class="step-n">1</span><div class="step-t">
+        <b>Blocks</b> → <b>правий клік</b> на порожньому місці → <b>Download Blocks as Image</b> → картинка PNG у «Завантаженнях».</div></div>
+      <div class="step"><span class="step-n">2</span><div class="step-t">
+        <b>Google Classroom</b> → завдання <b>«Міні-проєкт «Моя гра»»</b> → <b>«Додати або створити»</b> → <b>«Файл»</b> → вибрати PNG.</div></div>
+      <div class="step"><span class="step-n">3</span><div class="step-t">
+        У коментарі — <b>назва гри</b>. Потім <b>«Здати»</b>.</div></div>
+    </div>
+    <div class="hbox hb mt">Проєкт <span class="ic">MoyaGra</span> не видаляй: після канікул гра навчиться вирішувати сама.</div>
+  </div></section>
+
+  <!-- ══════════ 19 · НА КАНІКУЛИ ══════════ -->
+  <section class="slide" id="s18"><div class="slide-inner">
+    <div class="sh"><div class="si">❄️</div><div>
+      <span class="label lp">На канікули · 5–10 хвилин</span>
+      <h2>Домашнє завдання</h2>
+    </div></div>
+    <div class="hbox">Одне повідомлення в <strong>Google Classroom</strong> (код класу <strong>z4tbut3r</strong>) до <strong>12 січня</strong>.</div>
+    <div class="steps mt">
+      <div class="step"><div class="step-n">1</div><div class="step-t">Дай зіграти у свою гру <b>комусь удома</b>: 30 секунд.</div></div>
+      <div class="step"><div class="step-n">2</div><div class="step-t">Напиши три рядки: <b>хто грав</b> · <b>скільки балів</b> набрав · <b>що він порадив</b> додати в гру.</div></div>
+    </div>
+    <div class="tip tg mt"><span class="tip-ico">🎄</span>
+      <div>Телефона з грою вдома немає — напиши, <b>що ти сам додав би</b> у гру і чому.</div></div>
+  </div></section>
+
+</div>
+
+<div id="nav">
+  <button class="nbtn" onclick="prev()">← Назад</button>
+  <div id="dots"></div>
+  <span id="ctr">1 / 1</span>
+  <button class="nbtn" onclick="next()">Далі →</button>
+</div>
+
+<script>
+const TOTAL = document.querySelectorAll('.slide').length;
+let cur = 0;
+
+const dotsEl = document.getElementById('dots');
+for (let i = 0; i < TOTAL; i++) {
+  const d = document.createElement('div');
+  d.className = 'dot' + (i === 0 ? ' on' : '');
+  d.title = 'Слайд ' + (i + 1);
+  d.onclick = () => goTo(i);
+  dotsEl.appendChild(d);
+}
+
+function goTo(n) {
+  const from = document.getElementById('s' + cur);
+  from.classList.remove('active');
+  from.classList.add('out');
+  setTimeout(() => from.classList.remove('out'), 450);
+  cur = Math.max(0, Math.min(TOTAL - 1, n));
+  document.getElementById('s' + cur).classList.add('active');
+  document.getElementById('progress').style.width = ((cur + 1) / TOTAL * 100) + '%';
+  document.getElementById('ctr').textContent = (cur + 1) + ' / ' + TOTAL;
+  document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('on', i === cur));
+}
+function next() { if (cur < TOTAL - 1) goTo(cur + 1); }
+function prev() { if (cur > 0) goTo(cur - 1); }
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); next(); }
+  if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); prev(); }
+  if (e.key === 'Home') { e.preventDefault(); goTo(0); }
+  if (e.key === 'End') { e.preventDefault(); goTo(TOTAL - 1); }
+  if (e.key === 'f' || e.key === 'F' || e.key === 'а' || e.key === 'А') {
+    document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+  }
+});
+
+let tx = 0, ty = 0;
+document.addEventListener('touchstart', e => {
+  tx = e.touches[0].clientX; ty = e.touches[0].clientY;
+}, {passive:true});
+document.addEventListener('touchend', e => {
+  const dx = tx - e.changedTouches[0].clientX;
+  const dy = ty - e.changedTouches[0].clientY;
+  if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy)) dx > 0 ? next() : prev();
+}, {passive:true});
+
+document.querySelectorAll('.reveal').forEach(el => el.addEventListener('click', () => el.classList.toggle('open')));
+
+goTo(0);
+</script>
+</body>
+</html>

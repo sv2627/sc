@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Роздатка &#183; Мобільна розробка Flutter &#183; 10 клас &#183; Урок 26</title>
+<!--
+  ────────────────────────────────────────────────────────────────
+  РОЗДАТКОВИЙ МАТЕРІАЛ · 80 % площі — робота олівцем
+  Курс          Мобільна розробка Flutter (Flutter I + II за рік)
+  Клас          10
+  Урок          26 / 68 · 16 грудня · 16.12.2026
+  Тема          Практична «Трекер витрат»: дані, картка, шапка
+  ────────────────────────────────────────────────────────────────
+  ⚠️ ЦЕ НЕ ТЕКСТ ПРАКТИКИ. Практика — у VS Code / DartPad.
+     Аркуш — сховище: у класі не роздається, друкується на випадок
+     тривоги. Слайди на нього не посилаються.
+  ⚠️ ДАНІ АРКУША — свої (книжки, квитки, свої витрати), не витрати зі слайдів.
+  ✅ ВІДПОВІДІ — у конспекті вчителя.
+  ────────────────────────────────────────────────────────────────
+  ДРУК          A4 книжкова · чорно-біло · Ctrl+P → «Зберегти як PDF»
+                Поля «За замовчуванням», фонову графіку НЕ вмикати
+  ПРАВИЛО       Жодного сірого тексту й жодних сірих заливок.
+  ОБСЯГ         Рівно одна сторінка A4.
+  ────────────────────────────────────────────────────────────────
+-->
+<style>
+@page { size: A4 portrait; margin: 12mm 14mm; }
+:root{
+  --line: 2px solid #000;
+  --thin: 1px solid #000;
+  --f: 'PT Sans', 'Arial', 'Helvetica Neue', Helvetica, sans-serif;
+  --fm: 'Courier New', 'DejaVu Sans Mono', monospace;
+}
+*{box-sizing:border-box; margin:0; padding:0}
+html,body{background:#fff; color:#000}
+body{font-family:var(--f); font-size:12.5pt; line-height:1.22}
+.page{width:210mm; min-height:297mm; margin:0 auto; padding:12mm 14mm; background:#fff;
+      display:flex; flex-direction:column}
+
+.hd{border-bottom:4px solid #000; padding-bottom:1.6mm; margin-bottom:2mm}
+.hd .meta{font-family:var(--fm); font-size:9.5pt; font-weight:700;
+  text-transform:uppercase; letter-spacing:.6px; margin-bottom:1mm;
+  display:flex; align-items:flex-end; gap:4mm}
+.hd .meta i{font-style:normal; flex:1; border-bottom:var(--thin); text-align:left}
+.hd h1{font-size:16.5pt; line-height:1.08; font-weight:800; letter-spacing:-.2px}
+
+/* ─── довідка: єдиний стиснутий блок ─── */
+.ref{border:3px solid #000; padding:1.3mm 2mm; margin-bottom:1.8mm}
+.ref h2{font-size:9.5pt; font-weight:800; text-transform:uppercase; letter-spacing:1px;
+  margin-bottom:.8mm}
+.ref p.rh{font-weight:800; text-transform:uppercase; letter-spacing:.5px; font-size:8.8pt}
+.ref .cols{display:grid; grid-template-columns:1fr 1fr 1fr; gap:3.4mm}
+.ref p{font-size:9.2pt; line-height:1.16; margin-bottom:.4mm}
+.ref b{font-weight:800}
+.ref code{font-family:var(--fm); font-weight:700; font-size:9.2pt}
+
+/* ─── завдання ─── */
+.b{margin-bottom:1.4mm; break-inside:avoid}
+.b > h2{font-size:11pt; font-weight:800; text-transform:uppercase; letter-spacing:.7px;
+  border-bottom:var(--line); padding-bottom:.4mm; margin-bottom:1.2mm}
+/* Селектор БЕЗ «>»: у блоках .b.two заголовок лежить у колонці (.b > div > h2),
+   тому дочірній селектор його не діставав — тег лишався без стилів і злипався
+   із заголовком в одне слово («Що виведеабо «падіння»»). margin-left тримає
+   зазор, коли текст заголовка дотягується до плаваючого тега. */
+.b h2 .tag{float:right; font-family:var(--fm); font-size:9.5pt; letter-spacing:0; font-weight:700;
+  margin-left:4mm}
+.two{display:grid; grid-template-columns:1fr 1fr; gap:5mm; align-items:start}
+.two.k64{grid-template-columns:1.4fr 1fr}
+.two.k46{grid-template-columns:1fr 1.4fr}
+code{font-family:var(--fm); font-weight:700; font-size:.95em}
+.q{font-size:11pt; line-height:1.22; margin-bottom:.8mm}
+
+/* лінійки для письма */
+.ln{border-bottom:var(--thin); height:7mm}
+.ln.s{height:6.2mm}
+.sl{border-bottom:var(--thin); height:7.2mm; display:flex; align-items:flex-end; gap:2mm}
+.sl span{font-family:var(--fm); font-size:10pt; font-weight:700; padding-bottom:.4mm}
+.sl.wide span{min-width:52mm}
+
+/* рамка для запису */
+.wb{border:var(--line); min-height:16mm; padding:1.4mm 2mm}
+.wb .cap{font-family:var(--fm); font-size:9pt; font-weight:700; text-transform:uppercase;
+  letter-spacing:.6px}
+
+/* схема з пропусками */
+.flow{display:grid; grid-template-columns:1fr auto 1fr auto 1fr; gap:2mm; align-items:center}
+.fl-b{border:var(--line); min-height:17mm; padding:1.2mm 1.8mm; font-size:10pt; line-height:1.18}
+.fl-a{font-family:var(--fm); font-size:13pt; font-weight:800; text-align:center}
+
+/* таблиця «постав букву» */
+table.t{width:100%; border-collapse:collapse}
+table.t td,table.t th{border:var(--thin); padding:1.8mm 1.8mm; font-size:10.5pt; text-align:left}
+table.t th{font-size:9.5pt; text-transform:uppercase; letter-spacing:.6px; font-weight:800}
+table.t td.a{width:22mm; text-align:center}
+table.t td.b2{width:34mm}
+
+/* словник із порожньою колонкою */
+table.voc{width:100%; border-collapse:collapse}
+table.voc td{border-bottom:var(--thin); padding:1.5mm 0; font-size:11pt; vertical-align:bottom}
+table.voc td.en{width:44%; font-family:var(--fm); font-weight:700; padding-right:2mm}
+
+pre.c{font-family:var(--fm); font-size:10.5pt; line-height:1.32; border:var(--line);
+  padding:1.6mm 2.2mm; white-space:pre-wrap; font-weight:700}
+
+.ft{border-top:var(--line); margin-top:auto; padding-top:1.6mm; font-family:var(--fm);
+  font-size:9.5pt; font-weight:700; display:flex; justify-content:space-between; gap:4mm}
+.shelter{background:#000; color:#fff; padding:1mm 2.5mm; margin-bottom:1.8mm;
+  font-size:10.5pt; font-weight:800; text-transform:uppercase; letter-spacing:1px}
+
+@media screen{body{background:#d8d8d8; padding:16px 0}
+  .page{box-shadow:0 2px 14px rgba(0,0,0,.3)}}
+@media print{html,body{background:#fff !important; -webkit-print-color-adjust:exact;
+  print-color-adjust:exact} body{padding:0}
+  .page{width:auto; min-height:0; margin:0; padding:0; box-shadow:none}
+  .b{break-inside:avoid}}
+
+/* ─── ДОДАНО ДЛЯ УРОКУ 4 ─── */
+table.t td.m{font-family:var(--fm); font-weight:700; font-size:9.8pt}
+.sig{font-family:var(--fm); font-size:10.2pt; font-weight:700; line-height:1.3; margin-top:1mm}
+
+/* ─── ДОДАНО ДЛЯ УРОКУ 13 ─── */
+.b > div > h2{font-size:11pt; font-weight:800; text-transform:uppercase; letter-spacing:.7px;
+  border-bottom:var(--line); padding-bottom:.4mm; margin-bottom:1.2mm}
+
+/* ─── ДОДАНО ДЛЯ УРОКУ 19 ─── */
+table.t.sm td,table.t.sm th{padding:1.1mm 1.8mm}
+pre.c{font-size:9.8pt; line-height:1.16; white-space:pre}
+code{white-space:nowrap}
+.two.k73{grid-template-columns:1.8fr 1fr}
+.ref .cols{grid-template-columns:1.1fr 1fr 1fr}
+pre.c .bl{display:inline-block; min-width:30mm; border-bottom:1.5px solid #000; height:1.1em; vertical-align:-1mm}
+pre.c .bs{display:inline-block; min-width:18mm; border-bottom:1.5px solid #000; height:1.1em; vertical-align:-1mm}
+</style>
+<style>
+/* ─── ДОДАНО ДЛЯ УРОКУ 22 ─── */
+.tile{display:flex;align-items:center;gap:3mm;border:var(--line);border-radius:3mm;padding:1.6mm 3mm;margin:1mm 0 1.4mm}
+.tile .av{width:9mm;height:9mm;border:var(--line);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800}
+.tile .tt{flex:1}
+.tile .t1{font-weight:800;font-size:11.5pt}
+.tile .t2{font-size:10pt}
+.tile .tr{font-weight:800;font-size:11pt}
+.tile .mk{font-family:var(--fm);font-weight:800;font-size:9.5pt;border:var(--thin);padding:0 1.2mm;margin-left:1.5mm}
+</style>
+<style>
+/* ─── ДОДАНО ДЛЯ УРОКУ 25 ─── */
+.draw{border:var(--line);width:66mm;height:38mm;position:relative}
+.draw .c{position:absolute;left:1mm;top:.6mm;font-family:var(--fm);font-size:8.5pt;font-weight:700}
+.wbar{display:flex;border:var(--line);height:8mm;margin:.6mm 0 1.4mm}
+.wbar span{border-right:var(--line);display:flex;align-items:center;justify-content:center;font-family:var(--fm);font-size:9pt;font-weight:700}
+.wbar span:last-child{border-right:0}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="hd">
+    <div class="meta"><span>Flutter &#183; 10 клас &#183; Урок 26 / 68 &#183; 16 грудня</span>
+      <span>Ім&#39;я</span><i></i></div>
+    <h1>Практична «Трекер витрат»: дані, картка, шапка</h1>
+  </div>
+
+  <div class="ref">
+    <h2>Довідка</h2>
+    <div class="cols">
+      <div>
+        <p class="rh">Клас і список</p>
+        <p>сутність (кілька полів) &#8212; <code>class</code></p>
+        <p>словник &#171;ключ &#8594; значення&#187; &#8212; <code>Map</code></p>
+        <p><code>Expense('Tea', 30, 'Food')</code></p>
+        <p><code>for (Expense e in list) {...}</code></p>
+      </div>
+      <div>
+        <p class="rh">Картка і список</p>
+        <p><code>ListView.builder</code> у <code>Column</code> &#8212; в <code>Expanded</code></p>
+        <p><code>Image.asset('assets/images/food.png')</code></p>
+        <p><code>x.toStringAsFixed(2)</code> &#8212; два знаки</p>
+      </div>
+      <div>
+        <p class="rh">Шапка</p>
+        <p><code>Stack</code> &#8212; шари, перша дитина внизу</p>
+        <p><code>Positioned</code> &#8212; місце: <code>left</code>, <code>bottom</code></p>
+        <p>мінус &#8212; частина за краєм</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="shelter">Далі &#8212; олівцем. Комп&#39;ютер не потрібен, можна в сховищі</div>
+
+  <div class="b">
+    <h2>1 &#183; class чи Map<span class="tag">впиши одне слово</span></h2>
+    <table class="t sm">
+      <tr><th style="width:130mm">Що зберігаємо</th><th>class / Map</th></tr>
+      <tr><td>Книжка: назва, автор, рік видання</td><td></td></tr>
+      <tr><td>Країна &#8594; столиця</td><td></td></tr>
+      <tr><td>Учень: імʼя, клас, середній бал</td><td></td></tr>
+      <tr><td>Квиток: маршрут, ціна, дата</td><td></td></tr>
+    </table>
+  </div>
+
+  <div class="b two" style="grid-template-columns:1.1fr 1fr">
+    <div>
+      <h2>2 &#183; Допиши клас<span class="tag">3 пропуски</span></h2>
+      <pre class="c">class Expense {
+  final <span class="bs"></span> title;
+  final <span class="bs"></span> amount;
+  final String category;
+  const Expense(this.title,
+    this.<span class="bs"></span>, this.category);
+}</pre>
+    </div>
+    <div>
+      <h2>&#160;<span class="tag">створи обʼєкт</span></h2>
+      <p class="q">Квиток на автобус, 8 гривень, категорія <code>Travel</code>:</p>
+      <div class="ln"></div>
+      <div class="ln"></div>
+    </div>
+  </div>
+
+  <div class="b">
+    <h2>3 &#183; Порахуй циклом<span class="tag">sum = 0, потім for</span></h2>
+    <p class="q">Список: <code>Sandwich 55</code> &#183; <code>Bus ticket 8</code> &#183; <code>Museum 120</code> &#183; <code>Pen 25</code> &#183; <code>Juice 32.5</code></p>
+    <div class="two" style="gap:6mm">
+      <div class="sl"><span>Text('$sum UAH'):</span></div>
+      <div class="sl"><span>з toStringAsFixed(2):</span></div>
+    </div>
+  </div>
+
+  <div class="b two" style="grid-template-columns:1fr 1fr">
+    <div>
+      <h2>4 &#183; Намалюй шапку<span class="tag">у рамці</span></h2>
+      <pre class="c">Container(width: 300, height: 170,
+  child: Stack(children: [
+    Positioned(top: -20, right: -20,
+      child: коло 80 &#215; 80),
+    Positioned(top: 10, left: 10,
+      child: Text('Budget')),
+    Positioned(right: 10, bottom: 10,
+      child: Text('240.50')),
+  ]),
+)</pre>
+    </div>
+    <div>
+      <div class="draw" style="margin-top:6mm;height:40mm;width:72mm"><span class="c">300 &#215; 170</span></div>
+    </div>
+  </div>
+
+  <div class="b">
+    <h2>5 &#183; Запуститься чи помилка<span class="tag">З / П + чому</span></h2>
+    <table class="t">
+      <tr><th style="width:118mm">Код</th><th style="width:13mm">З / П</th><th>Чому</th></tr>
+      <tr><td class="m">int sum = 0; sum += e.amount;</td><td></td><td></td></tr>
+      <tr><td class="m">Column(children: [Expanded(child: ListView())])</td><td></td><td></td></tr>
+      <tr><td class="m">Image.asset('assets/images/Food.png') // файл food.png</td><td></td><td></td></tr>
+      <tr><td class="m">Expense e = Expense('Tea', 30, 'Food');</td><td></td><td></td></tr>
+    </table>
+  </div>
+
+  <div class="ft">
+    <span>Flutter &#183; 10 клас</span>
+    <span>Урок 26 &#183; 16.12.2026</span>
+  </div>
+
+</div>
+</body>
+</html>

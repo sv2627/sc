@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Урок 27 · код уроку · Flutter 10 клас</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏛️</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&family=Merriweather:wght@400;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fbf7f7;--surface:#ffffff;--surf2:#eef1f8;--border:#dcdfe9;
+--brand:#591429;--blue:#0253b3;--rose:#af3b41;--plum:#602857;
+--pink:#f4a6b3;--orange:#ff9c00;--sky:#e2e7f6;
+--ink:#2e2f2b;--dim:#55564f;--faint:#7b7a74;--accent:var(--blue);
+--f-head:'Montserrat','Trebuchet MS','Segoe UI',system-ui,sans-serif;
+--f-body:'Montserrat','Segoe UI',system-ui,-apple-system,sans-serif;
+--f-ser:'Merriweather',Georgia,'Times New Roman',serif;
+--f-mono:'JetBrains Mono','SF Mono',Menlo,Consolas,'Courier New',monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--f-body);font-size:18px;background:var(--bg);color:var(--ink);
+min-height:100vh;padding:34px 26px 60px;line-height:1.6}
+body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+background-image:linear-gradient(rgba(2,83,179,.035) 1px,transparent 1px),
+linear-gradient(90deg,rgba(2,83,179,.035) 1px,transparent 1px);background-size:44px 44px}
+.wrap{max-width:1000px;margin:0 auto;position:relative;z-index:1}
+a{color:inherit;text-decoration:none}
+.crumb{font-size:16px;color:var(--dim);margin-bottom:22px;display:flex;
+flex-wrap:wrap;align-items:center;gap:9px}
+.crumb a{color:var(--dim);border-bottom:1px solid transparent;padding:10px 0}
+.crumb a:hover{color:var(--accent);border-color:var(--accent)}
+.crumb .sep{color:#aab4cc}
+h1{font-family:var(--f-head);font-weight:900;font-size:2.6rem;letter-spacing:-.5px;
+color:var(--accent);line-height:1.12;margin-bottom:10px}
+.lead{font-size:19px;color:var(--dim);margin-bottom:32px;max-width:760px}
+.kicker{font-family:var(--f-mono);font-size:13px;letter-spacing:1.6px;text-transform:uppercase;
+color:var(--faint);margin-bottom:9px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;
+padding:24px 26px;display:block;box-shadow:0 1px 3px rgba(2,83,179,.05);
+transition:border-color .18s,background .18s,transform .18s,box-shadow .18s}
+a.card:hover{border-color:var(--accent);background:var(--surf2);transform:translateY(-2px);
+box-shadow:0 4px 12px rgba(2,83,179,.09)}
+.card .k{font-family:var(--f-mono);font-size:12px;letter-spacing:1.6px;text-transform:uppercase;
+color:var(--faint);display:block;margin-bottom:9px}
+.card h2{font-family:var(--f-head);font-size:1.5rem;font-weight:800;margin-bottom:7px;line-height:1.2}
+.card p{font-size:16.5px;color:var(--dim)}
+.hero{background:var(--surface);border:1px solid var(--border);border-left:5px solid var(--accent);
+border-radius:0 16px 16px 0;padding:22px 26px;margin-bottom:26px;
+box-shadow:0 1px 3px rgba(2,83,179,.05)}
+.hero .k{font-family:var(--f-mono);font-size:12px;letter-spacing:1.6px;text-transform:uppercase;
+color:var(--accent);display:block;margin-bottom:8px}
+.hero p{font-size:17px;color:var(--dim)}
+.hero ul{margin:0;padding-left:22px;font-size:17px;color:var(--dim)}
+.hero li{margin-bottom:6px}
+.hero li:last-child{margin-bottom:0}
+.en{font-family:var(--f-mono);font-weight:700;color:var(--blue)}
+code{font-family:var(--f-mono);font-size:.92em;background:var(--surf2);
+border:1px solid var(--border);padding:2px 7px;border-radius:5px}
+.foot{margin-top:44px;padding-top:22px;border-top:1px solid var(--border);
+font-size:15px;color:var(--dim)}
+@media (max-width:640px){body{padding:24px 16px 44px}h1{font-size:2rem}
+.card{padding:19px 20px}.hero{padding:18px 20px}}
+
+/* ─── ЗНАКИ, А НЕ ЛІГАТУРИ ──────────────────────────────────────────
+   JetBrains Mono склеює === в один довгий знак, !== в перекреслену
+   рівність, <= і >= в ≤ і ≥, => в стрілку. Діти мають бачити кожен
+   символ окремо — саме так вони його набирають. Правило успадковується,
+   тому одного на файл досить; не прибирати. ─────────────────────── */
+body,body *{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+
+.codebox{background:var(--surface);border:1px solid var(--border);border-radius:16px;margin-top:18px;overflow:hidden}
+.codebar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 18px;
+  background:var(--surf2);border-bottom:1px solid var(--border);flex-wrap:wrap}
+.codebar b{font-family:var(--f-head);color:var(--accent)}
+.copy{font:700 16px var(--f-body);background:var(--accent);color:#fff;border:0;border-radius:10px;
+  padding:10px 18px;min-height:44px;cursor:pointer}
+.copy.ok{background:#1d7a3a}
+pre.dart{font-family:var(--f-mono);font-size:15px;line-height:1.55;padding:18px;overflow-x:auto;
+  white-space:pre;tab-size:2;color:var(--ink)}
+.cm{color:#5c6b5e;font-style:italic}
+
+.steps-note{font-size:16.5px;color:var(--dim);margin-top:10px}
+.open{display:inline-block;font:700 16px var(--f-body);background:#1d7a3a;color:#fff;border-radius:10px;
+  padding:10px 18px;min-height:44px;margin-top:14px}
+
+/* ─── картинки для завантаження — як в уроці 24 ─── */
+.imgs{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px}
+.imgs a{display:flex;flex-direction:column;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px 12px;font-family:var(--f-mono);font-size:14px;font-weight:700;color:var(--accent);min-height:44px}
+.imgs img{width:72px;height:72px;border-radius:8px;display:block}
+</style>
+</head>
+<body><div class="wrap">
+<nav class="crumb"><a href="../../../">Матеріали</a><span class="sep">/</span><a href="../../">A+</a><span class="sep">/</span><a href="../">10 клас · Flutter</a><span class="sep">/</span><a href="./">Урок 27</a><span class="sep">/</span><span>Код</span></nav>
+<div class="kicker">Урок 27 / 68 · 17.12.2026 · код уроку</div>
+<h1>Код уроку і домашнього</h1>
+<p class="lead">Домашнє — для DartPad, вдома Flutter SDK не потрібен: «Скопіювати», відкрий <a href="https://dartpad.dev/?sample=counter" target="_blank" rel="noopener" style="color:var(--accent);border-bottom:1px solid">dartpad.dev</a>, заміни весь код і натисни Run. Код уроку працює в <code>lib/main.dart</code> проєкту <code>first_app</code> у VS Code — разом із картинками категорій з уроку 26. Пояснення — у коментарях після <code>//</code>.</p>
+<div class="kicker" style="margin-top:28px">Домашнє завдання · до 23 грудня · DartPad</div>
+<div class="codebox"><div class="codebar"><b>Найбільша витрата і категорії · допиши два місця</b>
+  <button class="copy" data-for="dz">Скопіювати</button></div>
+<pre class="dart" id="dz"><span class="cm">// Домашнє · урок 27 · «Найбільша витрата і лічильник категорій». Прізвище: ...</span>
+<span class="cm">// DartPad: заміни весь код цим, натисни Run. Допиши два місця з позначкою ДОПИШИ ТУТ.</span>
+import 'package:flutter/material.dart';
+
+void main() =&gt; runApp(const MyApp());
+
+class Expense {
+  final String title;
+  final double amount;
+  final String category;
+  const Expense(this.title, this.amount, this.category);
+}
+
+const List&lt;Expense&gt; expenses = [
+  Expense('Lunch', 95, 'Food'),
+  Expense('Metro card', 200, 'Travel'),
+  Expense('Cinema', 180, 'Fun'),
+  Expense('Notebook', 60, 'Study'),
+  Expense('Pizza', 230, 'Food'),
+  Expense('Taxi', 150, 'Travel'),
+];
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(colorSchemeSeed: Colors.indigo),
+      home: const ExpenseScreen(),
+    );
+  }
+}
+
+class ExpenseScreen extends StatelessWidget {
+  const ExpenseScreen({super.key});
+
+  <span class="cm">// найбільша витрата: спершу вважаємо найбільшою першу</span>
+  Expense _biggest() {
+    Expense max = expenses[0];
+    <span class="cm">// 1. ДОПИШИ ТУТ: цикл for по expenses — якщо сума e більша за суму max, то max = e</span>
+    return max;
+  }
+
+  <span class="cm">// словник «категорія -&gt; скільки витрат у ній»</span>
+  Map&lt;String, int&gt; _countByCategory() {
+    Map&lt;String, int&gt; counts = {};
+    <span class="cm">// 2. ДОПИШИ ТУТ: цикл for по expenses — лічильник категорії e.category збільш на 1</span>
+    <span class="cm">//    підказка: counts[e.category] = (counts[e.category] ?? 0) + 1;</span>
+    return counts;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    Expense max = _biggest();
+    Map&lt;String, int&gt; counts = _countByCategory();
+    return Scaffold(
+      appBar: AppBar(title: Text('Biggest: ${max.title} ${max.amount.toStringAsFixed(2)}')),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          const Text('Expenses by category', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+          for (String c in counts.keys) Text('$c: ${counts[c]}', style: const TextStyle(fontSize: 18)),
+          const Divider(),
+          for (Expense e in expenses) Text('${e.title} · ${e.category} · ${e.amount.toStringAsFixed(2)}'),
+        ],
+      ),
+    );
+  }
+}</pre></div>
+<div class="kicker" style="margin-top:34px">Картинки категорій · якщо пропустив урок 26</div>
+<div class="hero" style="margin-bottom:0"><p>Натисни на картинку — вона завантажиться. Поклади всі чотири в <code>first_app/assets/images/</code> — поруч із папкою <code>lib</code>. У <code>pubspec.yaml</code> має бути <code>- assets/images/</code> (урок 24); після копіювання — зупини застосунок ■ і запусти знову.</p>
+<div class="imgs"><a href="img/food.png" download><img src="img/food.png" alt="">food.png</a><a href="img/travel.png" download><img src="img/travel.png" alt="">travel.png</a><a href="img/fun.png" download><img src="img/fun.png" alt="">fun.png</a><a href="img/study.png" download><img src="img/study.png" alt="">study.png</a></div></div>
+<div class="kicker" style="margin-top:34px">Практична «Трекер витрат» · готовий застосунок</div>
+<div class="codebox"><div class="codebar"><b>Трекер витрат: форма, перевірка, видалення, підсумки ⭐–⭐⭐⭐</b>
+  <button class="copy" data-for="p1">Скопіювати</button></div>
+<pre class="dart" id="p1"><span class="cm">// Урок 27 · Практична «Трекер витрат» (підсумкова за семестр) · готовий застосунок ⭐–⭐⭐⭐.</span>
+<span class="cm">// VS Code, проєкт first_app: картинки категорій — у assets/images/ (урок 26), папку зареєстровано в pubspec.yaml.</span>
+<span class="cm">// ⭐ список, форма, додавання, загальна сума · ⭐⭐ перевірка вводу, видалення, картинки категорій</span>
+<span class="cm">// ⭐⭐⭐ підсумки по категоріях через Map, шапка в Stack, тема з власним кольором.</span>
+import 'package:flutter/material.dart';
+
+void main() =&gt; runApp(const MyApp());
+
+<span class="cm">// Витрата — сутність: назва, сума, категорія -&gt; class, а не Map.</span>
+class Expense {
+  final String title;
+  final double amount;
+  final String category;
+  const Expense(this.title, this.amount, this.category);
+}
+
+<span class="cm">// Категорії — для рядка кнопок у формі.</span>
+const List&lt;String&gt; categories = ['Food', 'Travel', 'Fun', 'Study'];
+
+<span class="cm">// ⭐⭐ Картинка категорії: 'Food' -&gt; 'assets/images/food.png'</span>
+String imageFor(String category) {
+  return 'assets/images/${category.toLowerCase()}.png';
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      title: 'Expenses',
+      <span class="cm">// ⭐⭐⭐ тема з одного кольору — постав свій замість indigo</span>
+      theme: ThemeData(colorSchemeSeed: Colors.indigo),
+      home: const ExpenseScreen(),
+    );
+  }
+}
+
+<span class="cm">// Список змінюється -&gt; екран зі станом.</span>
+class ExpenseScreen extends StatefulWidget {
+  const ExpenseScreen({super.key});
+
+  @override
+  State&lt;ExpenseScreen&gt; createState() =&gt; _ExpenseScreenState();
+}
+
+class _ExpenseScreenState extends State&lt;ExpenseScreen&gt; {
+  final TextEditingController _title = TextEditingController(); <span class="cm">// що введено в поле Title</span>
+  final TextEditingController _amount = TextEditingController(); <span class="cm">// що введено в поле Amount</span>
+  <span class="cm">// список — поле стану, без const: у нього додаємо й з нього видаляємо</span>
+  final List&lt;Expense&gt; _expenses = [
+    Expense('Lunch', 95, 'Food'),
+    Expense('Metro card', 200, 'Travel'),
+    Expense('Cinema', 180, 'Fun'),
+    Expense('Notebook', 60, 'Study'),
+    Expense('Pizza', 230, 'Food'),
+    Expense('Taxi', 150, 'Travel'),
+  ];
+  String _category = 'Food'; <span class="cm">// вибрана категорія</span>
+  String _error = ''; <span class="cm">// ⭐⭐ текст помилки; порожній — помилки немає</span>
+
+  <span class="cm">// ⭐ загальна сума — циклом по списку</span>
+  double _total() {
+    double sum = 0;
+    for (Expense e in _expenses) {
+      sum += e.amount;
+    }
+    return sum;
+  }
+
+  <span class="cm">// ⭐⭐⭐ словник «категорія -&gt; сума за категорією»</span>
+  Map&lt;String, double&gt; _byCategory() {
+    Map&lt;String, double&gt; totals = {};
+    for (Expense e in _expenses) {
+      <span class="cm">// такої категорії ще немає -&gt; ?? 0 дає нуль, і додаємо суму</span>
+      totals[e.category] = (totals[e.category] ?? 0) + e.amount;
+    }
+    return totals;
+  }
+
+  void _showError(String text) {
+    setState(() {
+      _error = text;
+    });
+  }
+
+  void _add() {
+    String title = _title.text.trim(); <span class="cm">// прибрали пробіли по краях</span>
+    double? amount = double.tryParse(_amount.text.trim()); <span class="cm">// '45.5' -&gt; 45.5, 'abc' -&gt; null</span>
+    <span class="cm">// ⭐⭐ перевірка вводу: перша ж помилка — повідомлення на екрані і вихід</span>
+    if (title.isEmpty) {
+      _showError('Enter a title');
+      return;
+    }
+    if (amount == null) {
+      _showError('Amount must be a number');
+      return;
+    }
+    if (amount &lt;= 0) {
+      _showError('Amount must be more than 0');
+      return;
+    }
+    <span class="cm">// ⭐ усе гаразд — додаємо і перемальовуємо</span>
+    setState(() {
+      _expenses.add(Expense(title, amount, _category));
+      _error = '';
+    });
+    _title.clear(); <span class="cm">// поля знову порожні</span>
+    _amount.clear();
+  }
+
+  <span class="cm">// ⭐⭐ видалити витрату з номером i</span>
+  void _delete(int i) {
+    setState(() {
+      _expenses.removeAt(i);
+    });
+  }
+
+  @override
+  void dispose() {
+    _title.dispose();
+    _amount.dispose();
+    super.dispose();
+  }
+
+  <span class="cm">// Кнопка категорії: вибрана — ElevatedButton, решта — OutlinedButton.</span>
+  Widget _categoryButton(String c) {
+    return Expanded(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 3),
+        child: c == _category
+            ? ElevatedButton(onPressed: () {}, child: Text(c))
+            : OutlinedButton(
+                onPressed: () {
+                  setState(() {
+                    _category = c;
+                  });
+                },
+                child: Text(c),
+              ),
+      ),
+    );
+  }
+
+  <span class="cm">// ⭐⭐⭐ плитка «категорія і сума»</span>
+  Widget _categoryTotal(String c, double sum, ColorScheme colors) {
+    return Expanded(
+      child: Container(
+        margin: const EdgeInsets.symmetric(horizontal: 3),
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        decoration: BoxDecoration(color: colors.secondaryContainer, borderRadius: BorderRadius.circular(12)),
+        child: Column(
+          children: [
+            Text(c, style: const TextStyle(fontSize: 13)),
+            Text(sum.toStringAsFixed(0), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    ColorScheme colors = Theme.of(context).colorScheme;
+    Map&lt;String, double&gt; totals = _byCategory();
+    return Scaffold(
+      body: Column(
+        children: [
+          <span class="cm">// ⭐ шапка з великою сумою; ⭐⭐⭐ — у Stack</span>
+          TotalHeader(total: _total(), count: _expenses.length),
+          <span class="cm">// ⭐⭐⭐ підсумки по категоріях: одна плитка на кожен ключ словника</span>
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 9),
+            child: Row(
+              children: [
+                for (String c in totals.keys) _categoryTotal(c, totals[c]!, colors),
+              ],
+            ),
+          ),
+          <span class="cm">// ⭐ форма: назва і сума, категорія, кнопка</span>
+          Padding(
+            padding: const EdgeInsets.all(12),
+            child: Column(
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      flex: 3,
+                      child: TextField(
+                        controller: _title,
+                        decoration: const InputDecoration(labelText: 'Title', border: OutlineInputBorder()),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      flex: 2,
+                      child: TextField(
+                        controller: _amount,
+                        keyboardType: TextInputType.number,
+                        decoration: const InputDecoration(labelText: 'Amount', border: OutlineInputBorder()),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    for (String c in categories) _categoryButton(c),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(onPressed: _add, child: const Text('Add expense')),
+                ),
+                <span class="cm">// ⭐⭐ повідомлення про помилку — лише коли вона є</span>
+                if (_error.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Text(_error, style: const TextStyle(color: Colors.red, fontSize: 16)),
+                  ),
+              ],
+            ),
+          ),
+          if (_expenses.isEmpty) const Text('No expenses yet', style: TextStyle(fontSize: 18)),
+          <span class="cm">// ⭐ список у Column — тільки в Expanded</span>
+          Expanded(
+            child: ListView.builder(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              itemCount: _expenses.length,
+              itemBuilder: (BuildContext context, int i) {
+                return ExpenseCard(
+                  expense: _expenses[i],
+                  onDelete: () =&gt; _delete(i), <span class="cm">// картка отримує функцію: що робити з кошиком</span>
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+<span class="cm">// ⭐⭐⭐ Шапка: Stack — кольоровий фон, декоративні кола і велика сума поверх.</span>
+class TotalHeader extends StatelessWidget {
+  final double total;
+  final int count;
+  const TotalHeader({super.key, required this.total, required this.count});
+
+  @override
+  Widget build(BuildContext context) {
+    ColorScheme colors = Theme.of(context).colorScheme; <span class="cm">// кольори з теми</span>
+    return Padding(
+      padding: const EdgeInsets.all(12),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(24), <span class="cm">// кола не вилазять за заокруглені кути</span>
+        child: Container(
+          height: 150,
+          width: double.infinity,
+          color: colors.primary,
+          child: Stack(
+            children: [
+              <span class="cm">// перша дитина — внизу: два напівпрозорі кола для краси</span>
+              Positioned(
+                top: -50,
+                right: -30,
+                child: Container(
+                  width: 180,
+                  height: 180,
+                  decoration: BoxDecoration(color: Colors.white12, borderRadius: BorderRadius.circular(90)),
+                ),
+              ),
+              Positioned(
+                bottom: -60,
+                right: 90,
+                child: Container(
+                  width: 120,
+                  height: 120,
+                  decoration: BoxDecoration(color: Colors.white10, borderRadius: BorderRadius.circular(60)),
+                ),
+              ),
+              const Positioned(
+                top: 18,
+                left: 20,
+                child: Text('My expenses', style: TextStyle(color: Colors.white70, fontSize: 18)),
+              ),
+              <span class="cm">// велика сума — у лівому нижньому куті</span>
+              Positioned(
+                left: 20,
+                bottom: 16,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '${total.toStringAsFixed(2)} UAH',
+                      style: const TextStyle(color: Colors.white, fontSize: 36, fontWeight: FontWeight.bold),
+                    ),
+                    Text('$count expenses', style: const TextStyle(color: Colors.white70, fontSize: 16)),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+<span class="cm">// Власний віджет-картка. Кошик — у картці, а список — у стані екрана,</span>
+<span class="cm">// тому картка отримує функцію onDelete і лише викликає її.</span>
+class ExpenseCard extends StatelessWidget {
+  final Expense expense;
+  final VoidCallback onDelete; <span class="cm">// функція без параметрів і без результату</span>
+  const ExpenseCard({super.key, required this.expense, required this.onDelete});
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(10, 10, 4, 10),
+        child: Row(
+          children: [
+            <span class="cm">// ⭐⭐ картинка категорії з assets</span>
+            ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: Image.asset(imageFor(expense.category), width: 52, height: 52, fit: BoxFit.cover),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(expense.title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                  Text(expense.category, style: const TextStyle(fontSize: 15)),
+                ],
+              ),
+            ),
+            Text(
+              '${expense.amount.toStringAsFixed(2)} UAH',
+              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+            ),
+            <span class="cm">// ⭐⭐ кошик: видалити саме цю витрату</span>
+            IconButton(icon: const Icon(Icons.delete_outline), onPressed: onDelete),
+          ],
+        ),
+      ),
+    );
+  }
+}</pre></div>
+<p class="steps-note">Це зразок для звірки, а не для здачі: на практичній кожен робить свій трекер — свої витрати, свій колір, своя доробка з банку.</p>
+<div class="kicker" style="margin-top:34px">Друге завдання · для тих, хто здав увесь трекер · DartPad або VS Code</div>
+<div class="codebox"><div class="codebar"><b>Покупки з бюджетом · каркас · допиши пʼять місць</b>
+  <button class="copy" data-for="s0">Скопіювати</button></div>
+<pre class="dart" id="s0"><span class="cm">// Урок 27 · друге завдання «Покупки з бюджетом» · каркас. Прізвище: ...</span>
+<span class="cm">// DartPad або VS Code: заміни весь код цим і натисни Run. Допиши місця з позначкою ДОПИШИ ТУТ.</span>
+<span class="cm">// Уже працює: форма додає покупку, список показує рядки. Сума, перевірка і бюджет — твої.</span>
+import 'package:flutter/material.dart';
+
+void main() =&gt; runApp(const MyApp());
+
+<span class="cm">// Покупка — сутність: назва, ціна, кількість -&gt; class.</span>
+class Item {
+  final String name;
+  final double price;
+  final int qty;
+  const Item(this.name, this.price, this.qty);
+
+  <span class="cm">// вартість рядка: ціна × кількість</span>
+  double cost() {
+    return price * qty;
+  }
+}
+
+const double budget = 500; <span class="cm">// бюджет на покупки</span>
+
+<span class="cm">// ⭐⭐⭐ прайс — справжній словник «товар -&gt; ціна»</span>
+const Map&lt;String, double&gt; priceList = {'Milk': 42.5, 'Bread': 28, 'Apples': 55, 'Cheese': 120};
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(colorSchemeSeed: Colors.green),
+      home: const ShopScreen(),
+    );
+  }
+}
+
+class ShopScreen extends StatefulWidget {
+  const ShopScreen({super.key});
+
+  @override
+  State&lt;ShopScreen&gt; createState() =&gt; _ShopScreenState();
+}
+
+class _ShopScreenState extends State&lt;ShopScreen&gt; {
+  final TextEditingController _name = TextEditingController();
+  final TextEditingController _price = TextEditingController();
+  final TextEditingController _qty = TextEditingController();
+  final List&lt;Item&gt; _items = [Item('Milk', 42.5, 2), Item('Bread', 28, 1)];
+  String _error = '';
+
+  <span class="cm">// 1. ДОПИШИ ТУТ ⭐: сума всіх покупок — цикл for, до sum додай it.cost()</span>
+  double _total() {
+    double sum = 0;
+    return sum;
+  }
+
+  void _add() {
+    String name = _name.text.trim();
+    int qty = int.tryParse(_qty.text.trim()) ?? 1; <span class="cm">// не число -&gt; 1</span>
+    double price = double.tryParse(_price.text.trim()) ?? 0; <span class="cm">// не число -&gt; 0</span>
+    <span class="cm">// 2. ДОПИШИ ТУТ ⭐⭐: перевірка — порожня назва, ціна ≤ 0, кількість &lt; 1:</span>
+    <span class="cm">//    _error = 'Enter an item' (або інший текст) у setState і return</span>
+    <span class="cm">// 3. ДОПИШИ ТУТ ⭐⭐⭐: поле ціни порожнє, а товар є в priceList -&gt; ціна з прайсу, priceList[name]</span>
+    setState(() {
+      _items.add(Item(name, price, qty));
+      _error = '';
+    });
+    _name.clear();
+    _price.clear();
+    _qty.clear();
+  }
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _price.dispose();
+    _qty.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    ColorScheme colors = Theme.of(context).colorScheme;
+    double total = _total();
+    <span class="cm">// 4. ДОПИШИ ТУТ ⭐⭐: зараз умова не справджується ніколи; над бюджетом — коли total більший за budget</span>
+    bool over = total &lt; 0;
+    return Scaffold(
+      body: Column(
+        children: [
+          <span class="cm">// шапка в Stack: понад бюджет — червона</span>
+          Padding(
+            padding: const EdgeInsets.all(12),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(24),
+              child: Container(
+                height: 130,
+                width: double.infinity,
+                color: over ? Colors.red.shade700 : colors.primary,
+                child: Stack(
+                  children: [
+                    Positioned(
+                      top: -40,
+                      right: -30,
+                      child: Container(
+                        width: 150,
+                        height: 150,
+                        decoration: BoxDecoration(color: Colors.white12, borderRadius: BorderRadius.circular(75)),
+                      ),
+                    ),
+                    Positioned(
+                      left: 20,
+                      top: 16,
+                      child: Text(
+                        '${total.toStringAsFixed(2)} / ${budget.toStringAsFixed(2)} UAH',
+                        style: const TextStyle(color: Colors.white, fontSize: 26, fontWeight: FontWeight.bold),
+                      ),
+                    ),
+                    Positioned(
+                      left: 20,
+                      bottom: 16,
+                      child: Text(
+                        over
+                            ? 'Over budget by ${(total - budget).toStringAsFixed(2)} UAH'
+                            : 'Left: ${(budget - total).toStringAsFixed(2)} UAH',
+                        style: const TextStyle(color: Colors.white, fontSize: 18),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          <span class="cm">// форма: назва, ціна, кількість</span>
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Column(
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      flex: 3,
+                      child: TextField(
+                        controller: _name,
+                        decoration: const InputDecoration(labelText: 'Item', border: OutlineInputBorder()),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      flex: 2,
+                      child: TextField(
+                        controller: _price,
+                        keyboardType: TextInputType.number,
+                        decoration: const InputDecoration(labelText: 'Price', border: OutlineInputBorder()),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      flex: 2,
+                      child: TextField(
+                        controller: _qty,
+                        keyboardType: TextInputType.number,
+                        decoration: const InputDecoration(labelText: 'Qty', border: OutlineInputBorder()),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(onPressed: _add, child: const Text('Add item')),
+                ),
+                if (_error.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Text(_error, style: const TextStyle(color: Colors.red, fontSize: 16)),
+                  ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: ListView.builder(
+              padding: const EdgeInsets.all(12),
+              itemCount: _items.length,
+              itemBuilder: (BuildContext context, int i) {
+                Item it = _items[i];
+                return Card(
+                  child: ListTile(
+                    title: Text(it.name, style: const TextStyle(fontWeight: FontWeight.bold)),
+                    subtitle: Text('${it.qty} × ${it.price.toStringAsFixed(2)} = ${it.cost().toStringAsFixed(2)} UAH'),
+                    <span class="cm">// 5. ДОПИШИ ТУТ ⭐⭐: кошик праворуч — IconButton, що видаляє цей рядок (removeAt)</span>
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}</pre></div>
+<div class="kicker" style="margin-top:34px">Друге завдання · розвʼязок ⭐–⭐⭐⭐</div>
+<div class="codebox"><div class="codebar"><b>Покупки з бюджетом: сума, перевірка, кошик, червона шапка, прайс</b>
+  <button class="copy" data-for="s1">Скопіювати</button></div>
+<pre class="dart" id="s1"><span class="cm">// Урок 27 · друге завдання «Покупки з бюджетом» · розвʼязок ⭐–⭐⭐⭐.</span>
+<span class="cm">// DartPad або VS Code: заміни весь код цим і натисни Run. Картинок не потрібно.</span>
+<span class="cm">// ⭐ список, форма, сума · ⭐⭐ перевірка вводу, видалення, червона шапка понад бюджет</span>
+<span class="cm">// ⭐⭐⭐ прайс Map: ціну можна не вводити, якщо товар є в прайсі.</span>
+import 'package:flutter/material.dart';
+
+void main() =&gt; runApp(const MyApp());
+
+<span class="cm">// Покупка — сутність: назва, ціна, кількість -&gt; class.</span>
+class Item {
+  final String name;
+  final double price;
+  final int qty;
+  const Item(this.name, this.price, this.qty);
+
+  <span class="cm">// вартість рядка: ціна × кількість</span>
+  double cost() {
+    return price * qty;
+  }
+}
+
+const double budget = 500; <span class="cm">// бюджет на покупки</span>
+
+<span class="cm">// ⭐⭐⭐ прайс — справжній словник «товар -&gt; ціна»</span>
+const Map&lt;String, double&gt; priceList = {'Milk': 42.5, 'Bread': 28, 'Apples': 55, 'Cheese': 120};
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(colorSchemeSeed: Colors.green),
+      home: const ShopScreen(),
+    );
+  }
+}
+
+class ShopScreen extends StatefulWidget {
+  const ShopScreen({super.key});
+
+  @override
+  State&lt;ShopScreen&gt; createState() =&gt; _ShopScreenState();
+}
+
+class _ShopScreenState extends State&lt;ShopScreen&gt; {
+  final TextEditingController _name = TextEditingController();
+  final TextEditingController _price = TextEditingController();
+  final TextEditingController _qty = TextEditingController();
+  final List&lt;Item&gt; _items = [Item('Milk', 42.5, 2), Item('Bread', 28, 1)];
+  String _error = '';
+
+  <span class="cm">// ⭐ сума всіх покупок — циклом</span>
+  double _total() {
+    double sum = 0;
+    for (Item it in _items) {
+      sum += it.cost();
+    }
+    return sum;
+  }
+
+  void _showError(String text) {
+    setState(() {
+      _error = text;
+    });
+  }
+
+  void _add() {
+    String name = _name.text.trim();
+    int? qty = int.tryParse(_qty.text.trim()); <span class="cm">// '2' -&gt; 2, 'two' -&gt; null</span>
+    String priceText = _price.text.trim();
+    <span class="cm">// ⭐⭐⭐ ціну не ввели -&gt; шукаємо в прайсі; товару там немає -&gt; null</span>
+    double? price = priceText.isEmpty ? priceList[name] : double.tryParse(priceText);
+    <span class="cm">// ⭐⭐ перевірка вводу</span>
+    if (name.isEmpty) {
+      _showError('Enter an item');
+      return;
+    }
+    if (price == null || price &lt;= 0) {
+      _showError('Price must be a number above 0');
+      return;
+    }
+    if (qty == null || qty &lt; 1) {
+      _showError('Quantity must be 1 or more');
+      return;
+    }
+    setState(() {
+      _items.add(Item(name, price, qty));
+      _error = '';
+    });
+    _name.clear();
+    _price.clear();
+    _qty.clear();
+  }
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _price.dispose();
+    _qty.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    ColorScheme colors = Theme.of(context).colorScheme;
+    double total = _total();
+    bool over = total &gt; budget; <span class="cm">// ⭐⭐ бюджет перевищено?</span>
+    return Scaffold(
+      body: Column(
+        children: [
+          <span class="cm">// шапка в Stack: понад бюджет — червона</span>
+          Padding(
+            padding: const EdgeInsets.all(12),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(24),
+              child: Container(
+                height: 130,
+                width: double.infinity,
+                color: over ? Colors.red.shade700 : colors.primary,
+                child: Stack(
+                  children: [
+                    Positioned(
+                      top: -40,
+                      right: -30,
+                      child: Container(
+                        width: 150,
+                        height: 150,
+                        decoration: BoxDecoration(color: Colors.white12, borderRadius: BorderRadius.circular(75)),
+                      ),
+                    ),
+                    Positioned(
+                      left: 20,
+                      top: 16,
+                      child: Text(
+                        '${total.toStringAsFixed(2)} / ${budget.toStringAsFixed(2)} UAH',
+                        style: const TextStyle(color: Colors.white, fontSize: 26, fontWeight: FontWeight.bold),
+                      ),
+                    ),
+                    Positioned(
+                      left: 20,
+                      bottom: 16,
+                      child: Text(
+                        over
+                            ? 'Over budget by ${(total - budget).toStringAsFixed(2)} UAH'
+                            : 'Left: ${(budget - total).toStringAsFixed(2)} UAH',
+                        style: const TextStyle(color: Colors.white, fontSize: 18),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          <span class="cm">// форма: назва, ціна, кількість</span>
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Column(
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      flex: 3,
+                      child: TextField(
+                        controller: _name,
+                        decoration: const InputDecoration(labelText: 'Item', border: OutlineInputBorder()),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      flex: 2,
+                      child: TextField(
+                        controller: _price,
+                        keyboardType: TextInputType.number,
+                        decoration: const InputDecoration(labelText: 'Price', border: OutlineInputBorder()),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      flex: 2,
+                      child: TextField(
+                        controller: _qty,
+                        keyboardType: TextInputType.number,
+                        decoration: const InputDecoration(labelText: 'Qty', border: OutlineInputBorder()),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(onPressed: _add, child: const Text('Add item')),
+                ),
+                if (_error.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Text(_error, style: const TextStyle(color: Colors.red, fontSize: 16)),
+                  ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: ListView.builder(
+              padding: const EdgeInsets.all(12),
+              itemCount: _items.length,
+              itemBuilder: (BuildContext context, int i) {
+                Item it = _items[i];
+                return Card(
+                  child: ListTile(
+                    title: Text(it.name, style: const TextStyle(fontWeight: FontWeight.bold)),
+                    subtitle: Text('${it.qty} × ${it.price.toStringAsFixed(2)} = ${it.cost().toStringAsFixed(2)} UAH'),
+                    <span class="cm">// ⭐⭐ кошик — видалити цей рядок</span>
+                    trailing: IconButton(
+                      icon: const Icon(Icons.delete_outline),
+                      onPressed: () {
+                        setState(() {
+                          _items.removeAt(i);
+                        });
+                      },
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}</pre></div>
+
+</div>
+<script>
+document.querySelectorAll('.copy').forEach(b => b.onclick = async () => {
+  const t = document.getElementById(b.dataset.for).innerText;
+  try { await navigator.clipboard.writeText(t); }
+  catch (e) { const r = document.createRange(); r.selectNodeContents(document.getElementById(b.dataset.for));
+    const s = getSelection(); s.removeAllRanges(); s.addRange(r); document.execCommand('copy'); }
+  b.textContent = 'Скопійовано ✓'; b.classList.add('ok');
+  setTimeout(() => { b.textContent = 'Скопіювати'; b.classList.remove('ok'); }, 2000);
+});
+</script>
+</body>
+</html>

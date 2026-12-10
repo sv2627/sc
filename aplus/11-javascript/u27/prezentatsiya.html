@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Памʼять сторінки: localStorage · JavaScript · 11 клас · Урок 27</title>
+<!--
+────────────────────────────────────────────────────────────────
+  Курс          JavaScript I (основа мови)
+  Клас          11 (16–17 років)
+  Школа         A+ (Архітектурно-Інженерний Колегіум)
+  Урок          27 з 35 · 14.12.2026 · ПОНЕДІЛОК · перший урок IV періоду
+  Тема          Памʼять сторінки: localStorage (тема 4.28 плану)
+  Тривалість    45 хв — згадуємо 3 · показ ~15 · практика ~26 · ДЗ 1
+  Акцент        бордовий (бренд A+) — --accent:var(--brand)
+  Слайдів       34
+  ────────────────────────────────────────────────────────────────
+  СПИРАЄТЬСЯ НА урок 25: рекорд вікторини двома готовими рядками
+     (getItem/setItem 'best'); урок 20: value — рядок, Number(),
+     подія input; урок 19: addEventListener; урок 17: classList;
+     уроки 8, 13: «Вгадай число» в prompt
+  УРОК 26 (setInterval, keydown) — РЕЗЕРВ БЕЗ ДАТИ, НЕ ПРОВЕДЕНО:
+     у цьому уроці таймера й клавіатури немає
+  НОВЕ          localStorage.setItem / getItem / removeItem · родина:
+                clear(), length, sessionStorage · значення — завжди
+                рядок ('false' — правда для if) · null, якщо ключа
+                немає · Number(null) = 0 · шаблон «прочитати на старті,
+                записати після зміни» · скинути в трьох місцях ·
+                рекорд «менше — краще» з перевіркою null ·
+                DevTools → Application → Local storage
+  ⚠️ ФАКТ, перевірений у Chrome (puppeteer, 10.12.2026): УСІ сторінки,
+     відкриті з диска (file://), ділять ОДНЕ сховище. Тому в
+     Application видно 'best' з вікторини уроку 25, і тому ключі
+     з префіксом: 'clicks', 'guess-best', 'user-name', 'theme'.
+  ⚠️ САМОДОСТАТНІЙ: старт (index.html, style.css, script.js з робочими
+     лічильником і грою, без памʼяті) — kod.html ЦЬОГО уроку, сл. 5.
+  ⚠️ План: «наприкінці уроку — роздруківка зі списком проєктів року».
+     Роздатка в курсах з кодом — лише сховище, тож список — слайди
+     29–31 і сторінка dz.html; обрати — пункт 3 ДЗ.
+  ⚠️ ДЗ — CodePen (HTML + JS) + три рядки про проєкт, до 16.12.
+     Здача — Google Classroom.
+  ────────────────────────────────────────────────────────────────
+  НОМЕРИ СЛАЙДІВ людські (1 = титул); id у коді на одиницю менший
+  ЗГАДУЄМО      сл. 2–3 — 3 хв · ЩО ВИЙДЕ 4 · СТАРТ 5 · ПРОБЛЕМА 6
+  СХОВИЩЕ       сл. 7–11 (шафа, три дії, родина, рядок, передбач)
+  ЛІЧИЛЬНИК     сл. 12 → ПРАКТИКА 1 сл. 13 (8 хв)
+  APPLICATION   сл. 14–17 (панель, спільне file://, передбач, скинути)
+                → ПРАКТИКА 2 сл. 18 (5 хв)
+  РЕКОРД        сл. 19–21 → ПРАКТИКА 3 сл. 22 (8 хв)
+  ІМʼЯ І ТЕМА   сл. 23 → ПРАКТИКА 4 сл. 24 (5 хв)
+  ВИПРАВ 25 · ДОВІДНИК 26 (на дошці з П1) · ТЕСТИ 27 · БАНК 28
+  ПРОЄКТ РОКУ   сл. 29–31 · ЗДАЄМО 32 · ДАЛІ 33 · ДЗ 34
+  ────────────────────────────────────────────────────────────────
+  ⚠️ ЩО РІЗАТИ ПЕРШИМ: сл. 9 (родина — лише показати); сл. 16
+     (одна картка); сл. 23–24 (П4 — у банк, ⭐⭐⭐); сл. 25 (виправ —
+     тим, хто закінчив). Сл. 10 (завжди рядок), 12, 15 (спільне
+     file://), 20 (null у рекорді), 29–31 і 34 — НЕ різати.
+  ────────────────────────────────────────────────────────────────
+  План          office/plany/05-javascript-8.md, тема 4.28, розділ 7
+  Роздатка      rozdatka.html — 1 сторінка A4, сховище
+  Код           kod.html — старт (3 файли), ДЗ (HTML/JS), фінальний script.js
+  Конспект      2026-27-teacher/aplus/11-javascript/u27/konspekt.md
+  ────────────────────────────────────────────────────────────────
+  Керування     ← →  ·  Space  ·  свайп  ·  клік по лівому/правому краю
+                F — на весь екран  ·  Ctrl+P — експорт у PDF
+  ────────────────────────────────────────────────────────────────
+-->
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&family=Merriweather:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* ═══ ПАЛІТРА A+ — світла тема, кольори з aplus.ua ═══
+   #591429 бордовий (шапка сайту) · #0253b3 синій · #363732 текст
+   #f4a6b3 рожевий · #fbf7f7 фон · #ff9c00 помаранчевий · Montserrat + Merriweather
+   ПРАВИЛО КОНТРАСТУ (світла тема): основний текст ≥7:1, вторинний ≥4.5:1.
+   --pink і --orange — ТІЛЬКИ заливки й рамки, ніколи не текст. */
+:root{
+  --bg:#fbf7f7; --surface:#ffffff; --surf2:#f6eef0; --border:#e7d9dd;
+  --brand:#591429; --blue:#0253b3; --rose:#af3b41; --plum:#602857;
+  --pink:#f4a6b3; --orange:#ff9c00; --sky:#e2e7f6;
+  --ink:#2e2f2b; --dim:#55564f; --faint:#7b7a74;
+  --accent:var(--brand);
+  --f-head:'Montserrat','Trebuchet MS','Segoe UI',system-ui,sans-serif;
+  --f-body:'Montserrat','Segoe UI',system-ui,-apple-system,sans-serif;
+  --f-ser:'Merriweather',Georgia,'Times New Roman',serif;
+  --f-mono:'JetBrains Mono','SF Mono',Menlo,Consolas,'Courier New',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{font-family:var(--f-body);font-size:18px;background:var(--bg);color:var(--ink);
+     display:flex;flex-direction:column;height:100vh}
+body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:linear-gradient(rgba(89,20,41,.035) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(89,20,41,.035) 1px,transparent 1px);
+  background-size:44px 44px}
+#progress{height:4px;background:linear-gradient(90deg,var(--accent),var(--brand));transition:width .45s ease;flex-shrink:0;position:relative;z-index:3}
+#stage{flex:1;position:relative;overflow:hidden;z-index:1}
+
+.slide{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  padding:30px 54px;opacity:0;transform:translateX(56px);pointer-events:none;
+  transition:opacity .4s cubic-bezier(.4,0,.2,1),transform .4s cubic-bezier(.4,0,.2,1)}
+.slide.active{opacity:1;transform:translateX(0);pointer-events:all}
+.slide.out{opacity:0;transform:translateX(-56px)}
+.slide-inner{max-width:1060px;width:100%}
+
+.tapzone{position:absolute;top:0;bottom:0;width:9%;z-index:2;cursor:pointer;border:0;background:transparent;-webkit-tap-highlight-color:transparent}
+.tapzone.tl{left:0}
+.tapzone.tr{right:0}
+.tapzone:active{background:rgba(89,20,41,.05)}
+
+#nav{display:flex;align-items:center;justify-content:center;gap:18px;padding:10px 24px;
+     border-top:1px solid var(--border);background:var(--surface);flex-shrink:0;position:relative;z-index:3;min-height:60px}
+.nbtn{background:var(--surface);border:1.5px solid var(--border);color:var(--ink);
+  padding:13px 30px;border-radius:11px;cursor:pointer;font-family:var(--f-body);
+  font-size:17px;font-weight:700;min-height:48px;min-width:130px;
+  transition:background .2s,border-color .2s;-webkit-tap-highlight-color:transparent}
+.nbtn:hover,.nbtn:active{background:var(--surf2);border-color:var(--accent)}
+#ctr{font-family:var(--f-mono);font-size:15px;color:var(--dim);min-width:72px;text-align:center}
+#dots{display:flex;gap:6px;align-items:center}
+.dot{width:9px;height:9px;border-radius:5px;background:var(--border);transition:all .3s;cursor:pointer}
+.dot.on{background:var(--accent);width:26px}
+
+h1,h2,h3{font-family:var(--f-head);line-height:1.15;color:var(--ink)}
+h2{font-weight:800;font-size:2.1rem}
+h3{font-weight:700;font-size:1.3rem}
+p{font-size:19px;line-height:1.75;color:var(--ink)}
+strong{color:var(--brand);font-weight:700}
+ul{margin-left:22px}
+li{font-size:19px;line-height:1.8;color:var(--ink);margin-bottom:7px}
+
+.title-wrap{text-align:center}
+.title-h1{font-size:3.4rem;font-weight:900;letter-spacing:-1px;color:var(--accent);margin-bottom:14px}
+.title-sub{font-family:var(--f-ser);font-size:1.3rem;color:var(--dim);margin-bottom:26px;line-height:1.6}
+.chips{display:flex;gap:11px;justify-content:center;flex-wrap:wrap}
+.chip{background:var(--surface);border:1.5px solid var(--border);border-radius:22px;padding:8px 18px;font-size:16px;color:var(--dim)}
+
+.sh{display:flex;align-items:center;gap:15px;margin-bottom:20px}
+.si{width:50px;height:50px;border-radius:13px;display:flex;align-items:center;
+    justify-content:center;font-size:1.5rem;flex-shrink:0;background:var(--sky)}
+.label{display:inline-block;font-family:var(--f-mono);font-size:11px;letter-spacing:1.6px;
+       text-transform:uppercase;padding:4px 10px;border-radius:5px;margin-bottom:11px;font-weight:700}
+.lb{background:var(--sky);color:var(--blue)}
+.lm{background:#f3e3e7;color:var(--brand)}
+.lr{background:#fae7e8;color:var(--rose)}
+.lo{background:#fdf0d9;color:#9c5b00}
+.lp{background:#f0e6f2;color:var(--plum)}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}
+.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+
+.card{background:var(--surface);border:1.5px solid var(--border);border-radius:14px;padding:20px 22px;
+      box-shadow:0 1px 3px rgba(89,20,41,.05)}
+.card h3{margin-bottom:9px;color:var(--accent)}
+.card p,.card li{font-size:17px;line-height:1.7;color:var(--dim)}
+.card.cm h3{color:var(--brand)} .card.cr h3{color:var(--rose)}
+.card.cp h3{color:var(--plum)} .card.co h3{color:#9c5b00}
+
+.hbox{background:var(--surface);border-left:4px solid var(--accent);border-radius:0 11px 11px 0;
+      padding:14px 18px;margin:11px 0;font-size:18px;color:var(--ink);line-height:1.7;
+      box-shadow:0 1px 3px rgba(89,20,41,.05)}
+.hbox.hm{border-color:var(--brand)} .hbox.hr{border-color:var(--rose)}
+.hbox.ho{border-color:var(--orange)} .hbox.hp{border-color:var(--plum)}
+
+.tip{display:flex;align-items:flex-start;gap:12px;background:var(--sky);
+     border:1.5px solid #c6d2ee;border-radius:11px;padding:14px 17px;
+     margin:12px 0;font-size:18px;line-height:1.7;color:var(--ink)}
+.tip.tm{background:#f6eaee;border-color:#e3c9d1}
+.tip.to{background:#fdf3e2;border-color:#f2ddb5}
+.tip.tr{background:#fbeaea;border-color:#efcdcd}
+.tip-ico{font-size:1.4rem;flex-shrink:0;line-height:1.2}
+
+.ic{font-family:var(--f-mono);background:var(--surf2);border:1px solid var(--border);
+    padding:2px 7px;border-radius:6px;font-size:.87em;color:var(--brand)}
+
+/* ─── блок коду: світлий, друкується без заливання тонером ─── */
+.dp{border-radius:13px;overflow:hidden;border:1.5px solid var(--border);font-family:var(--f-mono);
+    box-shadow:0 2px 10px rgba(89,20,41,.07);font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+.dp-bar{background:var(--surf2);padding:10px 15px;display:flex;align-items:center;gap:8px;border-bottom:1.5px solid var(--border)}
+.dp-dot{width:11px;height:11px;border-radius:50%}
+.dr{background:#ff5f57}.dy{background:#febc2e}.dg2{background:#28c840}
+.dp-title{flex:1;text-align:center;color:var(--dim);font-size:13px}
+.dp-code{background:#fdf9f9;color:var(--ink);padding:16px 19px;font-size:17px;line-height:1.75;white-space:pre-wrap}
+.dp-out{background:#fff;color:var(--ink);padding:18px 22px;font-family:var(--f-body);border-top:1.5px solid var(--border)}
+/* підсвітка синтаксису — усі пари перевірені на ≥5:1 щодо #fdf9f9 */
+.sk{color:#591429;font-weight:700}  /* ключове слово */
+.ss{color:#0253b3}                  /* рядок */
+.sn{color:#a34500}                  /* число */
+.sf{color:#7a2a5c}                  /* функція */
+.st{color:#0f6b52}                  /* оператор порівняння */
+.cm{color:#7a6a6d;font-style:italic}/* коментар */
+
+.steps{display:flex;flex-direction:column;gap:12px}
+.step{display:flex;align-items:flex-start;gap:15px;background:var(--surface);
+      border:1.5px solid var(--border);border-radius:12px;padding:14px 18px}
+.step-n{width:34px;height:34px;border-radius:9px;background:var(--sky);color:var(--accent);
+        font-family:var(--f-mono);font-weight:700;font-size:16px;display:flex;
+        align-items:center;justify-content:center;flex-shrink:0}
+.step-t{font-size:18px;line-height:1.6;color:var(--ink)}
+
+/* ─── практичний блок із рівнями ⭐ ─── */
+.prac{background:var(--surf2);border:2px solid var(--pink);border-radius:14px;padding:18px 22px}
+.prac-h{display:flex;align-items:center;gap:12px;margin-bottom:13px}
+.prac-h .badge{font-family:var(--f-mono);font-size:12px;letter-spacing:1.4px;text-transform:uppercase;
+   background:var(--brand);color:#fff;padding:5px 12px;border-radius:6px;font-weight:700}
+.prac-h .t{font-family:var(--f-head);font-size:1.35rem;font-weight:800;color:var(--brand)}
+.lvl{display:flex;flex-direction:column;gap:9px}
+.lv{display:flex;align-items:flex-start;gap:13px;background:var(--surface);
+    border:1.5px solid var(--border);border-radius:10px;padding:12px 16px}
+.lv-s{font-size:17px;flex-shrink:0;letter-spacing:1px;min-width:56px}
+.lv-t{font-size:17.5px;line-height:1.65;color:var(--ink)}
+
+.reveal{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.reveal .rv-hint{color:var(--faint);font-size:16px;font-style:italic}
+.reveal .rv-body{display:none;margin-top:12px}
+.reveal.open .rv-body{display:block}
+.reveal.open .rv-hint{display:none}
+
+.center{text-align:center}
+.mt{margin-top:16px}
+
+.chk{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}
+.chk-i{display:flex;align-items:center;gap:11px;background:var(--surface);
+       border:1.5px solid var(--border);border-radius:11px;padding:13px 15px}
+.chk-b{font-size:1.35rem;line-height:1;color:var(--brand);flex-shrink:0}
+.chk-t{font-family:var(--f-mono);font-size:16px;color:var(--ink)}
+.tmr{font-family:var(--f-mono);font-size:15px;color:#9c5b00;background:#fdf0d9;
+     border:1.5px solid #f2ddb5;border-radius:8px;padding:5px 12px;margin-left:auto;flex-shrink:0}
+
+.diagram{width:100%;height:auto;display:block;margin:4px 0}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:stretch}
+.wrong,.right{border-radius:12px;padding:14px 17px;border:2px solid;background:var(--surface)}
+.wrong{border-color:var(--rose)} .right{border-color:#1c6b4e}
+.wrong .lbl,.right .lbl{font-family:var(--f-mono);font-size:13px;font-weight:700;
+  letter-spacing:1.2px;text-transform:uppercase;margin-bottom:8px;display:block}
+.wrong .lbl{color:var(--rose)} .right .lbl{color:#1c6b4e}
+.mono{font-family:var(--f-mono);font-size:16.5px;line-height:1.7;white-space:pre-wrap;color:var(--ink)}
+
+/* ─── ДОДАНО ДЛЯ УРОКУ 3 ─── */
+/* блок «приклад → тепер самостійно» */
+.demo{border:2px solid var(--blue);border-radius:12px;background:var(--surface);
+      padding:13px 16px;margin-bottom:11px}
+.demo .lbl{font-family:var(--f-mono);font-size:12.5px;font-weight:700;letter-spacing:1.2px;
+  text-transform:uppercase;color:var(--blue);display:block;margin-bottom:7px}
+.solo{border:2px dashed var(--brand);border-radius:12px;background:var(--surf2);
+      padding:13px 16px}
+.solo .lbl{font-family:var(--f-mono);font-size:12.5px;font-weight:700;letter-spacing:1.2px;
+  text-transform:uppercase;color:var(--brand);display:block;margin-bottom:7px}
+.solo ul{margin:0 0 0 20px}
+.solo li{font-size:17px;line-height:1.62;margin-bottom:5px;color:var(--ink)}
+
+/* таблиця операторів */
+table.ops{width:100%;border-collapse:collapse;background:var(--surface);
+  border:1.5px solid var(--border);border-radius:12px;overflow:hidden}
+table.ops td,table.ops th{border-bottom:1px solid var(--border);padding:9px 14px;
+  font-size:17px;text-align:left;color:var(--ink)}
+table.ops th{background:var(--surf2);font-family:var(--f-mono);font-size:13px;
+  letter-spacing:1.1px;text-transform:uppercase;color:var(--dim);font-weight:700}
+table.ops tr:last-child td{border-bottom:0}
+table.ops td.o{font-family:var(--f-mono);font-weight:700;color:var(--brand);width:88px}
+table.ops td.r{font-family:var(--f-mono);color:var(--blue);width:96px}
+
+/* банк додаткових завдань */
+.bank{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.bk{background:var(--surface);border:1.5px solid var(--border);border-left:4px solid var(--plum);
+    border-radius:0 10px 10px 0;padding:11px 15px;font-size:16.5px;line-height:1.6;color:var(--ink)}
+.bk b{color:var(--plum)}
+
+/* ─── ДОДАНО: слайд-довідник (уся родина конструкцій на одному екрані) ─── */
+.rf{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}
+.rf-c{background:var(--surface);border:1.5px solid var(--border);border-top:4px solid var(--brand);
+  border-radius:10px;padding:9px 13px}
+.rf-c h4{font-family:var(--f-mono);font-size:13px;letter-spacing:1.1px;text-transform:uppercase;
+  color:var(--brand);margin-bottom:5px}
+.rf-c pre{font-family:var(--f-mono);font-size:15.5px;line-height:1.48;white-space:pre-wrap;color:var(--ink);
+  font-variant-ligatures:none}
+
+@media print{
+  body{overflow:visible !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  html{overflow:visible !important}
+  body::before{display:none !important}
+  #nav,#progress,.tapzone{display:none !important}
+  #stage{overflow:visible !important;position:static !important;flex:none !important}
+  *,*::before,*::after{transition:none !important;animation:none !important}
+  .slide,.slide.out,.slide.active{
+    display:flex !important;opacity:1 !important;transform:none !important;
+    position:relative !important;pointer-events:all !important;
+    page-break-after:always;break-after:page;
+    width:100vw;height:100vh;padding:44px 68px;inset:auto}
+  .slide:last-of-type{page-break-after:avoid;break-after:avoid}
+  .title-h1{-webkit-text-fill-color:var(--accent) !important;background:none !important}
+  .reveal .rv-body{display:block !important}
+  .reveal .rv-hint{display:none !important}
+}
+
+/* ─── ДОДАНО ДЛЯ УРОКУ 6 ─── */
+.solo li{font-size:16.5px;line-height:1.55;margin-bottom:4px}
+.tree{font-family:var(--f-mono);font-size:16px;line-height:1.6;white-space:pre;color:var(--ink)}
+.q3{display:grid;grid-template-columns:1fr;gap:10px}
+.q3 .card{padding:13px 17px}
+.q3 .card h3{font-size:1.1rem;margin-bottom:0}
+.q3 .card p{font-size:16.5px}
+
+/* ─── ДОДАНО ДЛЯ УРОКУ 8 ─── */
+.dp-out.con{font-family:var(--f-mono);font-size:16px;line-height:1.55;white-space:pre-wrap;padding:10px 19px}
+.dp-out.con b{color:var(--faint);font-family:var(--f-body);font-size:12px;letter-spacing:1.2px;text-transform:uppercase;display:block;margin-bottom:2px}
+.three .mono{font-size:15.5px;line-height:1.55;margin-bottom:6px}
+table.ops td.c{text-align:center;font-family:var(--f-mono)}
+.ic{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+
+/* ─── ЗНАКИ, А НЕ ЛІГАТУРИ ──────────────────────────────────────────
+   JetBrains Mono склеює === в один довгий знак, !== в перекреслену
+   рівність, <= і >= в ≤ і ≥, => в стрілку. Діти мають бачити кожен
+   символ окремо — саме так вони його набирають. Правило успадковується,
+   тому одного на файл досить; не прибирати. ─────────────────────── */
+body,body *{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+
+/* ─── ДОДАНО ДЛЯ УРОКУ 12 ─── інлайн-код не розривається між рядками */
+.ic{white-space:nowrap}
+
+/* ─── ДОДАНО ДЛЯ УРОКУ 16 ─── */
+/* «вікно браузера» — як виглядає сторінка */
+.br{border-radius:13px;overflow:hidden;border:1.5px solid var(--border);background:#fff;
+    box-shadow:0 2px 10px rgba(89,20,41,.07)}
+.br-body{padding:14px 20px;font-family:Arial,Helvetica,sans-serif;color:#222}
+.br-body .bh1{font-size:26px;font-weight:700;color:#591429;margin-bottom:6px}
+.br-body p{font-family:Arial,Helvetica,sans-serif;font-size:17px;line-height:1.45;margin:5px 0;color:#222}
+.br-body p.g{font-size:19px}
+.br-body p.s{background:#ffe9a8;display:inline-block;padding:0 4px}
+.br-body p.n{color:#555;font-style:italic}
+.br-body .chg{outline:2px dashed #0253b3;outline-offset:2px}
+.dp-code.sm{font-size:14px;line-height:1.5;padding:10px 14px}
+
+
+/* ─── ДОДАНО ДЛЯ УРОКУ 18 ─── картки каталогу в «вікні браузера» */
+.cat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
+.cat .cd{border:1px solid #c9b8bd;border-radius:9px;padding:7px 10px;font-family:Arial,Helvetica,sans-serif}
+.cat .cd h4{font-size:16px;color:#591429;margin:0 0 2px}
+.cat .cd .pr{font-size:15px;font-weight:700;color:#222}
+.cat .cd .gn{font-size:13px;color:#555}
+.cat .cd.sl{border-left:5px solid #1d7a3a;background:#eef7f0}
+a.lnk{color:var(--blue);font-family:var(--f-mono);font-size:.9em;border-bottom:1.5px solid var(--blue);text-decoration:none;word-break:break-all}
+
+/* ─── ДОДАНО ДЛЯ УРОКУ 19 ─── кнопки у «вікні браузера» і блок App Inventor */
+.br-body .bt{display:inline-block;font-family:Arial,Helvetica,sans-serif;font-size:16px;
+  border:1px solid #8a7a7e;border-radius:6px;background:#f3f0f0;padding:5px 12px;margin:2px 4px 2px 0;color:#222}
+.br-body .bt.on{background:#591429;color:#fff;border-color:#591429}
+.br.dk .br-body{background:#22232a;color:#eee}
+.br.dk .br-body .bh1{color:#f4a6b3}
+.br.dk .br-body p{color:#eee}
+.br.dk .br-body .bt{background:#3a3b44;color:#eee;border-color:#666}
+.br.dk .cat .cd{border-color:#555}
+.br.dk .cat .cd h4{color:#f4a6b3}
+.br.dk .cat .cd .pr,.br.dk .cat .cd .gn{color:#ddd}
+.br.dk .cat .cd.sl{background:#23402c;border-left-color:#4caf6a}
+.cat .cd.pk{outline:3px solid #0253b3;outline-offset:-1px}
+.ai{display:inline-block;background:#8f5a10;color:#fff;border-radius:10px 10px 10px 0;
+  padding:10px 16px 12px;font-family:var(--f-body);font-weight:700;font-size:18px;line-height:1.5}
+.ai .ai-in{display:block;background:#fbf7f7;color:var(--ink);border-radius:6px;margin:8px 0 0 18px;
+  padding:6px 12px;font-weight:600;font-size:16px}
+.big-ctr{font-family:Arial,Helvetica,sans-serif;font-size:30px;font-weight:700;color:#591429;margin:6px 0}
+
+/* ─── ДОДАНО ДЛЯ УРОКУ 20 ─── поля у «вікні браузера» */
+.br-body .fld{display:inline-block;font-family:Arial,Helvetica,sans-serif;font-size:16px;min-width:110px;
+  border:1px solid #8a7a7e;border-radius:4px;background:#fff;padding:4px 8px;margin:2px 4px 2px 0;color:#222}
+.br-body .fld.err{border:2px solid #c0392b;background:#fdecea}
+.br-body .res{font-family:Arial,Helvetica,sans-serif;font-size:24px;font-weight:700;color:#591429;margin:4px 0}
+.br-body .lb{font-family:Arial,Helvetica,sans-serif;font-size:16px;color:#222;margin-right:4px}
+
+/* ─── ДОДАНО ДЛЯ УРОКУ 24 ─── відповідь у «вікні браузера» */
+.br-body .bt.ok{background:#d8f0dc;border:2px solid #1d7a3a}
+.br-body .bt.no{background:#fdecea;border:2px solid #c0392b}
+.br-body .bt.dis{color:#8a8a8a}
+.br-body .pg{font-family:Arial,Helvetica,sans-serif;font-size:15px;font-weight:700;color:#555;margin:2px 0}
+.br-body .bnx{display:inline-block;font-family:Arial,Helvetica,sans-serif;font-size:16px;border:1px solid #8a7a7e;
+  border-radius:6px;background:#fff;padding:5px 16px;margin-top:4px;color:#222}
+/* ─── ДОДАНО ДЛЯ УРОКУ 25 ─── чек-лист рівнів */
+.lv-t ul{margin:4px 0 0 20px}
+.lv-t li{font-size:16.5px;line-height:1.5;margin-bottom:2px}
+/* ─── ДОДАНО ДЛЯ УРОКУ 27 ─── панель Application у DevTools */
+.dt{border:1.5px solid var(--border);border-radius:13px;overflow:hidden;background:#fff;
+  font-family:Arial,Helvetica,sans-serif;box-shadow:0 2px 10px rgba(89,20,41,.07)}
+.dt-tabs{display:flex;background:#f1f3f4;border-bottom:1px solid #cbcdd1;font-size:14px}
+.dt-tabs span{padding:8px 13px;color:#333}
+.dt-tabs span.on{border-bottom:3px solid #0253b3;color:#0253b3;font-weight:700;background:#fff}
+.dt-body{display:grid;grid-template-columns:165px 1fr}
+.dt-side{border-right:1px solid #cbcdd1;padding:9px 11px;font-size:14.5px;line-height:1.75;color:#333}
+.dt-side .sel{background:#e2e7f6;font-weight:700;padding:0 5px;border-radius:3px}
+.dt table{width:100%;border-collapse:collapse;font-family:var(--f-mono);font-size:16px}
+.dt th{background:#f1f3f4;text-align:left;font-family:Arial,Helvetica,sans-serif;font-size:13px;
+  padding:6px 11px;border-bottom:1px solid #cbcdd1;color:#333}
+.dt td{padding:6px 11px;border-bottom:1px solid #e5e5e5;color:#222}
+</style></head>
+<body>
+
+<div id="progress"></div>
+
+<div id="stage">
+  <button class="tapzone tl" onclick="prev()" aria-label="Назад"></button>
+  <button class="tapzone tr" onclick="next()" aria-label="Далі"></button>
+
+
+  <!-- ══════════ 1 ── ТИТУЛ ══════════ -->
+  <section class="slide active" id="s0"><div class="slide-inner">
+    <div class="title-wrap">
+      <h1 class="title-h1">Памʼять сторінки: localStorage</h1>
+      <p class="title-sub">Лічильник, що не забуває, і рекорд у «Вгадай число»<br>
+        JavaScript · 11 клас · Урок 27 з 35 · 14 грудня</p>
+      <div class="chips">
+        <span class="chip">setItem</span>
+        <span class="chip">getItem</span>
+        <span class="chip">removeItem</span>
+        <span class="chip">рядок → число</span>
+        <span class="chip">Application</span>
+        <span class="chip">проєкт року</span>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- ══════════ 2 ── ЗГАДУЄМО: УРОК 25 ══════════ -->
+  <section class="slide" id="s1"><div class="slide-inner">
+    <div class="sh" style="margin-bottom:12px"><div class="si">🔮</div><div>
+      <span class="label lb">Згадуємо · уроки 20 і 25</span>
+      <h2>Що буде?</h2>
+    </div></div>
+    <div class="three">
+      <div class="card reveal" onclick="this.classList.toggle('open')">
+        <div class="mono">let score = 0;
+// 4 правильні відповіді:
+// на екрані «Бали: 4»
+location.reload();
+// що тепер у score?</div>
+        <p class="rv-hint">Спершу вголос, потім клацни</p>
+        <div class="rv-body"><p><b>0</b> — сторінка завантажилась заново, усі змінні — з першого рядка</p></div></div>
+      <div class="card cp reveal" onclick="this.classList.toggle('open')">
+        <div class="mono">Number(null)
+Number('')
+Number('7')</div>
+        <p class="rv-hint">Спершу вголос, потім клацни</p>
+        <div class="rv-body"><p><b>0</b>, <b>0</b> і <b>7</b>. Перші два знадобляться сьогодні</p></div></div>
+      <div class="card cr reveal" onclick="this.classList.toggle('open')">
+        <div class="mono">'5' + 1
+'5' * 2
+let d = '5';
+d++;   // d = ?</div>
+        <p class="rv-hint">Спершу вголос, потім клацни</p>
+        <div class="rv-body"><p><b>'51'</b>, <b>10</b> і <b>6</b>: <span class="ic">+</span> склеює рядки, <span class="ic">*</span> і <span class="ic">++</span> рахують</p></div></div>
+    </div>
+  </div></section>
+
+  <!-- ══════════ 3 ── ЗГАДУЄМО: ДЗ УРОКУ 25 ══════════ -->
+  <section class="slide" id="s2"><div class="slide-inner">
+    <div class="sh" style="margin-bottom:12px"><div class="si">🏠</div><div>
+      <span class="label lb">Згадуємо · домашнє уроку 25</span>
+      <h2>Вікторина в CodePen — шосте питання</h2>
+    </div></div>
+    <div class="two">
+      <div class="card reveal" onclick="this.classList.toggle('open')">
+        <h3>Шість питань, а пише «Питання 1/5»</h3>
+        <div class="mono">progressEl.textContent =
+  `Питання ${i + 1}/5`;</div>
+        <p class="rv-hint">Де біда? Клацни</p>
+        <div class="rv-body"><p>5 вписано руками. Має бути <span class="ic">${questions.length}</span> — тоді питання можна додавати скільки завгодно</p></div></div>
+      <div class="card cr reveal" onclick="this.classList.toggle('open')">
+        <h3>Після останнього — червоне в Console</h3>
+        <div class="mono">current++;
+if (current &lt;= questions.length) {
+  showQuestion(current);
+}
+// TypeError: Cannot read properties
+//   of undefined (reading 'question')</div>
+        <p class="rv-hint">Де біда? Клацни</p>
+        <div class="rv-body"><p><span class="ic">&lt;=</span> пускає <span class="ic">showQuestion(6)</span>, а <span class="ic">questions[6]</span> — <span class="ic">undefined</span>. Межа — <span class="ic">&lt;</span></p></div></div>
+    </div>
+  </div></section>
+
+  <!-- ══════════ 4 ── ЩО ВИЙДЕ ══════════ -->
+  <section class="slide" id="s3"><div class="slide-inner">
+    <div class="sh" style="margin-bottom:12px"><div class="si">🎯</div><div>
+      <span class="label lm">Що вийде наприкінці</span>
+      <h2>F5, закрив вкладку, вимкнув компʼютер — памʼятає</h2>
+    </div></div>
+    <div class="br"><div class="dp-bar"><span class="dp-dot dr"></span><span class="dp-dot dy"></span><span class="dp-dot dg2"></span><span class="dp-title">pamyat/index.html · після F5</span></div><div class="br-body">
+      <div class="two" style="gap:18px">
+        <div>
+          <div class="bh1">Лічильник</div>
+          <div class="big-ctr" style="font-size:44px">7</div>
+          <p><span class="bt">+1</span><span class="bt">−1</span><span class="bt">Скинути</span></p>
+          <p class="n">було 7 — після F5 знову 7</p>
+        </div>
+        <div>
+          <div class="bh1">Вгадай число</div>
+          <p><span class="fld">50</span><span class="bt">Перевірити</span><span class="bt">Нова гра</span></p>
+          <p class="g"><b>Менше ↓</b> · Спроб: 3</p>
+          <p style="color:#0253b3;font-weight:700">Рекорд: 5 спроб</p>
+          <p>Імʼя: <span class="fld">Олена</span> Привіт, Олена!</p>
+        </div>
+      </div>
+    </div></div>
+    <div class="tip tm mt"><span class="tip-ico">💾</span><div>Рекорд вікторини з уроку 25 працював саме так. Сьогодні — як це влаштовано</div></div>
+  </div></section>
+
+  <!-- ══════════ 5 ── СТАРТ ══════════ -->
+  <section class="slide" id="s4"><div class="slide-inner">
+    <div class="sh" style="margin-bottom:12px"><div class="si">📁</div><div>
+      <span class="label lm">Старт</span>
+      <h2>Нова папка — три файли</h2>
+    </div></div>
+    <div class="steps">
+      <div class="step"><span class="step-n">1</span><span class="step-t">Папка <span class="ic">js-11/pamyat</span>: <span class="ic">index.html</span>, <span class="ic">style.css</span>, <span class="ic">script.js</span></span></div>
+      <div class="step"><span class="step-n">2</span><span class="step-t">Усі три — блоки «Старт» на сторінці, кнопка <b>Скопіювати</b>:<br>
+        <a class="lnk" href="https://sv2627.github.io/sc/aplus/11-javascript/u27/kod.html">https://sv2627.github.io/sc/aplus/11-javascript/u27/kod.html</a></span></div>
+      <div class="step"><span class="step-n">3</span><span class="step-t">Відкрий <span class="ic">index.html</span> у Chrome: «+1» рахує, «Вгадай число» грається. Клікни кілька разів — і <b>F5</b></span></div>
+    </div>
+    <div class="hbox hp mt">У стартовому <span class="ic">script.js</span> уже знайдено всі елементи, гра працює повністю. Немає лише памʼяті</div>
+  </div></section>
+
+  <!-- ══════════ 6 ── F5 — І ВСЕ З НУЛЯ ══════════ -->
+  <section class="slide" id="s5"><div class="slide-inner">
+    <div class="sh" style="margin-bottom:12px"><div class="si">🧽</div><div>
+      <span class="label lr">Проблема</span>
+      <h2>Змінна живе, поки відкрита сторінка</h2>
+    </div></div>
+    <div class="pair">
+      <div class="wrong"><span class="lbl">змінна · let count</span>
+        <div class="mono">let count = 0;
+// 7 кліків → count = 7
+
+// F5 / закрив вкладку:
+// скрипт іде з першого рядка
+// і знову let count = 0</div></div>
+      <div class="right"><span class="lbl">localStorage · памʼять браузера</span>
+        <div class="mono">localStorage.setItem('clicks', 7);
+
+// F5 — '7' лежить
+// закрив вкладку — '7' лежить
+// вимкнув компʼютер — '7' лежить</div></div>
+    </div>
+    <div class="hbox hm mt">Де таке бачили: темна тема сайту лишається, кошик не порожніє, гра памʼятає рекорд</div>
+  </div></section>
+
+  <!-- ══════════ 7 ── ЩО ТАКЕ LOCALSTORAGE ══════════ -->
+  <section class="slide" id="s6"><div class="slide-inner">
+    <div class="sh" style="margin-bottom:12px"><div class="si">🗄️</div><div>
+      <span class="label lm">Нове · localStorage</span>
+      <h2>Шафа з підписаними шухлядами</h2>
+    </div></div>
+    <div class="two" style="grid-template-columns:1fr 1.1fr">
+      <table class="ops">
+        <tr><th>Ключ — підпис</th><th>Значення — вміст</th></tr>
+        <tr><td class="r" style="width:auto">'clicks'</td><td class="r" style="width:auto">'7'</td></tr>
+        <tr><td class="r" style="width:auto">'guess-best'</td><td class="r" style="width:auto">'5'</td></tr>
+        <tr><td class="r" style="width:auto">'user-name'</td><td class="r" style="width:auto">'Олена'</td></tr>
+        <tr><td class="r" style="width:auto">'theme'</td><td class="r" style="width:auto">'dark'</td></tr>
+      </table>
+      <div>
+        <div class="hbox hm" style="margin-top:0">Пара <b>ключ → значення</b>, як властивість обʼєкта. За ключем кладемо, за ключем дістаємо</div>
+        <div class="hbox hp">І ключ, і значення — <b>рядки</b>. Завжди</div>
+        <div class="hbox ho">Сховище — у <b>браузері цього компʼютера</b>. Інший компʼютер чи інший браузер — інша шафа</div>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- ══════════ 8 ── ЗАПИСАТИ · ПРОЧИТАТИ · СТЕРТИ ══════════ -->
+  <section class="slide" id="s7"><div class="slide-inner">
+    <div class="sh" style="margin-bottom:12px"><div class="si">✍️</div><div>
+      <span class="label lm">Нове · три дії</span>
+      <h2>Записати, прочитати, стерти</h2>
+    </div></div>
+    <div class="dp">
+  <div class="dp-bar"><span class="dp-dot dr"></span><span class="dp-dot dy"></span><span class="dp-dot dg2"></span><span class="dp-title">Console · можна набрати просто там</span></div>
+<div class="dp-code" style="font-size:18px;line-height:1.8;padding:14px 20px">localStorage.<span class="sf">setItem</span>(<span class="ss">'clicks'</span>, <span class="sn">7</span>);           <span class="cm">// записати: ключ, значення</span>
+localStorage.<span class="sf">getItem</span>(<span class="ss">'clicks'</span>);              <span class="cm">// прочитати → '7'</span>
+localStorage.<span class="sf">removeItem</span>(<span class="ss">'clicks'</span>);           <span class="cm">// стерти</span>
+localStorage.<span class="sf">getItem</span>(<span class="ss">'clicks'</span>);              <span class="cm">// такого ключа немає → null</span></div>
+</div>
+    <div class="three mt">
+      <div class="hbox hm" style="margin:0"><span class="ic">setItem</span> на наявний ключ — <b>перезаписує</b> старе значення</div>
+      <div class="hbox hp" style="margin:0"><span class="ic">getItem</span> повертає рядок або <span class="ic">null</span>, якщо ключа немає</div>
+      <div class="hbox ho" style="margin:0">Ключ — у лапках: це рядок-назва, а не змінна</div>
+    </div>
+  </div></section>
+
+  <!-- ══════════ 9 ── УСЯ РОДИНА ══════════ -->
+  <section class="slide" id="s8"><div class="slide-inner">
+    <div class="sh" style="margin-bottom:10px"><div class="si">🧰</div><div>
+      <span class="label lb">Уся родина</span>
+      <h2>Що ще вміє сховище</h2>
+    </div></div>
+    <table class="ops">
+      <tr><th>Запис</th><th>Що робить</th></tr>
+      <tr><td class="o" style="width:auto">localStorage.setItem(k, v)</td><td>записати або перезаписати</td></tr>
+      <tr><td class="o" style="width:auto">localStorage.getItem(k)</td><td>прочитати: рядок або <span class="ic">null</span></td></tr>
+      <tr><td class="o" style="width:auto">localStorage.removeItem(k)</td><td>стерти один ключ</td></tr>
+      <tr><td class="o" style="width:auto">localStorage.clear()</td><td>стерти <b>все</b> сховище цього сайту — обережно</td></tr>
+      <tr><td class="o" style="width:auto">localStorage.length</td><td>скільки ключів лежить</td></tr>
+      <tr><td class="o" style="width:auto">sessionStorage.…</td><td>ті самі методи, але памʼять живе лише до закриття вкладки</td></tr>
+    </table>
+  </div></section>
+
+  <!-- ══════════ 10 ── ЗАВЖДИ РЯДОК ══════════ -->
+  <section class="slide" id="s9"><div class="slide-inner">
+    <div class="sh" style="margin-bottom:12px"><div class="si">🧵</div><div>
+      <span class="label lr">Головна пастка</span>
+      <h2>Поклав число — дістав рядок</h2>
+    </div></div>
+    <div class="two" style="grid-template-columns:1fr 1fr">
+      <div>
+        <div class="pair" style="grid-template-columns:1fr">
+          <div class="wrong"><span class="lbl">без Number — склеює</span>
+            <div class="mono">let t = localStorage.getItem('total'); // '5'
+t = t + 10;                            // '510'</div></div>
+          <div class="right"><span class="lbl">Number() — рахує</span>
+            <div class="mono">let t = Number(localStorage.getItem('total'));
+t = t + 10;                            // 15</div></div>
+        </div>
+      </div>
+      <div>
+        <table class="ops">
+          <tr><th>Записали</th><th>Дістали</th></tr>
+          <tr><td class="o" style="width:auto">5</td><td class="r" style="width:auto">'5'</td></tr>
+          <tr><td class="o" style="width:auto">true</td><td class="r" style="width:auto">'true'</td></tr>
+          <tr><td class="o" style="width:auto">[1, 2]</td><td class="r" style="width:auto">'1,2'</td></tr>
+          <tr><td class="o" style="width:auto">{ a: 1 }</td><td class="r" style="width:auto">'[object Object]'</td></tr>
+        </table>
+        <div class="hbox hr" style="margin-bottom:0">Те саме, що з <span class="ic">input.value</span> на уроці 20: прочитав — <span class="ic">Number()</span></div>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- ══════════ 11 ── ПЕРЕДБАЧ ══════════ -->
+  <section class="slide" id="s10"><div class="slide-inner">
+    <div class="sh" style="margin-bottom:12px"><div class="si">🔮</div><div>
+      <span class="label lo">Передбач</span>
+      <h2>Що поверне або що станеться?</h2>
+    </div></div>
+    <div class="three">
+      <div class="card reveal" onclick="this.classList.toggle('open')">
+        <div class="mono">localStorage.setItem('n', 5);
+localStorage.setItem('n', 9);
+localStorage.getItem('n')</div>
+        <p class="rv-hint">Спершу вголос, потім клацни</p>
+        <div class="rv-body"><p><b>'9'</b> — рядок. Другий <span class="ic">setItem</span> перезаписав перший</p></div></div>
+      <div class="card cp reveal" onclick="this.classList.toggle('open')">
+        <div class="mono">// ключа 'lives' ніколи
+// не записували
+localStorage.getItem('lives')
+Number(localStorage
+  .getItem('lives'))</div>
+        <p class="rv-hint">Спершу вголос, потім клацни</p>
+        <div class="rv-body"><p><b>null</b> і <b>0</b> — бо <span class="ic">Number(null)</span> дає 0</p></div></div>
+      <div class="card cr reveal" onclick="this.classList.toggle('open')">
+        <div class="mono">localStorage.setItem('dark', false);
+
+if (localStorage.getItem('dark')) {
+  document.body.classList
+    .add('dark');
+}</div>
+        <p class="rv-hint">Тема темна чи світла? Клацни</p>
+        <div class="rv-body"><p><b>Темна!</b> Дістали рядок <span class="ic">'false'</span>, а непорожній рядок для <span class="ic">if</span> — правда. Порівнюй: <span class="ic">=== 'true'</span></p></div></div>
+    </div>
+  </div></section>
+
+  <!-- ══════════ 12 ── ЛІЧИЛЬНИК З ПАМʼЯТТЮ ══════════ -->
+  <section class="slide" id="s11"><div class="slide-inner">
+    <div class="sh" style="margin-bottom:12px"><div class="si">🔢</div><div>
+      <span class="label lm">Лічильник з памʼяттю</span>
+      <h2>Два місця: прочитати на старті, записати після зміни</h2>
+    </div></div>
+    <div class="two" style="grid-template-columns:1.4fr 1fr">
+      <div class="dp">
+  <div class="dp-bar"><span class="dp-dot dr"></span><span class="dp-dot dy"></span><span class="dp-dot dg2"></span><span class="dp-title">script.js · блок 1</span></div>
+<div class="dp-code" style="font-size:16px;line-height:1.7;padding:14px 18px"><span class="cm">// 1. на старті — прочитати (ключа немає → 0)</span>
+<span class="sk">let</span> count = <span class="sf">Number</span>(localStorage.<span class="sf">getItem</span>(<span class="ss">'clicks'</span>));
+countEl.textContent = count;
+
+plusBtn.<span class="sf">addEventListener</span>(<span class="ss">'click'</span>, () <span class="st">=&gt;</span> {
+  count<span class="st">++</span>;
+  countEl.textContent = count;
+  <span class="cm">// 2. після кожної зміни — записати</span>
+  localStorage.<span class="sf">setItem</span>(<span class="ss">'clicks'</span>, count);
+});</div>
+</div>
+      <div>
+        <div class="hbox hm" style="margin-top:0">Читаємо <b>один раз</b> — коли сторінка відкрилась</div>
+        <div class="hbox hp">Записуємо <b>щоразу</b>, коли число змінилось — після <span class="ic">count++</span></div>
+        <div class="hbox ho">Перший запуск: ключа немає, <span class="ic">getItem</span> → <span class="ic">null</span>, <span class="ic">Number(null)</span> → 0. Окремої перевірки не треба</div>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- ══════════ 13 ── ПРАКТИКА 1 ══════════ -->
+  <section class="slide" id="s12"><div class="slide-inner">
+    <div class="prac">
+      <div class="prac-h"><span class="badge">Практика 1</span>
+        <span class="t">Лічильник, що не забуває</span><span class="tmr">8 хвилин</span></div>
+      <div class="two" style="gap:14px;grid-template-columns:1fr 1.45fr">
+      <div class="demo" style="margin-bottom:0"><span class="lbl">Приклад — в обробник «+1»</span>
+        <div class="mono">count++;
+countEl.textContent = count;
+localStorage.setItem(
+  'clicks', count);</div></div>
+      <div class="solo"><span class="lbl">Тепер самостійно</span>
+        <ul>
+          <li>Допиши <span class="ic">setItem</span> в обробник «+1». 5 кліків, <b>F5</b> — що на екрані? Чому?</li>
+          <li>Прочитай на старті: <span class="ic">let count = Number(localStorage.getItem('clicks'));</span> — 5 кліків, F5</li>
+          <li>Закрий вкладку, відкрий <span class="ic">index.html</span> знову — число на місці?</li>
+          <li>Перестав <span class="ic">setItem</span> <b>над</b> <span class="ic">count++</span>. Клікни, F5 — що не так? Поверни</li>
+          <li>⭐⭐ Кнопка <span class="ic">#minus</span>: −1, нижче нуля не опускається, теж памʼятається</li>
+          <li>⭐⭐⭐ Другий ключ <span class="ic">'clicks-total'</span> — «Усього кліків за весь час», росте з кожним «+1»</li>
+        </ul>
+      </div>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- ══════════ 14 ── APPLICATION У DEVTOOLS ══════════ -->
+  <section class="slide" id="s13"><div class="slide-inner">
+    <div class="sh" style="margin-bottom:12px"><div class="si">🔍</div><div>
+      <span class="label lm">Нове · DevTools → Application</span>
+      <h2>Сховище видно і можна правити руками</h2>
+    </div></div>
+    <div class="two" style="grid-template-columns:1.45fr 1fr">
+      <div class="dt">
+        <div class="dt-tabs"><span>Elements</span><span>Console</span><span>Sources</span><span class="on">Application</span></div>
+        <div class="dt-body">
+          <div class="dt-side">Storage<br>▾ Local storage<br>&nbsp;&nbsp;<span class="sel">file://</span><br>▸ Session storage<br>▸ Cookies</div>
+          <table>
+            <tr><th>Key</th><th>Value</th></tr>
+            <tr><td>best</td><td>4</td></tr>
+            <tr><td>clicks</td><td>5</td></tr>
+            <tr><td>clicks-total</td><td>12</td></tr>
+          </table>
+        </div>
+      </div>
+      <div class="steps" style="gap:9px">
+        <div class="step" style="padding:9px 14px"><span class="step-n">1</span><span class="step-t"><b>F12</b> → вкладка <b>Application</b> (не видно — стрілка <b>»</b>)</span></div>
+        <div class="step" style="padding:9px 14px"><span class="step-n">2</span><span class="step-t">Ліворуч <b>Local storage</b> → <span class="ic">file://</span></span></div>
+        <div class="step" style="padding:9px 14px"><span class="step-n">3</span><span class="step-t">Подвійний клік по Value — змінити. <b>Delete</b> — стерти рядок</span></div>
+      </div>
+    </div>
+    <div class="hbox hp mt" style="margin-bottom:0">Таблиця не оновлюється сама: після кліку на сторінці — кнопка ⟳ над нею</div>
+  </div></section>
+
+  <!-- ══════════ 15 ── ОДНЕ СХОВИЩЕ НА ВСІ ФАЙЛИ З ДИСКА ══════════ -->
+  <section class="slide" id="s14"><div class="slide-inner">
+    <div class="sh" style="margin-bottom:12px"><div class="si">🏷️</div><div>
+      <span class="label lr">Звідки там best?</span>
+      <h2>Своє сховище — у кожного сайту</h2>
+    </div></div>
+    <div class="two" style="grid-template-columns:1.25fr 1fr">
+      <table class="ops">
+        <tr><th>Сторінка відкрита з…</th><th>Сховище</th></tr>
+        <tr><td><span class="ic">file:///…/viktoryna/index.html</span></td><td rowspan="2"><b>одне спільне</b><br><span class="ic">file://</span></td></tr>
+        <tr><td><span class="ic">file:///…/pamyat/index.html</span></td></tr>
+        <tr><td><span class="ic">https://codepen.io/…</span></td><td>своє</td></tr>
+        <tr><td><span class="ic">https://sv2627.github.io/…</span></td><td>своє</td></tr>
+      </table>
+      <div>
+        <div class="hbox hr" style="margin-top:0">Усі файли з диска в Chrome ділять <b>одну</b> шафу. <span class="ic">best</span> — рекорд вікторини уроку 25</div>
+        <div class="hbox hm">Тому ключ — <b>з назвою</b>: <span class="ic">'guess-best'</span>, а не <span class="ic">'best'</span>. Інакше вікторина і гра перезапишуть рекорди одна одній</div>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- ══════════ 16 ── ПЕРЕДБАЧ: APPLICATION ══════════ -->
+  <section class="slide" id="s15"><div class="slide-inner">
+    <div class="sh" style="margin-bottom:12px"><div class="si">🔮</div><div>
+      <span class="label lo">Передбач · лічильник зі слайда 12</span>
+      <h2>Що на екрані?</h2>
+    </div></div>
+    <div class="three">
+      <div class="card reveal" onclick="this.classList.toggle('open')">
+        <div class="mono">// в Application:
+// clicks → 100
+// потім F5</div>
+        <p class="rv-hint">Спершу вголос, потім клацни</p>
+        <div class="rv-body"><p><b>100</b> — на старті читаємо те, що лежить у сховищі</p></div></div>
+      <div class="card cp reveal" onclick="this.classList.toggle('open')">
+        <div class="mono">// в Application:
+// clicks → abc
+// F5, потім «+1»</div>
+        <p class="rv-hint">Спершу вголос, потім клацни</p>
+        <div class="rv-body"><p><b>NaN</b> і знову <b>NaN</b>: <span class="ic">Number('abc')</span> — не число, а <span class="ic">NaN + 1</span> — теж NaN</p></div></div>
+      <div class="card cr reveal" onclick="this.classList.toggle('open')">
+        <div class="mono">// на екрані 5
+// в Application стерли clicks,
+// БЕЗ F5 клікнули «+1»</div>
+        <p class="rv-hint">Спершу вголос, потім клацни</p>
+        <div class="rv-body"><p><b>6</b> — змінна <span class="ic">count</span> жива. І ключ <span class="ic">clicks</span> знову зʼявився: <span class="ic">'6'</span></p></div></div>
+    </div>
+  </div></section>
+
+  <!-- ══════════ 17 ── СКИНУТИ ══════════ -->
+  <section class="slide" id="s16"><div class="slide-inner">
+    <div class="sh" style="margin-bottom:12px"><div class="si">🧹</div><div>
+      <span class="label lm">Кнопка «Скинути»</span>
+      <h2>Стерти в трьох місцях</h2>
+    </div></div>
+    <div class="two" style="grid-template-columns:1.35fr 1fr">
+      <div class="dp">
+  <div class="dp-bar"><span class="dp-dot dr"></span><span class="dp-dot dy"></span><span class="dp-dot dg2"></span><span class="dp-title">script.js · блок 1</span></div>
+<div class="dp-code" style="font-size:16.5px;line-height:1.75;padding:14px 18px">resetBtn.<span class="sf">addEventListener</span>(<span class="ss">'click'</span>, () <span class="st">=&gt;</span> {
+  localStorage.<span class="sf">removeItem</span>(<span class="ss">'clicks'</span>);  <span class="cm">// сховище</span>
+  count = <span class="sn">0</span>;                          <span class="cm">// змінна</span>
+  countEl.textContent = count;        <span class="cm">// екран</span>
+});</div>
+</div>
+      <div>
+        <div class="hbox hm" style="margin-top:0">Сховище, змінна, екран. Забув одне — скинулось наполовину</div>
+        <div class="hbox hp">Те саме для числа: <span class="ic">localStorage.setItem('clicks', 0)</span></div>
+        <div class="hbox hr"><span class="ic">clear()</span> тут не годиться: зітре й рекорд, і тему, і вікторину</div>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- ══════════ 18 ── ПРАКТИКА 2 ══════════ -->
+  <section class="slide" id="s17"><div class="slide-inner">
+    <div class="prac">
+      <div class="prac-h"><span class="badge">Практика 2</span>
+        <span class="t">«Скинути» і Application</span><span class="tmr">5 хвилин</span></div>
+      <div class="two" style="gap:14px;grid-template-columns:1fr 1.45fr">
+      <div class="demo" style="margin-bottom:0"><span class="lbl">Приклад</span>
+        <div class="mono">localStorage
+  .removeItem('clicks');
+count = 0;
+countEl.textContent = count;</div></div>
+      <div class="solo"><span class="lbl">Тепер самостійно</span>
+        <ul>
+          <li>Кнопка «Скинути» за слайдом 17. Перевір: 5 кліків → «Скинути» → F5 → 0</li>
+          <li>Прибери рядок <span class="ic">count = 0;</span>. «Скинути», потім «+1» — що бачиш? Поверни</li>
+          <li>Application: зміни <span class="ic">clicks</span> на 50, F5</li>
+          <li>Application: які ключі ти <b>не</b> створював сьогодні? Звідки вони?</li>
+          <li>⭐⭐ Коли <span class="ic">count</span> дорівнює 0, «Скинути» неактивна: <span class="ic">resetBtn.disabled</span> — і після F5 теж</li>
+          <li>⭐⭐⭐ «Востаннє скинуто: 14.12.2026»: <span class="ic">new Date().toLocaleDateString()</span> у ключ <span class="ic">'clicks-reset'</span>, показати на старті</li>
+        </ul>
+      </div>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- ══════════ 19 ── ВГАДАЙ ЧИСЛО: ЩО ВЖЕ Є ══════════ -->
+  <section class="slide" id="s18"><div class="slide-inner">
+    <div class="sh" style="margin-bottom:12px"><div class="si">🎲</div><div>
+      <span class="label lm">«Вгадай число» на сторінці · уже в script.js</span>
+      <h2>Гра є — рекорду немає</h2>
+    </div></div>
+    <div class="two" style="grid-template-columns:1.4fr 1fr">
+      <div class="dp">
+  <div class="dp-bar"><span class="dp-dot dr"></span><span class="dp-dot dy"></span><span class="dp-dot dg2"></span><span class="dp-title">script.js · блок 2 · коротко</span></div>
+<div class="dp-code" style="font-size:15px;line-height:1.6;padding:12px 16px"><span class="sk">let</span> secret = Math.<span class="sf">floor</span>(Math.<span class="sf">random</span>() * <span class="sn">100</span>) + <span class="sn">1</span>;
+<span class="sk">let</span> tries = <span class="sn">0</span>;
+
+<span class="sk">function</span> <span class="sf">win</span>() {
+  msg.textContent = <span class="ss">`Вгадав за ${tries}!`</span>;
+  tryBtn.disabled = <span class="sk">true</span>;
+  <span class="cm">// ТУТ БУДЕ РЕКОРД</span>
+}
+
+tryBtn.<span class="sf">addEventListener</span>(<span class="ss">'click'</span>, () <span class="st">=&gt;</span> {
+  <span class="sk">const</span> n = <span class="sf">Number</span>(guessInput.value);
+  tries<span class="st">++</span>;
+  <span class="sk">if</span> (n <span class="st">&lt;</span> secret) msg.textContent = <span class="ss">'Більше ↑'</span>;
+  <span class="sk">else if</span> (n <span class="st">&gt;</span> secret) msg.textContent = <span class="ss">'Менше ↓'</span>;
+  <span class="sk">else</span> <span class="sf">win</span>();
+});</div>
+</div>
+      <div>
+        <div class="hbox hm" style="margin-top:0">У файлі ще перевірка порожнього поля і «Нова гра» — прочитай свій <span class="ic">script.js</span></div>
+        <div class="hbox hr">Тут рекорд — <b>найменше</b> спроб. Менше — краще, не як бали у вікторині</div>
+        <div class="hbox hp">Ключ — <span class="ic">'guess-best'</span> (слайд 15)</div>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- ══════════ 20 ── РЕКОРД ══════════ -->
+  <section class="slide" id="s19"><div class="slide-inner">
+    <div class="sh" style="margin-bottom:12px"><div class="si">🏆</div><div>
+      <span class="label lm">Рекорд</span>
+      <h2>Першої гри рекорду ще немає — це <span class="ic">null</span></h2>
+    </div></div>
+    <div class="two" style="grid-template-columns:1.45fr 1fr">
+      <div class="dp">
+  <div class="dp-bar"><span class="dp-dot dr"></span><span class="dp-dot dy"></span><span class="dp-dot dg2"></span><span class="dp-title">script.js · у кінці win()</span></div>
+<div class="dp-code" style="font-size:15.5px;line-height:1.65;padding:12px 16px"><span class="sk">const</span> best = localStorage.<span class="sf">getItem</span>(<span class="ss">'guess-best'</span>);
+
+<span class="sk">if</span> (best <span class="st">===</span> <span class="sk">null</span> <span class="st">||</span> tries <span class="st">&lt;</span> <span class="sf">Number</span>(best)) {
+  localStorage.<span class="sf">setItem</span>(<span class="ss">'guess-best'</span>, tries);
+  bestEl.textContent = <span class="ss">`Новий рекорд: ${tries}!`</span>;
+} <span class="sk">else</span> {
+  bestEl.textContent = <span class="ss">`Рекорд: ${best}`</span>;
+}</div>
+</div>
+      <div>
+        <div class="hbox hr" style="margin-top:0">Чому не <span class="ic">Number</span> одразу: <span class="ic">Number(null)</span> — 0, а менше за 0 спроб не буває. Рекорд «0» не поб'є ніхто</div>
+        <div class="hbox hm"><span class="ic">||</span> — «або»: рекорду немає <b>або</b> цей кращий</div>
+        <div class="hbox hp">Рекорд видно й <b>до</b> гри: ті самі <span class="ic">getItem</span> + <span class="ic">if</span> на старті</div>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- ══════════ 21 ── ПЕРЕДБАЧ: РЕКОРД ══════════ -->
+  <section class="slide" id="s20"><div class="slide-inner">
+    <div class="sh" style="margin-bottom:12px"><div class="si">🔮</div><div>
+      <span class="label lo">Передбач · win() зі слайда 20</span>
+      <h2>Що в #best і що в сховищі?</h2>
+    </div></div>
+    <div class="three">
+      <div class="card reveal" onclick="this.classList.toggle('open')">
+        <div class="mono">// рекорду немає,
+// вгадав за 7 спроб</div>
+        <p class="rv-hint">Спершу вголос, потім клацни</p>
+        <div class="rv-body"><p>«<b>Новий рекорд: 7!</b>», у сховищі <span class="ic">'7'</span></p></div></div>
+      <div class="card cp reveal" onclick="this.classList.toggle('open')">
+        <div class="mono">// рекорд '7',
+// вгадав за 9 спроб</div>
+        <p class="rv-hint">Спершу вголос, потім клацни</p>
+        <div class="rv-body"><p>«<b>Рекорд: 7</b>», у сховищі так і лишилось <span class="ic">'7'</span></p></div></div>
+      <div class="card cr reveal" onclick="this.classList.toggle('open')">
+        <div class="mono">// хтось прибрав
+// «best === null ||»
+// рекорду немає, 6 спроб
+if (tries &lt; Number(best))</div>
+        <p class="rv-hint">Спершу вголос, потім клацни</p>
+        <div class="rv-body"><p>«<b>Рекорд: null</b>» — 6 &lt; 0 хибно, спрацював <span class="ic">else</span>. І рекорд не запишеться ніколи</p></div></div>
+    </div>
+  </div></section>
+
+  <!-- ══════════ 22 ── ПРАКТИКА 3 ══════════ -->
+  <section class="slide" id="s21"><div class="slide-inner">
+    <div class="prac">
+      <div class="prac-h"><span class="badge">Практика 3</span>
+        <span class="t">Рекорд у «Вгадай число»</span><span class="tmr">8 хвилин</span></div>
+      <div class="two" style="gap:14px;grid-template-columns:1fr 1.45fr">
+      <div class="demo" style="margin-bottom:0"><span class="lbl">Приклад — у win()</span>
+        <div class="mono">const best = localStorage
+  .getItem('guess-best');
+console.log(best);
+// перша гра — null</div></div>
+      <div class="solo"><span class="lbl">Тепер самостійно</span>
+        <ul>
+          <li>Рекорд у <span class="ic">win()</span> за слайдом 20. Зіграй двічі — другий раз краще і гірше</li>
+          <li>Рекорд видно одразу при відкритті: «Рекорд: 5» або «Рекорду ще немає»</li>
+          <li>Application: постав <span class="ic">guess-best</span> = 1, F5, зіграй. Потім стери ключ</li>
+          <li>Прибери <span class="ic">best === null ||</span>, стери рекорд, зіграй — що в <span class="ic">#best</span>? Поверни</li>
+          <li>⭐⭐ Кнопка «Скинути рекорд»: <span class="ic">removeItem('guess-best')</span> і напис «Рекорду ще немає»</li>
+          <li>⭐⭐⭐ Рекорд з імʼям: ще ключ <span class="ic">'guess-best-name'</span> — значення з поля <span class="ic">#name</span>. «Рекорд: 5 · Олена»</li>
+        </ul>
+      </div>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- ══════════ 23 ── ІМʼЯ І ТЕМА ══════════ -->
+  <section class="slide" id="s22"><div class="slide-inner">
+    <div class="sh" style="margin-bottom:10px"><div class="si">🌙</div><div>
+      <span class="label lm">Рядки теж памʼятаються</span>
+      <h2>Імʼя з поля і темна тема</h2>
+    </div></div>
+    <div class="two" style="gap:16px">
+      <div class="dp">
+  <div class="dp-bar"><span class="dp-dot dr"></span><span class="dp-dot dy"></span><span class="dp-dot dg2"></span><span class="dp-title">імʼя · блок 3</span></div>
+<div class="dp-code" style="font-size:14px;line-height:1.55;padding:10px 14px"><span class="sk">const</span> saved = localStorage.<span class="sf">getItem</span>(<span class="ss">'user-name'</span>);
+<span class="sk">if</span> (saved <span class="st">!==</span> <span class="sk">null</span>) {
+  nameInput.value = saved;
+  hello.textContent = <span class="ss">`Привіт, ${saved}!`</span>;
+}
+
+nameInput.<span class="sf">addEventListener</span>(<span class="ss">'input'</span>, () <span class="st">=&gt;</span> {
+  <span class="sk">const</span> name = nameInput.value;
+  localStorage.<span class="sf">setItem</span>(<span class="ss">'user-name'</span>, name);
+  hello.textContent = <span class="ss">`Привіт, ${name}!`</span>;
+});</div>
+</div>
+      <div class="dp">
+  <div class="dp-bar"><span class="dp-dot dr"></span><span class="dp-dot dy"></span><span class="dp-dot dg2"></span><span class="dp-title">тема · блок 3</span></div>
+<div class="dp-code" style="font-size:14px;line-height:1.55;padding:10px 14px"><span class="sk">if</span> (localStorage.<span class="sf">getItem</span>(<span class="ss">'theme'</span>) <span class="st">===</span> <span class="ss">'dark'</span>) {
+  document.body.classList.<span class="sf">add</span>(<span class="ss">'dark'</span>);
+}
+
+themeBtn.<span class="sf">addEventListener</span>(<span class="ss">'click'</span>, () <span class="st">=&gt;</span> {
+  document.body.classList.<span class="sf">toggle</span>(<span class="ss">'dark'</span>);
+  <span class="sk">if</span> (document.body.classList.<span class="sf">contains</span>(<span class="ss">'dark'</span>)) {
+    localStorage.<span class="sf">setItem</span>(<span class="ss">'theme'</span>, <span class="ss">'dark'</span>);
+  } <span class="sk">else</span> {
+    localStorage.<span class="sf">setItem</span>(<span class="ss">'theme'</span>, <span class="ss">'light'</span>);
+  }
+});</div>
+</div>
+    </div>
+    <div class="hbox hm" style="margin-bottom:0">Подія <span class="ic">input</span> (урок 20) — зберігаємо на кожну літеру. Тема — словом <span class="ic">'dark'</span>, не <span class="ic">true</span>: памʼятаєш <span class="ic">'false'</span> зі слайда 11</div>
+  </div></section>
+
+  <!-- ══════════ 24 ── ПРАКТИКА 4 ══════════ -->
+  <section class="slide" id="s23"><div class="slide-inner">
+    <div class="prac">
+      <div class="prac-h"><span class="badge">Практика 4</span>
+        <span class="t">Імʼя і тема памʼятаються</span><span class="tmr">5 хвилин</span></div>
+      <div class="two" style="gap:14px;grid-template-columns:1fr 1.45fr">
+      <div class="demo" style="margin-bottom:0"><span class="lbl">Приклад</span>
+        <div class="mono">localStorage.setItem(
+  'user-name',
+  nameInput.value);</div></div>
+      <div class="solo"><span class="lbl">Тепер самостійно</span>
+        <ul>
+          <li>Імʼя памʼятається: введи, F5 — у полі й у привітанні те саме</li>
+          <li>Тема памʼятається: кнопка «Темна тема», F5 — лишилась темна</li>
+          <li>Стерли імʼя до порожнього — «Привіт, гостю!», а не «Привіт, !»</li>
+          <li>Збережи тему як <span class="ic">setItem('theme', false)</span> і перевір <span class="ic">if (localStorage.getItem('theme'))</span> — що з темою? Поверни</li>
+          <li>⭐⭐ Кнопка «Забути мене»: <span class="ic">removeItem('user-name')</span>, поле порожнє, «Привіт, гостю!»</li>
+          <li>⭐⭐⭐ Кнопки «A+» і «A−»: <span class="ic">document.body.style.fontSize = size + 'px'</span>, розмір памʼятається</li>
+        </ul>
+      </div>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- ══════════ 25 ── ВИПРАВ ══════════ -->
+  <section class="slide" id="s24"><div class="slide-inner">
+    <div class="sh" style="margin-bottom:12px"><div class="si">🛠️</div><div>
+      <span class="label lr">Виправ</span>
+      <h2>Де біда і як має бути?</h2>
+    </div></div>
+    <div class="three">
+      <div class="card cr reveal" onclick="this.classList.toggle('open')">
+        <div class="mono">localStorage.setItem(count);
+
+// TypeError: Failed to
+// execute 'setItem' on
+// 'Storage': 2 arguments
+// required, but only 1</div>
+        <p class="rv-hint">Спершу знайди сам, потім клацни</p>
+        <div class="rv-body"><p>Бракує <b>ключа</b>: <span class="ic">setItem('clicks', count)</span></p></div></div>
+      <div class="card cp reveal" onclick="this.classList.toggle('open')">
+        <div class="mono">let total = localStorage
+  .getItem('total');
+total = total + 10;
+// було 5, стало 510</div>
+        <p class="rv-hint">Спершу знайди сам, потім клацни</p>
+        <div class="rv-body"><p>Рядок <span class="ic">'5' + 10</span> склеївся. <span class="ic">Number(localStorage.getItem('total'))</span></p></div></div>
+      <div class="card reveal" onclick="this.classList.toggle('open')">
+        <div class="mono">localStorage.getItem(clicks);
+
+// ReferenceError:
+// clicks is not defined</div>
+        <p class="rv-hint">Спершу знайди сам, потім клацни</p>
+        <div class="rv-body"><p>Без лапок JS шукає <b>змінну</b> <span class="ic">clicks</span>. Ключ — рядок: <span class="ic">'clicks'</span></p></div></div>
+    </div>
+  </div></section>
+
+  <!-- ══════════ 26 ── ДОВІДНИК ══════════ -->
+  <section class="slide" id="s25"><div class="slide-inner">
+    <div class="sh" style="margin-bottom:10px"><div class="si">📌</div><div>
+      <span class="label lm">Довідник — на дошці, поки пишемо</span>
+      <h2>Памʼять сторінки</h2>
+    </div></div>
+    <div class="rf">
+      <div class="rf-c"><h4>записати</h4><pre>localStorage.setItem(
+  'clicks', count);
+// значення стане рядком</pre></div>
+      <div class="rf-c"><h4>прочитати число</h4><pre>let count = Number(
+  localStorage
+    .getItem('clicks'));
+// немає — 0</pre></div>
+      <div class="rf-c"><h4>стерти</h4><pre>localStorage
+  .removeItem('clicks');
+localStorage.clear();
+// ↑ стирає ВСЕ</pre></div>
+      <div class="rf-c"><h4>ще не записано</h4><pre>const b = localStorage
+  .getItem('guess-best');
+if (b === null) …</pre></div>
+      <div class="rf-c"><h4>так / ні</h4><pre>if (localStorage
+  .getItem('theme')
+    === 'dark') …</pre></div>
+      <div class="rf-c"><h4>де подивитися</h4><pre>F12 → Application
+→ Local storage
+→ file://
+// ⟳ — оновити</pre></div>
+    </div>
+  </div></section>
+
+  <!-- ══════════ 27 ── ТЕСТИ ══════════ -->
+  <section class="slide" id="s26"><div class="slide-inner">
+    <div class="sh" style="margin-bottom:12px"><div class="si">✅</div><div>
+      <span class="label lm">Перевір себе</span>
+      <h2>Таблиця тестів</h2>
+    </div></div>
+    <table class="ops">
+      <tr><th>Що робиш</th><th>Що має статися</th></tr>
+      <tr><td>5 разів «+1», F5</td><td>на екрані 5</td></tr>
+      <tr><td>«Скинути», F5</td><td>0; в Application ключа <span class="ic">clicks</span> немає</td></tr>
+      <tr><td>рекорд стерто, вгадав за 8</td><td>«Новий рекорд: 8!»</td></tr>
+      <tr><td>потім вгадав за 11, F5</td><td>«Рекорд: 8» — і до гри, і після</td></tr>
+      <tr><td>імʼя «Олена», темна тема, F5</td><td>«Привіт, Олена!», тема темна</td></tr>
+      <tr><td>F12 → Console</td><td>жодного червоного рядка</td></tr>
+    </table>
+  </div></section>
+
+  <!-- ══════════ 28 ── БАНК ══════════ -->
+  <section class="slide" id="s27"><div class="slide-inner">
+    <div class="sh" style="margin-bottom:16px"><div class="si">🎒</div><div>
+      <span class="label lp">Закінчив раніше?</span>
+      <h2>Банк завдань — бери будь-яке</h2>
+    </div></div>
+    <div class="bank">
+      <div class="bk"><b>Вікторина.</b> У своїй <span class="ic">viktoryna/script.js</span> заміни ключ <span class="ic">'best'</span> на <span class="ic">'quiz-best'</span></div>
+      <div class="bk"><b>Минулого разу.</b> Загадане число — у ключ <span class="ic">'guess-last'</span>; на старті «Минулого разу було 42»</div>
+      <div class="bk"><b>Перемоги.</b> Ключ <span class="ic">'guess-wins'</span>: +1 у <span class="ic">win()</span>, «Вгадано ігор: 3»</div>
+      <div class="bk"><b>Нотатка.</b> <span class="ic">&lt;textarea&gt;</span>, що памʼятає текст на кожну літеру</div>
+      <div class="bk"><b>Улюблена гра.</b> <span class="ic">&lt;select&gt;</span> з трьох ігор — вибір лишається після F5</div>
+      <div class="bk"><b>Сесія.</b> Заміни в лічильнику <span class="ic">localStorage</span> на <span class="ic">sessionStorage</span>: F5 — і закрити вкладку. Різниця?</div>
+      <div class="bk"><b>Скільки ключів.</b> На сторінці «У сховищі ключів: 4» — <span class="ic">localStorage.length</span>, оновлюється після кожної дії</div>
+      <div class="bk"><b>Очистити все.</b> Кнопка з <span class="ic">localStorage.clear()</span> — і відкрий вікторину. Що з її рекордом?</div>
+    </div>
+  </div></section>
+
+  <!-- ══════════ 29 ── ПРОЄКТ РОКУ: ЩО І КОЛИ ══════════ -->
+  <section class="slide" id="s28"><div class="slide-inner">
+    <div class="sh" style="margin-bottom:12px"><div class="si">🏁</div><div>
+      <span class="label lo">Проєкт року</span>
+      <h2>Своя гра або калькулятор — до кінця січня</h2>
+    </div></div>
+    <div class="two" style="grid-template-columns:1fr 1.1fr">
+      <div class="card"><h3>Що в ньому має бути</h3><ul>
+        <li>свій HTML і CSS</li>
+        <li>логіка — у функціях</li>
+        <li>події: клік, введення</li>
+        <li>перевірка того, що ввели</li>
+        <li>⭐⭐⭐ — рекорд або стан у <span class="ic">localStorage</span></li>
+      </ul></div>
+      <table class="ops">
+        <tr><th>Коли</th><th>Що</th></tr>
+        <tr><td class="r" style="width:auto">16.12</td><td>вибір і план, каркас</td></tr>
+        <tr><td class="r" style="width:auto">21.12</td><td>головна механіка</td></tr>
+        <tr><td class="r" style="width:auto">23.12</td><td><b>перша робоча версія</b> — показ</td></tr>
+        <tr><td class="r" style="width:auto">11–18.01</td><td>друга частина, ⭐⭐⭐, оформлення</td></tr>
+        <tr><td class="r" style="width:auto">20 і 25.01</td><td><b>захист</b></td></tr>
+      </table>
+    </div>
+  </div></section>
+
+  <!-- ══════════ 30 ── ПРОЄКТ РОКУ: ІГРИ ══════════ -->
+  <section class="slide" id="s29"><div class="slide-inner">
+    <div class="sh" style="margin-bottom:10px"><div class="si">🎮</div><div>
+      <span class="label lo">Проєкт року · обери один із семи</span>
+      <h2>Чотири гри</h2>
+    </div></div>
+    <div class="bank">
+      <div class="bk"><b>Клікер.</b> ⭐ клік — очки · ⭐⭐ купити «+1 за клік», ціна росте · ⭐⭐⭐ очки в <span class="ic">localStorage</span></div>
+      <div class="bk"><b>Вгадай число.</b> ⭐ більше / менше, спроби · ⭐⭐ перевірка вводу, рівні 1–10 / 1–100 · ⭐⭐⭐ рекорд, історія спроб</div>
+      <div class="bk"><b>Камінь–ножиці–папір.</b> ⭐ три кнопки, хід компʼютера, хто виграв · ⭐⭐ до 3 перемог, кольори · ⭐⭐⭐ ящірка і Спок або рахунок у сховищі</div>
+      <div class="bk"><b>Memory.</b> ⭐ 8 карток, відкрив дві однакові — лишаються · ⭐⭐ ходи, «Нова гра» вперемішку · ⭐⭐⭐ 16 карток, рекорд ходів</div>
+    </div>
+    <div class="hbox hp mt" style="margin-bottom:0">Найпростіший старт — клікер. Найскладніша — Memory: дві відкриті картки треба памʼятати між кліками</div>
+  </div></section>
+
+  <!-- ══════════ 31 ── ПРОЄКТ РОКУ: КАЛЬКУЛЯТОРИ ══════════ -->
+  <section class="slide" id="s30"><div class="slide-inner">
+    <div class="sh" style="margin-bottom:10px"><div class="si">🧮</div><div>
+      <span class="label lo">Проєкт року · обери один із семи</span>
+      <h2>Три калькулятори</h2>
+    </div></div>
+    <div class="q3">
+      <div class="bk"><b>Калькулятор.</b> ⭐ два поля, чотири дії · ⭐⭐ <span class="ic">&lt;select&gt;</span>, ділення на 0, червона рамка помилки · ⭐⭐⭐ історія обчислень, <span class="ic">%</span> і <span class="ic">**</span>, історія в сховищі</div>
+      <div class="bk"><b>Індекс маси тіла.</b> ⭐ зріст і вага → ІМТ з одним знаком · ⭐⭐ підпис-категорія і колір класом, перевірка вводу · ⭐⭐⭐ кг ↔ фунти, останні виміри в сховищі</div>
+      <div class="bk"><b>Конвертер.</b> ⭐ одна величина: температура, довжина або вага · ⭐⭐ кілька одиниць у <span class="ic">&lt;select&gt;</span> через обʼєкт · ⭐⭐⭐ напрям туди-назад, останній вибір у сховищі</div>
+    </div>
+    <div class="hbox hm mt" style="margin-bottom:0">Калькулятор і конвертер мають бути <b>більшими</b> за практичну № 3 і конвертер валют уроку 20</div>
+  </div></section>
+
+  <!-- ══════════ 32 ── ЗДАЄМО ══════════ -->
+  <section class="slide" id="s31"><div class="slide-inner">
+    <div class="sh" style="margin-bottom:12px"><div class="si">🗂️</div><div>
+      <span class="label lm">Здаємо</span>
+      <h2>Підписати рівень і зберегти</h2>
+    </div></div>
+    <div class="two">
+      <div class="dp">
+        <div class="dp-bar"><span class="dp-dot dr"></span><span class="dp-dot dy"></span>
+          <span class="dp-dot dg2"></span><span class="dp-title">pamyat/script.js</span></div>
+<div class="dp-code"><span class="cm">// Урок 27 · Памʼять сторінки: localStorage</span>
+<span class="cm">// Прізвище Імʼя · рівень: ⭐⭐</span>
+<span class="cm">// зроблено: лічильник, скинути, рекорд, імʼя</span></div>
+      </div>
+      <div>
+        <div class="hbox hm">Коментар — <b>першим рядком</b> <span class="ic">script.js</span>, потім <b>Ctrl + S</b></div>
+        <div class="hbox hp">Папку <span class="ic">pamyat</span> не видаляй: рекорд і тема знадобляться для проєкту року</div>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- ══════════ 33 ── ДАЛІ ══════════ -->
+  <section class="slide" id="s32"><div class="slide-inner">
+    <div class="sh" style="margin-bottom:12px"><div class="si">🚀</div><div>
+      <span class="label lm">Далі</span>
+      <h2>Після уроку 27</h2>
+    </div></div>
+    <div class="two">
+      <div class="card"><h3>Сьогодні руками</h3><ul>
+        <li><span class="ic">setItem</span>, <span class="ic">getItem</span>, <span class="ic">removeItem</span></li>
+        <li>прочитав — <span class="ic">Number()</span>; немає — <span class="ic">null</span></li>
+        <li>прочитати на старті, записати після зміни</li>
+        <li>DevTools → Application</li>
+      </ul></div>
+      <div class="card cp"><h3>Урок 28 · середа 16 грудня</h3><ul>
+        <li><b>Проєкт року: вибір і план</b></li>
+        <li>план прямо в <span class="ic">script.js</span>: екран, події, змінні, функції</li>
+        <li>папка проєкту і перша кнопка, що працює</li>
+      </ul></div>
+    </div>
+    <div class="hbox hm mt"><strong>Домашнє завдання</strong> — на наступному слайді.</div>
+  </div></section>
+
+  <!-- ══════════ 34 ── ДОМАШНЄ ══════════ -->
+  <section class="slide" id="s33"><div class="slide-inner">
+    <div class="sh" style="margin-bottom:10px"><div class="si">🏠</div><div>
+      <span class="label lo">Домашнє завдання · 10 хвилин</span>
+      <h2>Лічильник відвідувань і вибір проєкту</h2>
+    </div></div>
+    <div class="hbox hm" style="margin-top:0">Блоки «Домашнє» — у панелі <b>HTML</b> і <b>JS</b> на <strong>codepen.io</strong>:
+      <a class="lnk" href="https://sv2627.github.io/sc/aplus/11-javascript/u27/dz.html">https://sv2627.github.io/sc/aplus/11-javascript/u27/dz.html</a> ·
+      у <strong>Google Classroom · 11 клас</strong> до <strong>16 грудня</strong></div>
+    <div class="steps" style="gap:8px">
+      <div class="step" style="padding:8px 14px"><span class="step-n">1</span><span class="step-t" style="font-size:16.5px">
+        <b>ДОПИШИ 1–2</b>: прочитай <span class="ic">'visits'</span> числом, +1, запиши назад. Оновлюєш сторінку — «Ти тут уже 3-й раз», «4-й»…</span></div>
+      <div class="step" style="padding:8px 14px"><span class="step-n">2</span><span class="step-t" style="font-size:16.5px">
+        <b>ДОПИШИ 3</b>: кнопка «Забути» стирає <span class="ic">'visits'</span> і пише «Памʼять очищено». Оновив — знову «1-й раз»</span></div>
+      <div class="step" style="padding:8px 14px"><span class="step-n">3</span><span class="step-t" style="font-size:16.5px">
+        <b>Обери проєкт року</b> з семи (слайди 30–31, вони й на сторінці ДЗ). Напиши: назва, що він робить — одним реченням, три кнопки чи поля і що стається, коли їх натискають</span></div>
+    </div>
+    <div class="hbox hp" style="margin-bottom:0"><b>Що надіслати:</b> код з панелі JS (першим рядком — прізвище) і три рядки про проєкт</div>
+  </div></section>
+
+</div>
+
+<div id="nav">
+  <button class="nbtn" onclick="prev()">← Назад</button>
+  <div id="dots"></div>
+  <span id="ctr">1 / 1</span>
+  <button class="nbtn" onclick="next()">Далі →</button>
+</div>
+
+<script>
+const TOTAL = document.querySelectorAll('.slide').length;
+let cur = 0;
+
+const dotsEl = document.getElementById('dots');
+for (let i = 0; i < TOTAL; i++) {
+  const d = document.createElement('div');
+  d.className = 'dot' + (i === 0 ? ' on' : '');
+  d.title = 'Слайд ' + (i + 1);
+  d.onclick = () => goTo(i);
+  dotsEl.appendChild(d);
+}
+
+function goTo(n) {
+  const from = document.getElementById('s' + cur);
+  from.classList.remove('active');
+  from.classList.add('out');
+  setTimeout(() => from.classList.remove('out'), 450);
+  cur = Math.max(0, Math.min(TOTAL - 1, n));
+  document.getElementById('s' + cur).classList.add('active');
+  document.getElementById('progress').style.width = ((cur + 1) / TOTAL * 100) + '%';
+  document.getElementById('ctr').textContent = (cur + 1) + ' / ' + TOTAL;
+  document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('on', i === cur));
+}
+function next() { if (cur < TOTAL - 1) goTo(cur + 1); }
+function prev() { if (cur > 0) goTo(cur - 1); }
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); next(); }
+  if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); prev(); }
+  if (e.key === 'Home') { e.preventDefault(); goTo(0); }
+  if (e.key === 'End') { e.preventDefault(); goTo(TOTAL - 1); }
+  if (e.key === 'f' || e.key === 'F' || e.key === 'а' || e.key === 'А') {
+    document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+  }
+});
+
+let tx = 0, ty = 0;
+document.addEventListener('touchstart', e => {
+  tx = e.touches[0].clientX; ty = e.touches[0].clientY;
+}, {passive:true});
+document.addEventListener('touchend', e => {
+  const dx = tx - e.changedTouches[0].clientX;
+  const dy = ty - e.changedTouches[0].clientY;
+  if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy)) dx > 0 ? next() : prev();
+}, {passive:true});
+
+goTo(0);
+</script>
+</body>
+</html>
+

@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Роздатка · JavaScript · 11 клас · Урок 27</title>
+<!--
+  ────────────────────────────────────────────────────────────────
+  РОЗДАТКОВИЙ МАТЕРІАЛ · 80 % площі — робота олівцем
+  Курс          JavaScript I
+  Клас          11
+  Урок          27 / 35 · 14.12.2026 · понеділок
+  Тема          Памʼять сторінки: localStorage
+  ────────────────────────────────────────────────────────────────
+  ⚠️ СХОВИЩЕ. У класі не роздається, друкується на випадок тривоги.
+     Комп'ютер не потрібен. Ключі інші, ніж на слайдах: stars, coins,
+     lives, sound, top — щоб не переписувати зі слайдів.
+  КЛЮЧ  1) а '3' · б '8' · в null · г 0 · ґ '41' · д 5
+        2) Number · getItem · setItem · count
+        3) ключ 'top': Новий: 9 / '9' · Новий: 4 / '4' · Рекорд: 6 / '6'
+        4) р.1 бракує ключа: setItem('coins', coins)
+           р.2 '2' + 1 склеїть у '21': Number(localStorage.getItem('lives'))
+           р.3 дістанемо рядок 'false' — для if це правда, звук грає:
+               порівнювати === 'true' (або зберігати 'on' / 'off')
+        5) clicks 4 · guess-best 7 · user-name Ія  (theme стерто)
+        6) змінна живе, поки відкрита сторінка: F5 запускає скрипт
+           з першого рядка, і let count = 0 знову; localStorage —
+           памʼять браузера, F5 і закриття вкладки її не стирають
+  ────────────────────────────────────────────────────────────────
+  ДРУК          A4 книжкова · чорно-біло · фонову графіку НЕ вмикати
+  ОБСЯГ         Рівно одна сторінка A4. Перевірено вимірюванням.
+  ────────────────────────────────────────────────────────────────
+-->
+<style>
+@page { size: A4 portrait; margin: 12mm 14mm; }
+:root{
+  --line: 2px solid #000;
+  --thin: 1px solid #000;
+  --f: 'PT Sans', 'Arial', 'Helvetica Neue', Helvetica, sans-serif;
+  --fm: 'Courier New', 'DejaVu Sans Mono', monospace;
+}
+*{box-sizing:border-box; margin:0; padding:0}
+html,body{background:#fff; color:#000}
+body{font-family:var(--f); font-size:12.5pt; line-height:1.22}
+.page{width:210mm; min-height:297mm; margin:0 auto; padding:12mm 14mm; background:#fff;
+      display:flex; flex-direction:column}
+
+.hd{border-bottom:4px solid #000; padding-bottom:1.6mm; margin-bottom:2mm}
+.hd .meta{font-family:var(--fm); font-size:9.5pt; font-weight:700;
+  text-transform:uppercase; letter-spacing:.6px; margin-bottom:1mm;
+  display:flex; align-items:flex-end; gap:4mm}
+.hd .meta i{font-style:normal; flex:1; border-bottom:var(--thin); text-align:left}
+.hd h1{font-size:16.5pt; line-height:1.08; font-weight:800; letter-spacing:-.2px}
+
+.ref{border:3px solid #000; padding:1.3mm 2mm; margin-bottom:1.8mm}
+.ref h2{font-size:9.5pt; font-weight:800; text-transform:uppercase; letter-spacing:1px;
+  margin-bottom:.8mm}
+.ref p.rh{font-weight:800; text-transform:uppercase; letter-spacing:.5px; font-size:8.8pt}
+.ref .cols{display:grid; grid-template-columns:1fr 1fr 1fr; gap:3.4mm}
+.ref p{font-size:9.2pt; line-height:1.16; margin-bottom:.4mm}
+.ref b{font-weight:800}
+.ref code{font-family:var(--fm); font-weight:700; font-size:9.2pt}
+
+.b{margin-bottom:1.4mm; break-inside:avoid}
+.b > h2{font-size:11pt; font-weight:800; text-transform:uppercase; letter-spacing:.7px;
+  border-bottom:var(--line); padding-bottom:.4mm; margin-bottom:1.2mm}
+.b h2 .tag{float:right; margin-left:4mm; font-family:var(--fm); font-size:9.5pt; letter-spacing:0; font-weight:700}
+.two{display:grid; grid-template-columns:1fr 1fr; gap:5mm; align-items:start}
+.two.k64{grid-template-columns:1.4fr 1fr}
+.two.k46{grid-template-columns:1fr 1.4fr}
+code{font-family:var(--fm); font-weight:700; font-size:.95em}
+.q{font-size:11pt; line-height:1.22; margin-bottom:.8mm}
+
+.ln{border-bottom:var(--thin); height:7mm}
+.ln.s{height:6.2mm}
+.sl{border-bottom:var(--thin); height:7.2mm; display:flex; align-items:flex-end; gap:2mm}
+.sl span{font-family:var(--fm); font-size:10pt; font-weight:700; padding-bottom:.4mm}
+
+table.t{width:100%; border-collapse:collapse}
+table.t td,table.t th{border:var(--thin); padding:1.6mm 1.8mm; font-size:10.5pt; text-align:left}
+table.t th{font-size:9.5pt; text-transform:uppercase; letter-spacing:.6px; font-weight:800}
+table.t td.a{width:30mm; text-align:center}
+table.g td,table.g th{text-align:center; height:8.4mm; padding:1mm 1.2mm; font-size:10pt}
+table.t td.m{font-family:var(--fm); font-weight:700}
+
+table.voc{width:100%; border-collapse:collapse}
+table.voc td{border-bottom:var(--thin); padding:1.5mm 0; font-size:11pt; vertical-align:bottom}
+table.voc td.en{width:48%; font-family:var(--fm); font-weight:700; padding-right:2mm}
+
+pre.c{font-family:var(--fm); font-size:10.5pt; line-height:1.34; border:var(--line);
+  padding:1.6mm 2.2mm; white-space:pre-wrap; font-weight:700}
+
+.ft{border-top:var(--line); margin-top:auto; padding-top:1.6mm; font-family:var(--fm);
+  font-size:9.5pt; font-weight:700; display:flex; justify-content:space-between; gap:4mm}
+.shelter{background:#000; color:#fff; padding:1mm 2.5mm; margin-bottom:1.8mm;
+  font-size:10.5pt; font-weight:800; text-transform:uppercase; letter-spacing:1px}
+
+@media screen{body{background:#d8d8d8; padding:16px 0}
+  .page{box-shadow:0 2px 14px rgba(0,0,0,.3)}}
+@media print{html,body{background:#fff !important; -webkit-print-color-adjust:exact;
+  print-color-adjust:exact} body{padding:0}
+  .page{width:auto; min-height:0; margin:0; padding:0; box-shadow:none}
+  .b{break-inside:avoid}}
+.wb{border:var(--line); min-height:16mm; padding:1.4mm 2mm}
+.b h2{font-size:11pt; font-weight:800; text-transform:uppercase; letter-spacing:.7px;
+  border-bottom:var(--line); padding-bottom:.4mm; margin-bottom:1.2mm}
+table.t td,table.t th{padding:1.15mm 1.8mm}
+.ln.s{height:5.8mm}
+pre.c{line-height:1.22}
+.sl{height:6.4mm}
+.wb .cap{font-family:var(--fm); font-size:9pt; font-weight:700; text-transform:uppercase; letter-spacing:.6px}
+table.g td{height:7.6mm}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="hd">
+    <div class="meta"><span>JavaScript &#183; 11 клас &#183; Урок 27 / 35 &#183; 14 грудня</span>
+      <span>Ім&#39;я</span><i></i></div>
+    <h1>Памʼять сторінки: localStorage</h1>
+  </div>
+
+  <div class="ref">
+    <h2>Довідка</h2>
+    <div class="cols">
+      <div>
+        <p class="rh">Записати · стерти</p>
+        <p><code>localStorage.setItem('k', v)</code></p>
+        <p><code>localStorage.removeItem('k')</code></p>
+      </div>
+      <div>
+        <p class="rh">Прочитати</p>
+        <p><code>localStorage.getItem('k')</code> &#8594; завжди <b>рядок</b></p>
+        <p>ключа немає &#8594; <code>null</code></p>
+      </div>
+      <div>
+        <p class="rh">Число · так/ні</p>
+        <p><code>Number(...getItem('k'))</code>, <code>Number(null)</code> &#8594; 0</p>
+        <p>рядок <code>'false'</code> для <code>if</code> &#8212; правда</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="shelter">Далі &#8212; олівцем. Комп&#39;ютер не потрібен, можна в сховищі</div>
+
+  <div class="b">
+    <h2>1 &#183; Що поверне останній виклик?<span class="tag">getItem = localStorage.getItem · рядок &#8212; у лапках</span></h2>
+    <table class="t" style="table-layout:fixed">
+      <tr><td class="m" style="width:36%;font-size:9.3pt;padding:.8mm 1.6mm;line-height:1.15">а) setItem('a', 3);<br>&nbsp;&nbsp;&nbsp;getItem('a')</td><td></td>
+          <td class="m" style="width:36%;font-size:9.3pt;padding:.8mm 1.6mm;line-height:1.15">г) // 'x' не записували<br>&nbsp;&nbsp;&nbsp;Number(getItem('x'))</td><td></td></tr>
+      <tr><td class="m" style="font-size:9.3pt;padding:.8mm 1.6mm;line-height:1.15">б) setItem('a', 3);<br>&nbsp;&nbsp;&nbsp;setItem('a', 8);<br>&nbsp;&nbsp;&nbsp;getItem('a')</td><td></td>
+          <td class="m" style="font-size:9.3pt;padding:.8mm 1.6mm;line-height:1.15">ґ) setItem('b', 4);<br>&nbsp;&nbsp;&nbsp;getItem('b') + 1</td><td></td></tr>
+      <tr><td class="m" style="font-size:9.3pt;padding:.8mm 1.6mm;line-height:1.15">в) // 'x' не записували<br>&nbsp;&nbsp;&nbsp;getItem('x')</td><td></td>
+          <td class="m" style="font-size:9.3pt;padding:.8mm 1.6mm;line-height:1.15">д) setItem('b', 4);<br>&nbsp;&nbsp;&nbsp;Number(getItem('b')) + 1</td><td></td></tr>
+    </table>
+  </div>
+
+  <div class="b two" style="gap:4mm">
+    <div>
+      <h2>2 &#183; Зірки, що не зникають<span class="tag">4 пропуски</span></h2>
+      <pre class="c" style="font-size:9.6pt;line-height:1.32">let count = ________(localStorage
+    .________('stars'));
+starEl.textContent = count;
+
+starBtn.addEventListener('click', () =&gt; {
+  count++;
+  starEl.textContent = count;
+  localStorage.______('stars', ______);
+});</pre>
+    </div>
+    <div>
+      <h2>3 &#183; Що в out і в сховищі?</h2>
+      <pre class="c" style="font-size:8.6pt;line-height:1.2">const best = localStorage.getItem('top');
+if (best === null || tries &lt; Number(best)) {
+  localStorage.setItem('top', tries);
+  out.textContent = `Новий: ${tries}`;
+} else {
+  out.textContent = `Рекорд: ${best}`;
+}</pre>
+      <table class="t" style="margin-top:1mm">
+        <tr><th>Було</th><th>tries</th><th>out</th><th>Стало</th></tr>
+        <tr><td>нічого</td><td>9</td><td style="width:40%"></td><td></td></tr>
+        <tr><td>'6'</td><td>4</td><td></td><td></td></tr>
+        <tr><td>'6'</td><td>8</td><td></td><td></td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="b">
+    <h2>4 &#183; Знайди помилку і напиши, як треба</h2>
+    <div class="two" style="grid-template-columns:1.15fr 1fr;gap:4mm">
+      <pre class="c" style="font-size:9.4pt;line-height:1.3">1  localStorage.setItem(coins);
+2  let lives = localStorage.getItem('lives');
+   lives = lives + 1;     // було '2'
+3  localStorage.setItem('sound', false);
+   if (localStorage.getItem('sound')) play();</pre>
+      <div>
+        <div class="sl"><span>р.1</span></div>
+        <div class="sl"><span>р.2</span></div>
+        <div class="sl"><span>р.3</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="b">
+    <h2>5 &#183; Application: що стане після коду?</h2>
+    <div style="display:grid;grid-template-columns:1fr 1.45fr 1fr;gap:4mm;align-items:start">
+      <table class="t">
+        <tr><th>Key</th><th>Value</th></tr>
+        <tr><td class="m">clicks</td><td class="m">3</td></tr>
+        <tr><td class="m">theme</td><td class="m">dark</td></tr>
+        <tr><td class="m">guess-best</td><td class="m">7</td></tr>
+      </table>
+      <pre class="c" style="font-size:9pt;line-height:1.25">localStorage.setItem('clicks', 4);
+localStorage.removeItem('theme');
+localStorage.setItem(
+  'user-name', 'Ія');</pre>
+      <table class="t g">
+        <tr><th>Key</th><th>Value</th></tr>
+        <tr><td></td><td></td></tr>
+        <tr><td></td><td></td></tr>
+        <tr><td></td><td></td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="b">
+    <h2>6 &#183; Поясни своїми словами<span class="tag">2&#8211;3 речення</span></h2>
+    <p class="q">Після F5 змінна <code>let count</code> знову 0, а ключ <code>'clicks'</code> у сховищі лишився. Чому так?</p>
+    <div class="ln s"></div><div class="ln s"></div>
+  </div>
+
+  <div class="ft">
+    <span>JavaScript &#183; 11 клас</span>
+    <span>Урок 27 &#183; 14.12.2026</span>
+  </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Урок 14 · код уроку · JavaScript 8 клас</title>
+<!--
+  КОД УРОКУ 14 «Міні-проєкт II «Камінь–ножиці–папір»: старт» · 14.12.2026
+  Блок «Старт» — каркас index.html для папки js-8/knp (урок самодостатній:
+  каркас кожен бере тут). Далі — заготовка ДЗ (без розвʼязку) і код трьох
+  кроків гри з коментарями: крок 1 (хід компʼютера, ввід), крок 2 (whoWins,
+  один раунд), крок 3 (матч до 3 перемог, рахунок-обʼєкт) — це ⭐⭐.
+  Увесь код прогнано в node (prompt/alert підмінено). Кнопка «Скопіювати» —
+  єдиний JS на сторінці.
+-->
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏛️</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fbf7f7;--surface:#ffffff;--surf2:#f6eef0;--border:#e7d9dd;
+--brand:#591429;--blue:#0253b3;--rose:#af3b41;--plum:#602857;
+--pink:#f4a6b3;--orange:#ff9c00;--sky:#e2e7f6;
+--ink:#2e2f2b;--dim:#55564f;--faint:#7b7a74;--accent:var(--brand);
+--f-head:'Montserrat','Trebuchet MS','Segoe UI',system-ui,sans-serif;
+--f-body:'Montserrat','Segoe UI',system-ui,-apple-system,sans-serif;
+--f-mono:'JetBrains Mono','SF Mono',Menlo,Consolas,'Courier New',monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--f-body);font-size:18px;background:var(--bg);color:var(--ink);
+min-height:100vh;padding:34px 26px 60px;line-height:1.6}
+body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+background-image:linear-gradient(rgba(89,20,41,.035) 1px,transparent 1px),
+linear-gradient(90deg,rgba(89,20,41,.035) 1px,transparent 1px);background-size:44px 44px}
+.wrap{max-width:1000px;margin:0 auto;position:relative;z-index:1}
+a{color:inherit;text-decoration:none}
+.crumb{font-size:16px;color:var(--dim);margin-bottom:22px;display:flex;
+flex-wrap:wrap;align-items:center;gap:9px}
+.crumb a{color:var(--dim);border-bottom:1px solid transparent;padding:10px 0}
+.crumb a:hover{color:var(--accent);border-color:var(--accent)}
+.crumb .sep{color:#c2aab0}
+h1{font-family:var(--f-head);font-weight:900;font-size:2.6rem;letter-spacing:-.5px;
+color:var(--accent);line-height:1.12;margin-bottom:10px}
+.lead{font-size:19px;color:var(--dim);margin-bottom:32px;max-width:780px}
+.lead a{color:var(--accent);border-bottom:1px solid}
+.kicker{font-family:var(--f-mono);font-size:13px;letter-spacing:1.6px;text-transform:uppercase;
+color:var(--faint);margin-bottom:9px}
+code{font-family:var(--f-mono);font-size:.92em;background:var(--surf2);
+border:1px solid var(--border);padding:2px 7px;border-radius:5px;white-space:nowrap}
+.codebox{background:var(--surface);border:1px solid var(--border);border-radius:16px;margin-top:18px;overflow:hidden}
+.codebar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 18px;
+  background:var(--surf2);border-bottom:1px solid var(--border);flex-wrap:wrap}
+.codebar b{font-family:var(--f-head);color:var(--accent)}
+.copy{font:700 16px var(--f-body);background:var(--accent);color:#fff;border:0;border-radius:10px;
+  padding:10px 18px;min-height:44px;cursor:pointer}
+.copy.ok{background:#1d7a3a}
+pre.js{font-family:var(--f-mono);font-size:15px;line-height:1.55;padding:18px;overflow-x:auto;
+  white-space:pre;tab-size:2;color:var(--ink)}
+.cm{color:#6f5f62;font-style:italic}
+.foot{margin-top:44px;padding-top:22px;border-top:1px solid var(--border);
+font-size:16px;color:var(--dim);display:flex;gap:24px;flex-wrap:wrap}
+.foot a{color:var(--accent);font-weight:700;padding:10px 0}
+.note{font-size:16.5px;color:var(--dim);margin-top:10px}
+.note a{color:var(--accent);border-bottom:1px solid}
+@media (max-width:640px){body{padding:24px 16px 44px}h1{font-size:2rem}pre.js{font-size:14px}}
+@media print{body::before{display:none}.copy{display:none}pre.js{white-space:pre-wrap;font-size:11pt}
+  .codebox{break-inside:auto}}
+
+/* ─── ЗНАКИ, А НЕ ЛІГАТУРИ ──────────────────────────────────────────
+   JetBrains Mono склеює === в один довгий знак, !== в перекреслену
+   рівність, <= і >= в ≤ і ≥, => в стрілку. Діти мають бачити кожен
+   символ окремо — саме так вони його набирають. Правило успадковується,
+   тому одного на файл досить; не прибирати. ─────────────────────── */
+body,body *{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+</style>
+</head>
+<body><div class="wrap">
+<nav class="crumb"><a href="../../../">Матеріали</a><span class="sep">/</span><a href="../../">A+</a><span class="sep">/</span><a href="../">8 клас · JavaScript</a><span class="sep">/</span><a href="./">Урок 14</a><span class="sep">/</span><span>Код</span></nav>
+<div class="kicker">Урок 14 / 35 · 14.12.2026 · код уроку</div>
+<h1>Код уроку і домашнього</h1>
+<p class="lead">Натисни «Скопіювати» над потрібним блоком. На уроці — папка <code>js-8/knp</code>: <code>index.html</code> зі «Старту» і <code>script.js</code>. Домашнє — на <a href="https://codepen.io/pen/" target="_blank" rel="noopener">codepen.io</a>: встав у панель <b>JS</b>, результат — кнопка <b>Console</b> унизу. Пояснення — у коментарях після <code>//</code>.</p>
+
+<div class="kicker" style="margin-top:28px">Старт уроку · VS Code</div>
+<p class="note">Створи папку <code>js-8/knp</code>, у ній — файли <code>index.html</code> і <code>script.js</code>. Цей блок — у <code>index.html</code>, <code>script.js</code> поки порожній. Відкрий <code>index.html</code> у Chrome, <b>F12</b> → Console.</p>
+<div class="codebox"><div class="codebar"><b>Старт · index.html</b>
+  <button class="copy" data-for="start">Скопіювати</button></div>
+<pre class="js" id="start">&lt;!DOCTYPE html&gt;
+&lt;html lang="uk"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;title&gt;Камінь–ножиці–папір&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;Камінь–ножиці–папір&lt;/h1&gt;
+  &lt;p&gt;Гра питає у вікні prompt. Помилки — у Console (F12)&lt;/p&gt;
+  &lt;!-- скрипт підключаємо останнім рядком body --&gt;
+  &lt;script src="script.js"&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre></div>
+
+<div class="kicker" style="margin-top:34px">Домашнє завдання · до 21 грудня</div>
+<p class="note">Умова — на сторінці <a href="dz.html">«Домашнє завдання»</a>.</p>
+<div class="codebox"><div class="codebar"><b>Матч без prompt · допиши два місця</b>
+  <button class="copy" data-for="dz">Скопіювати</button></div>
+<pre class="js" id="dz"><span class="cm">// Домашнє · урок 14 · «Матч без prompt». Прізвище Імʼя: ...</span>
+<span class="cm">// Допиши два місця з позначкою ДОПИШИ ТУТ.</span>
+<span class="cm">// Зараз у консолі: «Гравець 0 : Компʼютер 0».</span>
+<span class="cm">// Має вийти: «Гравець 2 : Компʼютер 2».</span>
+
+<span class="cm">// хто виграв раунд: 'нічия', 'гравець' або 'компʼютер'</span>
+function whoWins(player, computer) {
+  if (player === computer) return 'нічия';
+  if ((player === 'камінь' &amp;&amp; computer === 'ножиці') ||
+      (player === 'ножиці' &amp;&amp; computer === 'папір')) {
+    return 'гравець';
+  }
+  <span class="cm">// 1. ДОПИШИ ТУТ: третя пара, де виграє гравець, — папір проти каменя:</span>
+  <span class="cm">//    if (player === 'папір' &amp;&amp; computer === 'камінь') return 'гравець';</span>
+  return 'компʼютер';
+}
+
+<span class="cm">// ходи вже записано: раунд 1 — players[0] проти comps[0] і так далі</span>
+const players = ['ножиці', 'папір', 'камінь', 'камінь', 'папір'];
+const comps   = ['папір', 'камінь', 'камінь', 'папір', 'ножиці'];
+
+const score = { player: 0, computer: 0 };
+for (let i = 0; i &lt; players.length; i++) {
+  const result = whoWins(players[i], comps[i]);
+  <span class="cm">// 2. ДОПИШИ ТУТ два рядки: якщо result — 'гравець', score.player++;</span>
+  <span class="cm">//    якщо result — 'компʼютер', score.computer++;</span>
+}
+
+<span class="cm">// Перевірка — тут нічого не міняй</span>
+console.log(`Гравець ${score.player} : Компʼютер ${score.computer}`);
+<span class="cm">// Крок 3: заміни останній хід у comps на 'камінь' — має стати 3 : 1</span></pre></div>
+
+<div class="kicker" style="margin-top:34px">Гра · VS Code і Chrome · script.js</div>
+<p class="note">Один файл <code>script.js</code>. Кожен блок — <b>увесь файл</b> після кроку: крок 1 — хід компʼютера і ввід, крок 2 — <code>whoWins</code> і один раунд (⭐), крок 3 — матч до трьох перемог (⭐⭐). Спершу набери сам — блоки тут, щоб звірити.</p>
+<div class="codebox"><div class="codebar"><b>Крок 1 · хід компʼютера і чистий ввід</b>
+  <button class="copy" data-for="p1">Скопіювати</button></div>
+<pre class="js" id="p1"><span class="cm">// Міні-проєкт II · Камінь–ножиці–папір</span>
+<span class="cm">// Прізвище Імʼя · рівень ⭐</span>
+
+<span class="cm">// КРОК 1 · хід компʼютера і хід гравця</span>
+<span class="cm">// усі ходи — в одному масиві: і для випадкового ходу, і для перевірки вводу</span>
+const moves = ['камінь', 'ножиці', 'папір'];
+
+<span class="cm">// випадковий елемент: random() від 0 до 1 → × 3 → floor → індекс 0, 1 або 2</span>
+function computerMove() {
+  return moves[Math.floor(Math.random() * moves.length)];
+}
+
+<span class="cm">// ' Камінь ' → 'камінь': прибрати пробіли і великі літери</span>
+function cleanMove(raw) {
+  return raw.trim().toLowerCase();
+}
+
+const player = cleanMove(prompt('Камінь, ножиці чи папір?'));
+if (!moves.includes(player)) {
+  alert('Такого ходу немає');
+} else {
+  alert(`Ти: ${player}. Компʼютер: ${computerMove()}`);
+}</pre></div>
+<div class="codebox"><div class="codebar"><b>Крок 2 · whoWins і один раунд · ⭐</b>
+  <button class="copy" data-for="p2">Скопіювати</button></div>
+<pre class="js" id="p2"><span class="cm">// Міні-проєкт II · Камінь–ножиці–папір</span>
+<span class="cm">// Прізвище Імʼя · рівень ⭐</span>
+
+<span class="cm">// КРОК 1 · хід компʼютера і хід гравця</span>
+<span class="cm">// усі ходи — в одному масиві: і для випадкового ходу, і для перевірки вводу</span>
+const moves = ['камінь', 'ножиці', 'папір'];
+
+<span class="cm">// випадковий елемент: random() від 0 до 1 → × 3 → floor → індекс 0, 1 або 2</span>
+function computerMove() {
+  return moves[Math.floor(Math.random() * moves.length)];
+}
+
+<span class="cm">// ' Камінь ' → 'камінь': прибрати пробіли і великі літери</span>
+function cleanMove(raw) {
+  return raw.trim().toLowerCase();
+}
+
+<span class="cm">// КРОК 2 · хто виграв: таблиця 3 × 3 — нічия першою, потім три пари «Г», решта — «К»</span>
+function whoWins(player, computer) {
+  if (player === computer) return 'нічия';
+  if ((player === 'камінь' &amp;&amp; computer === 'ножиці') ||
+      (player === 'ножиці' &amp;&amp; computer === 'папір') ||
+      (player === 'папір' &amp;&amp; computer === 'камінь')) {
+    return 'гравець';
+  }
+  return 'компʼютер';
+}
+
+<span class="cm">// перевірка без гри: девʼять викликів — звір із таблицею 3 × 3 (тут три з девʼяти)</span>
+console.log(whoWins('камінь', 'ножиці'));   <span class="cm">// гравець</span>
+console.log(whoWins('папір', 'ножиці'));    <span class="cm">// компʼютер</span>
+console.log(whoWins('камінь', 'камінь'));   <span class="cm">// нічия</span>
+
+<span class="cm">// один раунд: у гілці else — хід компʼютера і результат</span>
+const player = cleanMove(prompt('Камінь, ножиці чи папір?'));
+if (!moves.includes(player)) {
+  alert('Такого ходу немає');
+} else {
+  const computer = computerMove();
+  const result = whoWins(player, computer);
+  alert(`Компʼютер: ${computer}. Результат: ${result}`);
+}</pre></div>
+<div class="codebox"><div class="codebar"><b>Крок 3 · матч до трьох перемог · ⭐⭐</b>
+  <button class="copy" data-for="p3">Скопіювати</button></div>
+<pre class="js" id="p3"><span class="cm">// Міні-проєкт II · Камінь–ножиці–папір</span>
+<span class="cm">// Прізвище Імʼя · рівень ⭐⭐</span>
+
+<span class="cm">// КРОК 1 · хід компʼютера і хід гравця</span>
+<span class="cm">// усі ходи — в одному масиві: і для випадкового ходу, і для перевірки вводу</span>
+const moves = ['камінь', 'ножиці', 'папір'];
+
+<span class="cm">// випадковий елемент: random() від 0 до 1 → × 3 → floor → індекс 0, 1 або 2</span>
+function computerMove() {
+  return moves[Math.floor(Math.random() * moves.length)];
+}
+
+<span class="cm">// ' Камінь ' → 'камінь': прибрати пробіли і великі літери</span>
+function cleanMove(raw) {
+  return raw.trim().toLowerCase();
+}
+
+<span class="cm">// КРОК 2 · хто виграв: таблиця 3 × 3 — нічия першою, потім три пари «Г», решта — «К»</span>
+function whoWins(player, computer) {
+  if (player === computer) return 'нічия';
+  if ((player === 'камінь' &amp;&amp; computer === 'ножиці') ||
+      (player === 'ножиці' &amp;&amp; computer === 'папір') ||
+      (player === 'папір' &amp;&amp; computer === 'камінь')) {
+    return 'гравець';
+  }
+  return 'компʼютер';
+}
+
+<span class="cm">// КРОК 3 · матч до трьох перемог — замість одного раунду</span>
+<span class="cm">// рахунок — обʼєкт: дві властивості в одній змінній</span>
+const score = { player: 0, computer: 0 };
+
+<span class="cm">// &amp;&amp; — граємо, поки ОБИДВА менше трьох</span>
+while (score.player &lt; 3 &amp;&amp; score.computer &lt; 3) {
+  const raw = prompt(`Рахунок ${score.player}:${score.computer}. Твій хід?`);
+  if (raw === null) break;            <span class="cm">// «Скасувати» — вийти з циклу</span>
+
+  const player = cleanMove(raw);
+  if (!moves.includes(player)) {
+    alert('Такого ходу немає');
+    continue;                         <span class="cm">// раунд не зараховано — питаємо знову</span>
+  }
+
+  const computer = computerMove();
+  const result = whoWins(player, computer);
+  if (result === 'гравець') score.player++;      <span class="cm">// без ++ цикл не скінчиться</span>
+  if (result === 'компʼютер') score.computer++;  <span class="cm">// нічия рахунку не міняє</span>
+  alert(`Компʼютер: ${computer}. Результат: ${result}`);
+}
+
+<span class="cm">// після циклу: хто дійшов до 3 — або гру перервали</span>
+if (score.player === 3) {
+  alert(`Перемога в матчі! ${score.player}:${score.computer}`);
+} else if (score.computer === 3) {
+  alert(`Матч виграв компʼютер. ${score.player}:${score.computer}`);
+} else {
+  alert('Гру перервано');
+}</pre></div>
+
+<div class="foot">
+  <a href="./">Урок</a>
+  <a href="prezentatsiya.html">Презентація</a>
+  <a href="dz.html">Домашнє завдання</a>
+</div>
+</div>
+<script>
+document.querySelectorAll('.copy').forEach(b => b.onclick = async () => {
+  const t = document.getElementById(b.dataset.for).innerText;
+  try { await navigator.clipboard.writeText(t); }
+  catch (e) { const r = document.createRange(); r.selectNodeContents(document.getElementById(b.dataset.for));
+    const s = getSelection(); s.removeAllRanges(); s.addRange(r); document.execCommand('copy'); }
+  b.textContent = 'Скопійовано ✓'; b.classList.add('ok');
+  setTimeout(() => { b.textContent = 'Скопіювати'; b.classList.remove('ok'); }, 2000);
+});
+</script>
+</body>
+</html>

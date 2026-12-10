@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Міні-проєкт II «Камінь–ножиці–папір»: старт · JavaScript · 8 клас · Урок 14</title>
+<!--
+────────────────────────────────────────────────────────────────
+  Курс          JavaScript I (перший рік мови)
+  Клас          8 (13–14 років)
+  Школа         A+ (Архітектурно-Інженерний Колегіум) · понеділок · 11:45 · Медіатека
+  Урок          14 з 35 · 14.12.2026
+  Тема          Міні-проєкт II «Камінь–ножиці–папір»: старт (тема 2.15 плану):
+                масив ходів · випадковий хід компʼютера · функція whoWins ·
+                обʼєкт рахунку { player, computer } · цикл до 3 перемог
+  Тривалість    45 хв — ДЗ і згадуємо ~3 · що вийде, рівні ~1 · випадковий
+                елемент ~4 · таблиця 3×3 ~1 · крок 1 ~1 + П1 8 · крок 2,
+                передбач ~3 + П2 9 · крок 3, передбач ~3 + П3 10 · здача, ДЗ ~2
+  Акцент        бордовий (бренд A+) — --accent:var(--brand)
+  Слайдів       21
+  ────────────────────────────────────────────────────────────────
+  ЗВІДКИ        Каркас уроку перенесено з aplus/11-javascript/u14 (той самий
+     план, тема 2.15, проведено 21.10.2026): сл. «Що вийде», «Три рівні»,
+     таблиця 3×3, кроки 1–2, передбач whoWins, тести, банк, «Виправ».
+     ЗМІНЕНО під 8 клас: рахунок — ОБʼЄКТ { player, computer } за планом
+     (обʼєкти пройдено на уроці 12; в 11 класі їх ще не було — там дві
+     змінні); випадковий елемент масиву — НОВЕ (резерв 13 «рядки і
+     випадковість» без дати, за планом показуємо тут за 5 хв, сл. 5–6);
+     згадуємо — ДЗ уроку 12 і зміна властивості обʼєкта.
+  СПИРАЄТЬСЯ НА prompt / null (2, 4) · trim, toLowerCase (4–7) · && || !
+     (3) · while, continue, break, Math.random як «чорна скринька» (8) ·
+     масив, includes (9) · function, кілька return (10) · обʼєкт, крапка,
+     зміна властивості (12)
+  ⚠️ ПОРЯДОК: кожне «Передбач» — ПІСЛЯ пояснення (родина Math сл. 5 →
+     сл. 6; whoWins сл. 10 → сл. 11; рахунок-обʼєкт сл. 13 → сл. 14).
+  ⚠️ САМОДОСТАТНІЙ: каркас index.html і код кроків — kod.html ЦЬОГО уроку
+     (живе посилання на сл. 2, 9, 21).
+  ⚠️ СЛАЙДА «СЛОВА» НЕМАЄ — курс з кодом. Git не згадується (до 01.2027).
+  ⚠️ Оцінки й бали на слайдах не згадуються — критерії в конспекті.
+  ────────────────────────────────────────────────────────────────
+  НОМЕРИ СЛАЙДІВ людські (1 = титул); id у коді на одиницю менший
+  ЩО ВИЙДЕ      сл. 2 · ЗГАДУЄМО сл. 3 (ДЗ уроку 12, reveal тут же) · РІВНІ сл. 4
+  ВИПАДКОВИЙ    родина Math сл. 5 · як працює + передбач сл. 6
+  ХТО КОГО Б'Є  сл. 7 — таблиця 3×3
+  КРОК 1        сл. 8 → ПРАКТИКА 1 сл. 9 (хід компʼютера, ввід), 8 хв
+  КРОК 2        сл. 10 · передбач сл. 11 → ПРАКТИКА 2 сл. 12 (один раунд), 9 хв
+  КРОК 3        сл. 13 · передбач сл. 14 → ПРАКТИКА 3 сл. 15 (матч), 10 хв
+  ДОВІДНИК      сл. 16 — на дошці з П2 і до кінця
+  ВИПРАВ        сл. 17 · ТЕСТИ сл. 18 · БАНК сл. 19
+  ЗДАЧА         сл. 20 · ДОМАШНЄ сл. 21 — kod.html → CodePen, код у
+                Google Classroom 8 класу до 21.12 (dz.html)
+  РІЗАТИ ПЕРШИМ сл. 11 (передбач — усно одну картку) · 14 (одну картку) ·
+                17 (виправ — тим, хто закінчив). Практику НЕ різати
+  ────────────────────────────────────────────────────────────────
+  Аркуш         rozdatka.html — 1 сторінка A4, для сховища
+  Код           kod.html — старт, ДЗ, код трьох кроків із коментарями
+  Конспект      2026-27-teacher/aplus/8-javascript/u14/konspekt.md
+  Увесь код слайдів прогнано в node.
+  ────────────────────────────────────────────────────────────────
+  Керування     ← →  ·  Space  ·  свайп  ·  клік по лівому/правому краю
+                F — на весь екран  ·  Ctrl+P — експорт у PDF
+  ────────────────────────────────────────────────────────────────
+-->
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&family=Merriweather:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* ═══ ПАЛІТРА A+ — світла тема, кольори з aplus.ua ═══
+   #591429 бордовий (шапка сайту) · #0253b3 синій · #363732 текст
+   #f4a6b3 рожевий · #fbf7f7 фон · #ff9c00 помаранчевий · Montserrat + Merriweather
+   ПРАВИЛО КОНТРАСТУ (світла тема): основний текст ≥7:1, вторинний ≥4.5:1.
+   --pink і --orange — ТІЛЬКИ заливки й рамки, ніколи не текст. */
+:root{
+  --bg:#fbf7f7; --surface:#ffffff; --surf2:#f6eef0; --border:#e7d9dd;
+  --brand:#591429; --blue:#0253b3; --rose:#af3b41; --plum:#602857;
+  --pink:#f4a6b3; --orange:#ff9c00; --sky:#e2e7f6;
+  --ink:#2e2f2b; --dim:#55564f; --faint:#7b7a74;
+  --accent:var(--brand);
+  --f-head:'Montserrat','Trebuchet MS','Segoe UI',system-ui,sans-serif;
+  --f-body:'Montserrat','Segoe UI',system-ui,-apple-system,sans-serif;
+  --f-ser:'Merriweather',Georgia,'Times New Roman',serif;
+  --f-mono:'JetBrains Mono','SF Mono',Menlo,Consolas,'Courier New',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{font-family:var(--f-body);font-size:18px;background:var(--bg);color:var(--ink);
+     display:flex;flex-direction:column;height:100vh}
+body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:linear-gradient(rgba(89,20,41,.035) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(89,20,41,.035) 1px,transparent 1px);
+  background-size:44px 44px}
+#progress{height:4px;background:linear-gradient(90deg,var(--accent),var(--brand));transition:width .45s ease;flex-shrink:0;position:relative;z-index:3}
+#stage{flex:1;position:relative;overflow:hidden;z-index:1}
+
+.slide{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  padding:30px 54px;opacity:0;transform:translateX(56px);pointer-events:none;
+  transition:opacity .4s cubic-bezier(.4,0,.2,1),transform .4s cubic-bezier(.4,0,.2,1)}
+.slide.active{opacity:1;transform:translateX(0);pointer-events:all}
+.slide.out{opacity:0;transform:translateX(-56px)}
+.slide-inner{max-width:1060px;width:100%}
+
+.tapzone{position:absolute;top:0;bottom:0;width:9%;z-index:2;cursor:pointer;border:0;background:transparent;-webkit-tap-highlight-color:transparent}
+.tapzone.tl{left:0}
+.tapzone.tr{right:0}
+.tapzone:active{background:rgba(89,20,41,.05)}
+
+#nav{display:flex;align-items:center;justify-content:center;gap:18px;padding:10px 24px;
+     border-top:1px solid var(--border);background:var(--surface);flex-shrink:0;position:relative;z-index:3;min-height:60px}
+.nbtn{background:var(--surface);border:1.5px solid var(--border);color:var(--ink);
+  padding:13px 30px;border-radius:11px;cursor:pointer;font-family:var(--f-body);
+  font-size:17px;font-weight:700;min-height:48px;min-width:130px;
+  transition:background .2s,border-color .2s;-webkit-tap-highlight-color:transparent}
+.nbtn:hover,.nbtn:active{background:var(--surf2);border-color:var(--accent)}
+#ctr{font-family:var(--f-mono);font-size:15px;color:var(--dim);min-width:72px;text-align:center}
+#dots{display:flex;gap:6px;align-items:center}
+.dot{width:9px;height:9px;border-radius:5px;background:var(--border);transition:all .3s;cursor:pointer}
+.dot.on{background:var(--accent);width:26px}
+
+h1,h2,h3{font-family:var(--f-head);line-height:1.15;color:var(--ink)}
+h2{font-weight:800;font-size:2.1rem}
+h3{font-weight:700;font-size:1.3rem}
+p{font-size:19px;line-height:1.75;color:var(--ink)}
+strong{color:var(--brand);font-weight:700}
+ul{margin-left:22px}
+li{font-size:19px;line-height:1.8;color:var(--ink);margin-bottom:7px}
+
+.title-wrap{text-align:center}
+.title-h1{font-size:3.4rem;font-weight:900;letter-spacing:-1px;color:var(--accent);margin-bottom:14px}
+.title-sub{font-family:var(--f-ser);font-size:1.3rem;color:var(--dim);margin-bottom:26px;line-height:1.6}
+.chips{display:flex;gap:11px;justify-content:center;flex-wrap:wrap}
+.chip{background:var(--surface);border:1.5px solid var(--border);border-radius:22px;padding:8px 18px;font-size:16px;color:var(--dim)}
+
+.sh{display:flex;align-items:center;gap:15px;margin-bottom:20px}
+.si{width:50px;height:50px;border-radius:13px;display:flex;align-items:center;
+    justify-content:center;font-size:1.5rem;flex-shrink:0;background:var(--sky)}
+.label{display:inline-block;font-family:var(--f-mono);font-size:11px;letter-spacing:1.6px;
+       text-transform:uppercase;padding:4px 10px;border-radius:5px;margin-bottom:11px;font-weight:700}
+.lb{background:var(--sky);color:var(--blue)}
+.lm{background:#f3e3e7;color:var(--brand)}
+.lr{background:#fae7e8;color:var(--rose)}
+.lo{background:#fdf0d9;color:#9c5b00}
+.lp{background:#f0e6f2;color:var(--plum)}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}
+.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+
+.card{background:var(--surface);border:1.5px solid var(--border);border-radius:14px;padding:20px 22px;
+      box-shadow:0 1px 3px rgba(89,20,41,.05)}
+.card h3{margin-bottom:9px;color:var(--accent)}
+.card p,.card li{font-size:17px;line-height:1.7;color:var(--dim)}
+.card.cm h3{color:var(--brand)} .card.cr h3{color:var(--rose)}
+.card.cp h3{color:var(--plum)} .card.co h3{color:#9c5b00}
+
+.hbox{background:var(--surface);border-left:4px solid var(--accent);border-radius:0 11px 11px 0;
+      padding:14px 18px;margin:11px 0;font-size:18px;color:var(--ink);line-height:1.7;
+      box-shadow:0 1px 3px rgba(89,20,41,.05)}
+.hbox.hm{border-color:var(--brand)} .hbox.hr{border-color:var(--rose)}
+.hbox.ho{border-color:var(--orange)} .hbox.hp{border-color:var(--plum)}
+
+.tip{display:flex;align-items:flex-start;gap:12px;background:var(--sky);
+     border:1.5px solid #c6d2ee;border-radius:11px;padding:14px 17px;
+     margin:12px 0;font-size:18px;line-height:1.7;color:var(--ink)}
+.tip.tm{background:#f6eaee;border-color:#e3c9d1}
+.tip.to{background:#fdf3e2;border-color:#f2ddb5}
+.tip.tr{background:#fbeaea;border-color:#efcdcd}
+.tip-ico{font-size:1.4rem;flex-shrink:0;line-height:1.2}
+
+.ic{font-family:var(--f-mono);background:var(--surf2);border:1px solid var(--border);
+    padding:2px 7px;border-radius:6px;font-size:.87em;color:var(--brand);white-space:nowrap}
+
+/* ─── блок коду: світлий, друкується без заливання тонером ─── */
+.dp{border-radius:13px;overflow:hidden;border:1.5px solid var(--border);font-family:var(--f-mono);
+    box-shadow:0 2px 10px rgba(89,20,41,.07);font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+.dp-bar{background:var(--surf2);padding:10px 15px;display:flex;align-items:center;gap:8px;border-bottom:1.5px solid var(--border)}
+.dp-dot{width:11px;height:11px;border-radius:50%}
+.dr{background:#ff5f57}.dy{background:#febc2e}.dg2{background:#28c840}
+.dp-title{flex:1;text-align:center;color:var(--dim);font-size:13px}
+.dp-code{background:#fdf9f9;color:var(--ink);padding:16px 19px;font-size:17px;line-height:1.75;white-space:pre-wrap}
+.dp-out{background:#fff;color:var(--ink);padding:18px 22px;font-family:var(--f-body);border-top:1.5px solid var(--border)}
+/* підсвітка синтаксису — усі пари перевірені на ≥5:1 щодо #fdf9f9 */
+.sk{color:#591429;font-weight:700}  /* ключове слово */
+.ss{color:#0253b3}                  /* рядок */
+.sn{color:#a34500}                  /* число */
+.sf{color:#7a2a5c}                  /* функція */
+.st{color:#0f6b52}                  /* оператор порівняння */
+.cm{color:#7a6a6d;font-style:italic}/* коментар */
+
+.steps{display:flex;flex-direction:column;gap:12px}
+.step{display:flex;align-items:flex-start;gap:15px;background:var(--surface);
+      border:1.5px solid var(--border);border-radius:12px;padding:14px 18px}
+.step-n{width:34px;height:34px;border-radius:9px;background:var(--sky);color:var(--accent);
+        font-family:var(--f-mono);font-weight:700;font-size:16px;display:flex;
+        align-items:center;justify-content:center;flex-shrink:0}
+.step-t{font-size:18px;line-height:1.6;color:var(--ink)}
+
+/* ─── практичний блок із рівнями ⭐ ─── */
+.prac{background:var(--surf2);border:2px solid var(--pink);border-radius:14px;padding:18px 22px}
+.prac-h{display:flex;align-items:center;gap:12px;margin-bottom:13px}
+.prac-h .badge{font-family:var(--f-mono);font-size:12px;letter-spacing:1.4px;text-transform:uppercase;
+   background:var(--brand);color:#fff;padding:5px 12px;border-radius:6px;font-weight:700}
+.prac-h .t{font-family:var(--f-head);font-size:1.35rem;font-weight:800;color:var(--brand)}
+.lvl{display:flex;flex-direction:column;gap:9px}
+.lv{display:flex;align-items:flex-start;gap:13px;background:var(--surface);
+    border:1.5px solid var(--border);border-radius:10px;padding:12px 16px}
+.lv-s{font-size:17px;flex-shrink:0;letter-spacing:1px;min-width:56px}
+.lv-t{font-size:17.5px;line-height:1.65;color:var(--ink)}
+
+.reveal{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.reveal .rv-hint{color:var(--faint);font-size:16px;font-style:italic}
+.reveal .rv-body{display:none;margin-top:12px}
+.reveal.open .rv-body{display:block}
+.reveal.open .rv-hint{display:none}
+
+.center{text-align:center}
+.mt{margin-top:16px}
+
+.chk{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}
+.chk-i{display:flex;align-items:center;gap:11px;background:var(--surface);
+       border:1.5px solid var(--border);border-radius:11px;padding:13px 15px}
+.chk-b{font-size:1.35rem;line-height:1;color:var(--brand);flex-shrink:0}
+.chk-t{font-family:var(--f-mono);font-size:16px;color:var(--ink)}
+.tmr{font-family:var(--f-mono);font-size:15px;color:#9c5b00;background:#fdf0d9;
+     border:1.5px solid #f2ddb5;border-radius:8px;padding:5px 12px;margin-left:auto;flex-shrink:0}
+
+.diagram{width:100%;height:auto;display:block;margin:4px 0}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:stretch}
+.wrong,.right{border-radius:12px;padding:14px 17px;border:2px solid;background:var(--surface)}
+.wrong{border-color:var(--rose)} .right{border-color:#1c6b4e}
+.wrong .lbl,.right .lbl{font-family:var(--f-mono);font-size:13px;font-weight:700;
+  letter-spacing:1.2px;text-transform:uppercase;margin-bottom:8px;display:block}
+.wrong .lbl{color:var(--rose)} .right .lbl{color:#1c6b4e}
+.mono{font-family:var(--f-mono);font-size:16.5px;line-height:1.7;white-space:pre-wrap;color:var(--ink)}
+
+/* ─── ДОДАНО ДЛЯ УРОКУ 3 ─── */
+/* блок «приклад → тепер самостійно» */
+.demo{border:2px solid var(--blue);border-radius:12px;background:var(--surface);
+      padding:13px 16px;margin-bottom:11px}
+.demo .lbl{font-family:var(--f-mono);font-size:12.5px;font-weight:700;letter-spacing:1.2px;
+  text-transform:uppercase;color:var(--blue);display:block;margin-bottom:7px}
+.solo{border:2px dashed var(--brand);border-radius:12px;background:var(--surf2);
+      padding:13px 16px}
+.solo .lbl{font-family:var(--f-mono);font-size:12.5px;font-weight:700;letter-spacing:1.2px;
+  text-transform:uppercase;color:var(--brand);display:block;margin-bottom:7px}
+.solo ul{margin:0 0 0 20px}
+.solo li{font-size:17px;line-height:1.62;margin-bottom:5px;color:var(--ink)}
+
+/* таблиця операторів */
+table.ops{width:100%;border-collapse:collapse;background:var(--surface);
+  border:1.5px solid var(--border);border-radius:12px;overflow:hidden}
+table.ops td,table.ops th{border-bottom:1px solid var(--border);padding:9px 14px;
+  font-size:17px;text-align:left;color:var(--ink)}
+table.ops th{background:var(--surf2);font-family:var(--f-mono);font-size:13px;
+  letter-spacing:1.1px;text-transform:uppercase;color:var(--dim);font-weight:700}
+table.ops tr:last-child td{border-bottom:0}
+table.ops td.o{font-family:var(--f-mono);font-weight:700;color:var(--brand);width:88px}
+table.ops td.r{font-family:var(--f-mono);color:var(--blue);width:120px;white-space:nowrap}
+
+/* банк додаткових завдань */
+.bank{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.bk{background:var(--surface);border:1.5px solid var(--border);border-left:4px solid var(--plum);
+    border-radius:0 10px 10px 0;padding:11px 15px;font-size:16.5px;line-height:1.6;color:var(--ink)}
+.bk b{color:var(--plum)}
+
+/* ─── імітація діалогового вікна Chrome ─── */
+.dlg{border:2px solid var(--border);border-radius:12px;background:var(--surface);
+  overflow:hidden;box-shadow:0 4px 16px rgba(89,20,41,.10);max-width:460px;margin:0 auto}
+.dlg-bar{background:var(--surf2);border-bottom:1.5px solid var(--border);
+  padding:8px 14px;font-family:var(--f-mono);font-size:13px;color:var(--dim)}
+.dlg-body{padding:16px 18px;font-size:17.5px;color:var(--ink)}
+.dlg-in{margin-top:11px;border:1.5px solid var(--border);border-radius:7px;
+  padding:8px 11px;font-family:var(--f-mono);font-size:16px;color:var(--dim);background:var(--bg)}
+.dlg-btn{display:flex;gap:9px;justify-content:flex-end;padding:0 18px 15px}
+.dlg-btn span{border:1.5px solid var(--border);border-radius:8px;padding:7px 17px;font-size:15.5px}
+.dlg-btn span.ok{background:var(--brand);color:#fff;border-color:var(--brand)}
+
+/* ─── ДОДАНО: слайд-довідник (уся родина конструкцій на одному екрані) ─── */
+.rf{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}
+.rf-c{background:var(--surface);border:1.5px solid var(--border);border-top:4px solid var(--brand);
+  border-radius:10px;padding:9px 13px}
+.rf-c h4{font-family:var(--f-mono);font-size:13px;letter-spacing:1.1px;text-transform:uppercase;
+  color:var(--brand);margin-bottom:5px}
+.rf-c pre{font-family:var(--f-mono);font-size:15.5px;line-height:1.48;white-space:pre-wrap;color:var(--ink);
+  font-variant-ligatures:none}
+
+@media print{
+  body{overflow:visible !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  html{overflow:visible !important}
+  body::before{display:none !important}
+  #nav,#progress,.tapzone{display:none !important}
+  #stage{overflow:visible !important;position:static !important;flex:none !important}
+  *,*::before,*::after{transition:none !important;animation:none !important}
+  .slide,.slide.out,.slide.active{
+    display:flex !important;opacity:1 !important;transform:none !important;
+    position:relative !important;pointer-events:all !important;
+    page-break-after:always;break-after:page;
+    width:100vw;height:100vh;padding:44px 68px;inset:auto}
+  .slide:last-of-type{page-break-after:avoid;break-after:avoid}
+  .title-h1{-webkit-text-fill-color:var(--accent) !important;background:none !important}
+  .reveal .rv-body{display:block !important}
+  .reveal .rv-hint{display:none !important}
+}
+
+/* ─── ЗНАКИ, А НЕ ЛІГАТУРИ ──────────────────────────────────────────
+   JetBrains Mono склеює === в один довгий знак, !== в перекреслену
+   рівність, <= і >= в ≤ і ≥, => в стрілку. Діти мають бачити кожен
+   символ окремо — саме так вони його набирають. Правило успадковується,
+   тому одного на файл досить; не прибирати. ─────────────────────── */
+body,body *{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+
+/* ─── ДОДАНО ДЛЯ УРОКУ 8 ─── стовпчик reveal-карток, щільніший .solo,
+   вивід консолі під кодом */
+.solo li{font-size:16.5px;line-height:1.55;margin-bottom:4px}
+.q3{display:grid;grid-template-columns:1fr;gap:10px}
+.q3 .card{padding:13px 17px}
+.q3 .card h3{font-size:1.1rem;margin-bottom:0}
+.q3 .card p{font-size:16.5px}
+.dp-out.mono{font-family:var(--f-mono);white-space:pre-wrap}
+
+/* ─── ДОДАНО ДЛЯ УРОКУ 9 ─── інлайн-код не розривається, вивід консолі */
+.ic{white-space:nowrap}
+.dp-out.con{font-family:var(--f-mono);font-size:16px;line-height:1.55;white-space:pre-wrap;padding:10px 19px}
+.dp-out.con b{color:var(--faint);font-family:var(--f-body);font-size:12px;letter-spacing:1.2px;text-transform:uppercase;display:block;margin-bottom:2px}
+table.ops td.c{text-align:center;font-family:var(--f-mono)}
+.three .mono{font-size:15.5px;line-height:1.55;margin-bottom:6px}
+a.lnk{color:var(--blue);font-family:var(--f-mono);font-size:.9em;border-bottom:1.5px solid var(--blue);text-decoration:none;word-break:break-all}
+/* ─── ДОДАНО ДЛЯ УРОКУ 11 ─── щільна таблиця родини */
+table.ops.s5 td{font-size:15.5px;padding:7px 10px}
+table.ops.s5 td:first-child{white-space:nowrap}
+.chk-i.reveal{cursor:pointer}
+.chk-i .rv-body{display:none;font-family:var(--f-body);font-size:16px;color:var(--dim);margin-top:4px}
+.chk-i.open .rv-body{display:block}
+.chk-i .rv-hint{font-family:var(--f-body);font-size:14px}
+</style></head>
+<body>
+
+<div id="progress"></div>
+
+<div id="stage">
+  <button class="tapzone tl" onclick="prev()" aria-label="Назад"></button>
+  <button class="tapzone tr" onclick="next()" aria-label="Далі"></button>
+
+
+  <!-- ══════════ 1 · ТИТУЛ ══════════ -->
+  <section class="slide active" id="s0"><div class="slide-inner">
+    <div class="title-wrap">
+      <h1 class="title-h1">Камінь–ножиці–папір</h1>
+      <p class="title-sub">Міні-проєкт II: старт — гра з масиву, функції, обʼєкта і циклу<br>
+        JavaScript · 8 клас · Урок 14 з 35 · 14 грудня</p>
+      <div class="chips">
+        <span class="chip">випадковий хід</span>
+        <span class="chip">whoWins()</span>
+        <span class="chip">{ player, computer }</span>
+        <span class="chip">while до 3 перемог</span>
+        <span class="chip">includes</span>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- ══════════ 2 ── ЩО ВИЙДЕ ══════════ -->
+  <section class="slide" id="s1"><div class="slide-inner">
+    <div class="sh" style="margin-bottom:14px"><div class="si">🎯</div><div>
+      <span class="label lm">Сьогодні · міні-проєкт</span>
+      <h2>Що вийде наприкінці</h2>
+    </div></div>
+    <div class="two" style="grid-template-columns:1.3fr 1fr">
+      <div class="dp">
+        <div class="dp-bar"><span class="dp-dot dr"></span><span class="dp-dot dy"></span>
+          <span class="dp-dot dg2"></span><span class="dp-title">матч до трьох перемог</span></div>
+        <div class="dp-out con"><b>Що бачить гравець</b>prompt  Рахунок 0:0. Твій хід?  → камінь
+alert   Компʼютер: ножиці. Результат: гравець
+prompt  Рахунок 1:0. Твій хід?  →  Папір
+alert   Компʼютер: папір. Результат: нічия
+prompt  Рахунок 1:0. Твій хід?  → вогонь
+alert   Такого ходу немає
+…
+alert   Перемога в матчі! 3:1</div>
+      </div>
+      <div class="steps">
+        <div class="step"><span class="step-n">1</span><span class="step-t">Хід компʼютера — <b>випадковий елемент масиву</b>. Це нове</span></div>
+        <div class="step"><span class="step-n">2</span><span class="step-t">Хто виграв — <b>функція</b> з кількома <span class="ic">return</span></span></div>
+        <div class="step"><span class="step-n">3</span><span class="step-t">Матч до трьох — <b>цикл</b> і <b>обʼєкт</b> рахунку</span></div>
+      </div>
+    </div>
+    <div class="hbox hp mt">Нова папка <span class="ic">js-8/knp</span>: <span class="ic">index.html</span> + <span class="ic">script.js</span>. Каркас — блок «Старт» на сторінці
+      <a class="lnk" href="https://sv2627.github.io/sc/aplus/8-javascript/u14/kod.html">https://sv2627.github.io/sc/aplus/8-javascript/u14/kod.html</a></div>
+  </div></section>
+
+  <!-- ══════════ 3 ── ЗГАДУЄМО ══════════ -->
+  <section class="slide" id="s2"><div class="slide-inner">
+    <div class="sh" style="margin-bottom:12px"><div class="si">🔁</div><div>
+      <span class="label lb">Згадуємо · домашнє уроку 12 і обʼєкти</span>
+      <h2>Що покаже консоль?</h2>
+    </div></div>
+    <div class="two" style="grid-template-columns:1.15fr 1fr;gap:16px">
+      <div class="dp">
+        <div class="dp-bar"><span class="dp-dot dr"></span><span class="dp-dot dy"></span>
+          <span class="dp-dot dg2"></span><span class="dp-title">домашнє уроку 12 · магазин ігор</span></div>
+<div class="dp-code" style="font-size:14.5px;line-height:1.5;padding:11px 15px"><span class="sk">const</span> shop = [
+  { name: <span class="ss">'Minecraft'</span>, price: <span class="sn">749</span>, inStock: <span class="sk">true</span> },
+  { name: <span class="ss">'Portal 2'</span>, price: <span class="sn">179</span>, inStock: <span class="sk">false</span> },
+  { name: <span class="ss">'Hollow Knight'</span>, price: <span class="sn">279</span>, inStock: <span class="sk">true</span> },
+  { name: <span class="ss">'Cuphead'</span>, price: <span class="sn">389</span>, inStock: <span class="sk">true</span> }
+];
+<span class="sk">function</span> <span class="sf">countInStock</span>(arr) {
+  <span class="sk">let</span> n = <span class="sn">0</span>;
+  <span class="sk">for</span> (<span class="sk">let</span> i = <span class="sn">0</span>; i <span class="st">&lt;</span> arr.length; i<span class="st">++</span>) {
+    <span class="sk">if</span> (arr[i].inStock) n<span class="st">++</span>;
+  }
+  <span class="sk">return</span> n;
+}</div>
+      </div>
+      <div class="q3">
+        <div class="card reveal" onclick="this.classList.toggle('open')">
+          <div class="mono">console.log(countInStock(shop));</div>
+          <p class="rv-hint">Скільки? Клацни</p>
+          <div class="rv-body" style="margin-top:4px"><p><b>3</b> — Portal 2 немає в наявності</p></div></div>
+        <div class="card cr reveal" onclick="this.classList.toggle('open')">
+          <div class="mono">console.log(shop[3].name, shop[3].price);</div>
+          <p class="rv-hint">Яка гра? Клацни</p>
+          <div class="rv-body" style="margin-top:4px"><p><b>Cuphead 389</b> — четверта гра, номер 3</p></div></div>
+        <div class="card cp reveal" onclick="this.classList.toggle('open')">
+          <div class="mono" style="white-space:pre">const s = { a: 0, b: 0 };
+s.a++; s.a++; s.b++;
+console.log(s);</div>
+          <p class="rv-hint">Що в обʼєкті? Клацни</p>
+          <div class="rv-body" style="margin-top:4px"><p><b>{ a: 2, b: 1 }</b> — <span class="ic">++</span> працює і з властивістю обʼєкта</p></div></div>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- ══════════ 4 ── ТРИ РІВНІ ══════════ -->
+  <section class="slide" id="s3"><div class="slide-inner">
+    <div class="sh"><div class="si">🪜</div><div>
+      <span class="label lo">Міні-проєкт II · два уроки</span>
+      <h2>Три рівні — кожен наступний містить попередній</h2>
+    </div></div>
+    <div class="lvl">
+      <div class="lv"><span class="lv-s">⭐</span>
+        <span class="lv-t"><b>Один раунд.</b> Масив ходів, випадковий хід компʼютера,
+          функція <span class="ic">whoWins</span>, результат в <span class="ic">alert</span></span></div>
+      <div class="lv"><span class="lv-s">⭐⭐</span>
+        <span class="lv-t"><b>Матч.</b> Цикл до трьох перемог, рахунок в обʼєкті <span class="ic">score</span>, перевірка вводу:
+          пробіли, великі літери, чужий хід і «Скасувати» не ламають гру</span></div>
+      <div class="lv"><span class="lv-s">⭐⭐⭐</span>
+        <span class="lv-t"><b>Статистика.</b> Історія раундів у масиві, нічиї в підсумку,
+          варіант із пʼятьма фігурами</span></div>
+    </div>
+    <div class="tip tm mt"><span class="tip-ico">🧱</span>
+      <div>Сьогодні — ⭐ і ⭐⭐. Урок 15, 21 грудня — завершення і показ</div></div>
+  </div></section>
+
+  <!-- ══════════ 5 ── ВИПАДКОВЕ: УСЯ РОДИНА ══════════ -->
+  <section class="slide" id="s4"><div class="slide-inner">
+    <div class="sh" style="margin-bottom:12px"><div class="si">🎲</div><div>
+      <span class="label lm">Нове · випадкове число і округлення</span>
+      <h2>Math: уся родина на одному екрані</h2>
+    </div></div>
+    <table class="ops s5">
+      <tr><th>Що</th><th>Запис</th><th>Результат</th></tr>
+      <tr><td>випадкове дробове</td><td class="o" style="width:auto">Math.random()</td><td class="r">0.73… (від 0 до 1, сама 1 — ніколи)</td></tr>
+      <tr><td>розтягнути до 3</td><td class="o" style="width:auto">Math.random() * 3</td><td class="r">від 0 до 2.99…</td></tr>
+      <tr><td>округлити вниз</td><td class="o" style="width:auto">Math.floor(2.97)</td><td class="r">2</td></tr>
+      <tr><td>округлити вгору</td><td class="o" style="width:auto">Math.ceil(2.01)</td><td class="r">3</td></tr>
+      <tr><td>до найближчого цілого</td><td class="o" style="width:auto">Math.round(2.5)</td><td class="r">3</td></tr>
+      <tr><td>ціле 0, 1 або 2</td><td class="o" style="width:auto">Math.floor(Math.random() * 3)</td><td class="r">0 / 1 / 2</td></tr>
+      <tr><td>кубик від 1 до 6</td><td class="o" style="width:auto">Math.floor(Math.random() * 6) + 1</td><td class="r">1 … 6</td></tr>
+      <tr><td>випадковий елемент масиву</td><td class="o" style="width:auto">a[Math.floor(Math.random() * a.length)]</td><td class="r">будь-який елемент a</td></tr>
+    </table>
+    <div class="hbox hm mt">Для індексу — завжди <span class="ic">Math.floor</span>: індекси масиву з трьох елементів — <b>0, 1, 2</b></div>
+  </div></section>
+
+  <!-- ══════════ 6 ── ВИПАДКОВИЙ ЕЛЕМЕНТ: ЯК ПРАЦЮЄ ══════════ -->
+  <section class="slide" id="s5"><div class="slide-inner">
+    <div class="sh" style="margin-bottom:12px"><div class="si">🔍</div><div>
+      <span class="label lm">Випадковий елемент · крок за кроком</span>
+      <h2>Звідки береться хід компʼютера</h2>
+    </div></div>
+    <div class="two" style="grid-template-columns:1.1fr 1fr;gap:16px">
+      <div>
+        <div class="dp">
+          <div class="dp-bar"><span class="dp-dot dr"></span><span class="dp-dot dy"></span>
+            <span class="dp-dot dg2"></span><span class="dp-title">script.js</span></div>
+<div class="dp-code" style="font-size:15.5px;line-height:1.6;padding:12px 16px"><span class="sk">const</span> moves = [<span class="ss">'камінь'</span>, <span class="ss">'ножиці'</span>, <span class="ss">'папір'</span>];
+<span class="sk">const</span> i = Math.<span class="sf">floor</span>(Math.<span class="sf">random</span>() * moves.length);
+console.<span class="sf">log</span>(i, moves[i]);</div>
+        </div>
+        <table class="ops mt">
+          <tr><th>Крок</th><th>Приклад</th></tr>
+          <tr><td>Math.random()</td><td class="c">0.73</td></tr>
+          <tr><td>× moves.length (3)</td><td class="c">2.19</td></tr>
+          <tr><td>Math.floor</td><td class="c">2</td></tr>
+          <tr><td>moves[2]</td><td class="c">'папір'</td></tr>
+        </table>
+      </div>
+      <div class="q3">
+        <div class="card reveal" onclick="this.classList.toggle('open')">
+          <h3>Передбач: які бувають значення i?</h3>
+          <div class="rv-body"><p><b>0, 1, 2</b> — рівно індекси трьох ходів</p></div></div>
+        <div class="card cr reveal" onclick="this.classList.toggle('open')">
+          <h3>А з Math.round замість floor?</h3>
+          <div class="rv-body"><p>Буває й <b>3</b> → <span class="ic">moves[3]</span> = <b>undefined</b>. А 0 випадає вдвічі рідше за 1 і 2</p></div></div>
+        <div class="card cp reveal" onclick="this.classList.toggle('open')">
+          <h3>У масиві стало 5 ходів. Що міняти?</h3>
+          <div class="rv-body"><p><b>Нічого</b> — <span class="ic">moves.length</span> сам стане 5. Тому не пишемо <span class="ic">* 3</span></p></div></div>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- ══════════ 7 ── ХТО КОГО БʼЄ ══════════ -->
+  <section class="slide" id="s6"><div class="slide-inner">
+    <div class="sh" style="margin-bottom:12px"><div class="si">✊</div><div>
+      <span class="label lo">На листочку</span>
+      <h2>Хто кого бʼє: таблиця 3 × 3</h2>
+    </div></div>
+    <div class="two" style="grid-template-columns:1fr 1.15fr">
+      <div>
+        <div class="hbox hm">Камінь бʼє <b>ножиці</b></div>
+        <div class="hbox hp">Ножиці бʼють <b>папір</b></div>
+        <div class="hbox ho">Папір бʼє <b>камінь</b></div>
+        <div class="hbox hr">Однакові ходи — <b>нічия</b></div>
+        <p style="font-size:17px;margin-top:10px">Намалюй таблицю: рядки — хід гравця, стовпці — хід компʼютера. У клітинці: <b>Г</b>, <b>К</b> або <b>=</b></p>
+      </div>
+      <div class="card reveal" onclick="this.classList.toggle('open')">
+        <h3>Звір свою таблицю</h3>
+        <p class="rv-hint">Спершу заповни, потім клацни</p>
+        <div class="rv-body">
+          <table class="ops">
+            <tr><th>гравець ↓ · компʼютер →</th><th>камінь</th><th>ножиці</th><th>папір</th></tr>
+            <tr><td>камінь</td><td class="c">=</td><td class="c">Г</td><td class="c">К</td></tr>
+            <tr><td>ножиці</td><td class="c">К</td><td class="c">=</td><td class="c">Г</td></tr>
+            <tr><td>папір</td><td class="c">Г</td><td class="c">К</td><td class="c">=</td></tr>
+          </table>
+          <p class="mt" style="font-size:16px">Нічиїх — 3, перемог гравця — 3, компʼютера — 3. Умова «гравець виграв» — рівно три клітинки «Г»</p>
+        </div>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- ══════════ 8 ── КРОК 1 ══════════ -->
+  <section class="slide" id="s7"><div class="slide-inner">
+    <div class="sh" style="margin-bottom:12px"><div class="si">🧪</div><div>
+      <span class="label lb">Крок 1 · приклад</span>
+      <h2>Хід компʼютера і хід гравця</h2>
+    </div></div>
+    <div class="two" style="grid-template-columns:1.55fr 1fr">
+      <div class="dp">
+        <div class="dp-bar"><span class="dp-dot dr"></span><span class="dp-dot dy"></span>
+          <span class="dp-dot dg2"></span><span class="dp-title">js-8/knp/script.js</span></div>
+<div class="dp-code" style="font-size:15.5px;line-height:1.55;padding:12px 17px"><span class="sk">const</span> moves = [<span class="ss">'камінь'</span>, <span class="ss">'ножиці'</span>, <span class="ss">'папір'</span>];
+<span class="sk">function</span> <span class="sf">computerMove</span>() {
+  <span class="sk">return</span> moves[Math.<span class="sf">floor</span>(Math.<span class="sf">random</span>() * moves.length)];
+}
+<span class="sk">function</span> <span class="sf">cleanMove</span>(raw) {
+  <span class="sk">return</span> raw.<span class="sf">trim</span>().<span class="sf">toLowerCase</span>();
+}
+<span class="sk">const</span> player = <span class="sf">cleanMove</span>(<span class="sf">prompt</span>(<span class="ss">'Камінь, ножиці чи папір?'</span>));
+<span class="sk">if</span> (<span class="st">!</span>moves.<span class="sf">includes</span>(player)) {
+  <span class="sf">alert</span>(<span class="ss">'Такого ходу немає'</span>);
+} <span class="sk">else</span> {
+  <span class="sf">alert</span>(<span class="ss">`Ти: ${player}. Компʼютер: ${</span><span class="sf">computerMove</span>()<span class="ss">}`</span>);
+}</div>
+      </div>
+      <div>
+        <div class="hbox hm">Ходи — <b>в одному масиві</b>: і для випадкового ходу, і для перевірки вводу</div>
+        <div class="hbox hp"><span class="ic">' Камінь '</span> після <span class="ic">cleanMove</span> — <span class="ic">'камінь'</span>: приймається</div>
+        <div class="hbox hr">«Скасувати» — <span class="ic">null.trim()</span> і червоний рядок TypeError. Це ⭐⭐ практики 1</div>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- ══════════ 9 ── ПРАКТИКА 1 ══════════ -->
+  <section class="slide" id="s8"><div class="slide-inner">
+    <div class="prac">
+      <div class="prac-h"><span class="badge">Практика 1</span>
+        <span class="t">Хід компʼютера і чистий ввід</span><span class="tmr">8 хвилин</span></div>
+      <div class="two" style="gap:14px;grid-template-columns:1fr 1.4fr">
+      <div class="demo" style="margin-bottom:0"><span class="lbl">Приклад — серце кроку</span>
+        <div class="mono" style="white-space:pre">const moves = ['камінь',
+  'ножиці', 'папір'];
+function computerMove() {
+  return moves[Math.floor(
+    Math.random() * moves.length)];
+}</div>
+        <p class="mt" style="font-size:15.5px">Каркас і повний крок 1:<br><a class="lnk" href="https://sv2627.github.io/sc/aplus/8-javascript/u14/kod.html">https://sv2627.github.io/sc/aplus/8-javascript/u14/kod.html</a></p></div>
+      <div class="solo"><span class="lbl">Тепер самостійно</span>
+        <ul>
+          <li>Папка <span class="ic">js-8/knp</span>, набери крок 1. Запусти пʼять разів (F5) — компʼютер ходить по-різному?</li>
+          <li>Перевір ввід: <span class="ic">' Камінь '</span> — приймається, <span class="ic">'вогонь'</span> — «Такого ходу немає»</li>
+          <li>Цикл <span class="ic">for</span>: 10 разів <span class="ic">console.log(computerMove())</span> — усі три ходи є, жодного <span class="ic">undefined</span></li>
+          <li>Зламай: <span class="ic">Math.round</span> замість <span class="ic">Math.floor</span> — 20 разів у консоль. Зʼявився <span class="ic">undefined</span>? Поверни <span class="ic">floor</span></li>
+          <li>⭐⭐ «Скасувати» — «Гру перервано» без червоного рядка: перевір <span class="ic">raw === null</span> до <span class="ic">cleanMove</span></li>
+          <li>⭐⭐⭐ Скорочення <span class="ic">к</span>, <span class="ic">н</span>, <span class="ic">п</span>: функція <span class="ic">fullMove(s)</span> з кількома <span class="ic">return</span> повертає повний хід</li>
+        </ul>
+      </div>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- ══════════ 10 ── КРОК 2 ══════════ -->
+  <section class="slide" id="s9"><div class="slide-inner">
+    <div class="sh" style="margin-bottom:12px"><div class="si">⚖️</div><div>
+      <span class="label lb">Крок 2 · приклад</span>
+      <h2>Функція <span class="ic">whoWins</span>: таблиця 3 × 3 у коді</h2>
+    </div></div>
+    <div class="two" style="grid-template-columns:1.55fr 1fr">
+      <div class="dp">
+        <div class="dp-bar"><span class="dp-dot dr"></span><span class="dp-dot dy"></span>
+          <span class="dp-dot dg2"></span><span class="dp-title">js-8/knp/script.js</span></div>
+<div class="dp-code" style="font-size:15.5px;line-height:1.55;padding:12px 17px"><span class="sk">function</span> <span class="sf">whoWins</span>(player, computer) {
+  <span class="sk">if</span> (player <span class="st">===</span> computer) <span class="sk">return</span> <span class="ss">'нічия'</span>;
+  <span class="sk">if</span> ((player <span class="st">===</span> <span class="ss">'камінь'</span> <span class="st">&amp;&amp;</span> computer <span class="st">===</span> <span class="ss">'ножиці'</span>) <span class="st">||</span>
+      (player <span class="st">===</span> <span class="ss">'ножиці'</span> <span class="st">&amp;&amp;</span> computer <span class="st">===</span> <span class="ss">'папір'</span>) <span class="st">||</span>
+      (player <span class="st">===</span> <span class="ss">'папір'</span> <span class="st">&amp;&amp;</span> computer <span class="st">===</span> <span class="ss">'камінь'</span>)) {
+    <span class="sk">return</span> <span class="ss">'гравець'</span>;
+  }
+  <span class="sk">return</span> <span class="ss">'компʼютер'</span>;
+}</div>
+      </div>
+      <div>
+        <div class="hbox hm">Три клітинки «Г» з таблиці — три пари в дужках через <span class="ic">||</span></div>
+        <div class="hbox hp">Нічия — <b>першою</b>: вужча умова першою</div>
+        <div class="hbox ho">Решта клітинок — «К». Окремо їх не перелічуємо: останній <span class="ic">return</span></div>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- ══════════ 11 ── ПЕРЕДБАЧ ══════════ -->
+  <section class="slide" id="s10"><div class="slide-inner">
+    <div class="sh" style="margin-bottom:12px"><div class="si">🔮</div><div>
+      <span class="label lo">Передбач</span>
+      <h2>Що поверне <span class="ic">whoWins</span>?</h2>
+    </div></div>
+    <div class="three">
+      <div class="card reveal" onclick="this.classList.toggle('open')">
+        <div class="mono">whoWins('папір', 'ножиці')</div>
+        <p class="rv-hint">Спершу вголос, потім клацни</p>
+        <div class="rv-body"><p><b>'компʼютер'</b> — ножиці ріжуть папір</p></div></div>
+      <div class="card cp reveal" onclick="this.classList.toggle('open')">
+        <div class="mono">whoWins('камінь', 'камінь')</div>
+        <p class="rv-hint">Спершу вголос, потім клацни</p>
+        <div class="rv-body"><p><b>'нічия'</b> — перший же <span class="ic">return</span></p></div></div>
+      <div class="card cr reveal" onclick="this.classList.toggle('open')">
+        <div class="mono">whoWins('Камінь', 'ножиці')</div>
+        <p class="rv-hint">Спершу вголос, потім клацни</p>
+        <div class="rv-body"><p><b>'компʼютер'</b>! «Камінь» з великої не збігся з жодною парою. Тому ввід — через <span class="ic">cleanMove</span></p></div></div>
+    </div>
+    <div class="tip tm mt"><span class="tip-ico">🧾</span>
+      <div>Функцію перевіряють <b>без гри</b>: девʼять викликів <span class="ic">console.log(whoWins(…))</span> — і звірити з таблицею 3 × 3</div></div>
+  </div></section>
+
+  <!-- ══════════ 12 ── ПРАКТИКА 2 ══════════ -->
+  <section class="slide" id="s11"><div class="slide-inner">
+    <div class="prac">
+      <div class="prac-h"><span class="badge">Практика 2</span>
+        <span class="t">whoWins і один раунд · ⭐</span><span class="tmr">9 хвилин</span></div>
+      <div class="two" style="gap:14px;grid-template-columns:1fr 1.4fr">
+      <div class="demo" style="margin-bottom:0"><span class="lbl">Приклад — один раунд</span>
+        <div class="mono" style="white-space:pre">const computer = computerMove();
+const result =
+  whoWins(player, computer);
+alert(`Компʼютер: ${computer}.
+Результат: ${result}`);</div></div>
+      <div class="solo"><span class="lbl">Тепер самостійно</span>
+        <ul>
+          <li>Набери <span class="ic">whoWins</span>. Девʼять викликів у консоль — збігається з таблицею 3 × 3?</li>
+          <li>У гілці <span class="ic">else</span> кроку 1 — один раунд, як у прикладі</li>
+          <li>Функція <span class="ic">message(result)</span> з кількома <span class="ic">return</span>: «Ти виграв!», «Виграв компʼютер», «Нічия»</li>
+          <li>Зіграй 5 раундів (F5): хоч раз кожен із трьох результатів?</li>
+          <li>⭐⭐ <span class="ic">beats(a, b)</span> — «a бʼє b», <span class="ic">true</span> / <span class="ic">false</span>. <span class="ic">whoWins</span> кличе її: <span class="ic">if (beats(player, computer))</span></li>
+          <li>⭐⭐⭐ Обʼєкт <span class="ic">winsOver = { камінь: 'ножиці', … }</span>: гравець виграв, якщо <span class="ic">winsOver[player] === computer</span></li>
+        </ul>
+      </div>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- ══════════ 13 ── КРОК 3 ══════════ -->
+  <section class="slide" id="s12"><div class="slide-inner">
+    <div class="sh" style="margin-bottom:10px"><div class="si">🔁</div><div>
+      <span class="label lb">Крок 3 · приклад</span>
+      <h2>Матч до трьох перемог: рахунок — обʼєкт</h2>
+    </div></div>
+    <div class="two" style="grid-template-columns:1.6fr 1fr">
+      <div class="dp">
+        <div class="dp-bar"><span class="dp-dot dr"></span><span class="dp-dot dy"></span>
+          <span class="dp-dot dg2"></span><span class="dp-title">js-8/knp/script.js · замість одного раунду</span></div>
+<div class="dp-code" style="font-size:14.5px;line-height:1.5;padding:11px 16px"><span class="sk">const</span> score = { player: <span class="sn">0</span>, computer: <span class="sn">0</span> };
+<span class="sk">while</span> (score.player <span class="st">&lt;</span> <span class="sn">3</span> <span class="st">&amp;&amp;</span> score.computer <span class="st">&lt;</span> <span class="sn">3</span>) {
+  <span class="sk">const</span> raw = <span class="sf">prompt</span>(
+    <span class="ss">`Рахунок ${score.player}:${score.computer}. Твій хід?`</span>);
+  <span class="sk">if</span> (raw <span class="st">===</span> <span class="sk">null</span>) <span class="sk">break</span>;
+  <span class="sk">const</span> player = <span class="sf">cleanMove</span>(raw);
+  <span class="sk">if</span> (<span class="st">!</span>moves.<span class="sf">includes</span>(player)) {
+    <span class="sf">alert</span>(<span class="ss">'Такого ходу немає'</span>);
+    <span class="sk">continue</span>;
+  }
+  <span class="sk">const</span> computer = <span class="sf">computerMove</span>();
+  <span class="sk">const</span> result = <span class="sf">whoWins</span>(player, computer);
+  <span class="sk">if</span> (result <span class="st">===</span> <span class="ss">'гравець'</span>) score.player<span class="st">++</span>;
+  <span class="sk">if</span> (result <span class="st">===</span> <span class="ss">'компʼютер'</span>) score.computer<span class="st">++</span>;
+  <span class="sf">alert</span>(<span class="ss">`Компʼютер: ${computer}. Результат: ${result}`</span>);
+}</div>
+      </div>
+      <div>
+        <div class="hbox hm">Рахунок — <b>один обʼєкт</b> з двома властивостями. <span class="ic">score.player++</span> — як <span class="ic">n++</span>, тільки з крапкою</div>
+        <div class="hbox hp"><span class="ic">&amp;&amp;</span> — гра йде, поки <b>обидва</b> менше трьох</div>
+        <div class="hbox hr">Без <span class="ic">++</span> цикл не закінчиться ніколи: рахунок має <b>рости</b></div>
+        <div class="hbox ho">Нічия не змінює рахунку — раунд просто повторюється</div>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- ══════════ 14 ── ПЕРЕДБАЧ ══════════ -->
+  <section class="slide" id="s13"><div class="slide-inner">
+    <div class="sh" style="margin-bottom:12px"><div class="si">🔮</div><div>
+      <span class="label lo">Передбач · рахунок-обʼєкт</span>
+      <h2>Що в <span class="ic">score</span>?</h2>
+    </div></div>
+    <div class="three">
+      <div class="card reveal" onclick="this.classList.toggle('open')">
+        <div class="mono" style="white-space:pre">const score = {
+  player: 0, computer: 0 };
+const r = ['гравець', 'нічия',
+  'компʼютер', 'гравець'];
+for (let i = 0; i &lt; r.length; i++) {
+  if (r[i] === 'гравець')
+    score.player++;
+  if (r[i] === 'компʼютер')
+    score.computer++;
+}
+console.log(score);</div>
+        <p class="rv-hint">Спершу вголос, потім клацни</p>
+        <div class="rv-body"><p><b>{ player: 2, computer: 1 }</b> — нічия не рахується</p></div></div>
+      <div class="card cp reveal" onclick="this.classList.toggle('open')">
+        <div class="mono" style="white-space:pre">const score = {
+  player: 2, computer: 2 };
+score.player + 1;
+console.log(score.player);</div>
+        <p class="rv-hint">2 чи 3?</p>
+        <div class="rv-body"><p><b>2</b> — <span class="ic">+ 1</span> порахував, але <b>не зберіг</b>. Зберігає <span class="ic">score.player++</span> або <span class="ic">score.player += 1</span></p></div></div>
+      <div class="card cr reveal" onclick="this.classList.toggle('open')">
+        <div class="mono" style="white-space:pre">const score = {
+  player: 3, computer: 1 };
+console.log(score.player &lt; 3
+  &amp;&amp; score.computer &lt; 3);</div>
+        <p class="rv-hint">Гра йде далі?</p>
+        <div class="rv-body"><p><b>false</b> — гравець дійшов до 3, цикл зупиняється</p></div></div>
+    </div>
+  </div></section>
+
+  <!-- ══════════ 15 ── ПРАКТИКА 3 ══════════ -->
+  <section class="slide" id="s14"><div class="slide-inner">
+    <div class="prac">
+      <div class="prac-h"><span class="badge">Практика 3</span>
+        <span class="t">Матч до трьох · ⭐⭐</span><span class="tmr">10 хвилин</span></div>
+      <div class="two" style="gap:14px;grid-template-columns:1fr 1.4fr">
+      <div class="demo" style="margin-bottom:0"><span class="lbl">Приклад — після циклу</span>
+        <div class="mono" style="white-space:pre">if (score.player === 3) {
+  alert('Перемога в матчі!');
+} else if (score.computer === 3) {
+  alert('Матч виграв компʼютер');
+} else {
+  alert('Гру перервано');
+}</div></div>
+      <div class="solo"><span class="lbl">Тепер самостійно</span>
+        <ul>
+          <li>Заміни один раунд циклом з кроку 3. Рахунок видно в кожному <span class="ic">prompt</span></li>
+          <li>Після циклу — три фінали, як у прикладі. У фіналі — рахунок: <span class="ic">3:1</span></li>
+          <li>Зіграй матч двічі до кінця. Нічия рахунок не змінює?</li>
+          <li><span class="ic">'вогонь'</span> посеред матчу — «Такого ходу немає», раунд не зараховано</li>
+          <li>⭐⭐ До <span class="ic">score</span> додай <span class="ic">draws</span> і <span class="ic">rounds</span> — у фіналі: «Раундів: 6, нічиїх: 2»</li>
+          <li>⭐⭐⭐ Історія: масив <span class="ic">history</span>, після раунду <span class="ic">push(`${player}–${computer}`)</span>, у фіналі <span class="ic">join(', ')</span></li>
+        </ul>
+      </div>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- ══════════ 16 ── ДОВІДНИК ══════════ -->
+  <section class="slide" id="s15"><div class="slide-inner">
+    <div class="sh" style="margin-bottom:10px"><div class="si">📌</div><div>
+      <span class="label lm">Довідник — на дошці, поки пишемо</span>
+      <h2>Уся гра на одному екрані</h2>
+    </div></div>
+    <div class="rf">
+      <div class="rf-c"><h4>ввід</h4><pre>const raw = prompt('…');
+if (raw === null) break;
+raw.trim().toLowerCase()</pre></div>
+      <div class="rf-c"><h4>є такий хід?</h4><pre>moves.includes(player)
+!moves.includes(player)</pre></div>
+      <div class="rf-c"><h4>випадковий хід</h4><pre>moves[Math.floor(
+  Math.random() * moves.length)]</pre></div>
+      <div class="rf-c"><h4>кілька return</h4><pre>if (a === b) return 'нічия';
+if (…) return 'гравець';
+return 'компʼютер';</pre></div>
+      <div class="rf-c"><h4>рахунок · матч</h4><pre>const score = {
+  player: 0, computer: 0 };
+while (score.player &lt; 3 &amp;&amp;
+       score.computer &lt; 3) {…}</pre></div>
+      <div class="rf-c"><h4>пропустити · вийти</h4><pre>continue // чужий хід
+break    // Скасувати
+score.player++;</pre></div>
+    </div>
+    <div class="tip to mt"><span class="tip-ico">🔦</span>
+      <div>Вкладка зависла — цикл не закінчується: рахунок не росте. Закрий вкладку, перевір <span class="ic">score.player++</span> і <span class="ic">&amp;&amp;</span></div></div>
+  </div></section>
+
+  <!-- ══════════ 17 ── ВИПРАВ ══════════ -->
+  <section class="slide" id="s16"><div class="slide-inner">
+    <div class="sh" style="margin-bottom:12px"><div class="si">🔧</div><div>
+      <span class="label lo">Виправ — не запускай, знайди очима</span>
+      <h2>Матч, який не закінчується вчасно</h2>
+    </div></div>
+    <div class="two" style="grid-template-columns:1.35fr 1fr">
+      <div class="dp">
+        <div class="dp-bar"><span class="dp-dot dr"></span><span class="dp-dot dy"></span>
+          <span class="dp-dot dg2"></span><span class="dp-title">script.js · зламано навмисно</span></div>
+<div class="dp-code" style="font-size:14.5px;line-height:1.55;padding:12px 17px"><span class="cm">1</span>  <span class="sk">const</span> score = { player: <span class="sn">0</span>, computer: <span class="sn">0</span> };
+<span class="cm">2</span>  <span class="sk">while</span> (score.player <span class="st">&lt;</span> <span class="sn">3</span> <span class="st">||</span> score.computer <span class="st">&lt;</span> <span class="sn">3</span>) {
+<span class="cm">3</span>    <span class="sk">const</span> raw = <span class="sf">prompt</span>(<span class="ss">'Твій хід?'</span>);
+<span class="cm">4</span>    <span class="sk">if</span> (raw <span class="st">===</span> <span class="sk">null</span>) <span class="sk">break</span>;
+<span class="cm">5</span>    <span class="sk">const</span> player = <span class="sf">cleanMove</span>(raw);
+<span class="cm">6</span>    <span class="sk">const</span> computer = moves[Math.<span class="sf">floor</span>(Math.<span class="sf">random</span>() * <span class="sn">3</span>) + <span class="sn">1</span>];
+<span class="cm">7</span>    <span class="sk">const</span> result = <span class="sf">whoWins</span>(player, computer);
+<span class="cm">8</span>    <span class="sk">if</span> (result <span class="st">===</span> <span class="ss">'гравець'</span>) score.player + <span class="sn">1</span>;
+<span class="cm">9</span>    <span class="sk">if</span> (result <span class="st">===</span> <span class="ss">'компʼютер'</span>) score.computer<span class="st">++</span>;
+<span class="cm">10</span> }</div>
+      </div>
+      <div class="q3">
+        <div class="card cr reveal" onclick="this.classList.toggle('open')">
+          <h3>Біда 1 — умова циклу. Клацни</h3>
+          <div class="rv-body"><p><b>Рядок 2:</b> <span class="ic">||</span> — матч іде, поки <b>обидва</b> не дійдуть до 3. Треба <span class="ic">&amp;&amp;</span></p></div></div>
+        <div class="card cp reveal" onclick="this.classList.toggle('open')">
+          <h3>Біда 2 — хід компʼютера. Клацни</h3>
+          <div class="rv-body"><p><b>Рядок 6:</b> <span class="ic">+ 1</span> дає індекси 1, 2, 3: «камінь» не ходить ніколи, а раз на три — <span class="ic">undefined</span></p></div></div>
+        <div class="card co reveal" onclick="this.classList.toggle('open')">
+          <h3>Біда 3 — рахунок гравця. Клацни</h3>
+          <div class="rv-body"><p><b>Рядок 8:</b> <span class="ic">score.player + 1</span> не зберігає. Треба <span class="ic">score.player++</span></p></div></div>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- ══════════ 18 ── ТЕСТИ ══════════ -->
+  <section class="slide" id="s17"><div class="slide-inner">
+    <div class="sh" style="margin-bottom:12px"><div class="si">✅</div><div>
+      <span class="label lm">Перевір себе</span>
+      <h2>Таблиця тестів</h2>
+    </div></div>
+    <table class="ops">
+      <tr><th>Що робиш</th><th>Що має статися</th></tr>
+      <tr><td>9 викликів <span class="ic">whoWins</span> у консоль</td><td>збігаються з таблицею 3 × 3</td></tr>
+      <tr><td>10 разів <span class="ic">computerMove()</span></td><td>є всі три ходи, жодного <span class="ic">undefined</span></td></tr>
+      <tr><td>ввів <span class="ic">'  ПАПІР '</span></td><td>прийнято як «папір»</td></tr>
+      <tr><td>ввів <span class="ic">'вогонь'</span></td><td>«Такого ходу немає», рахунок той самий</td></tr>
+      <tr><td>нічия</td><td>рахунок не змінився, гра питає далі</td></tr>
+      <tr><td>⭐⭐ «Скасувати» посеред матчу</td><td>«Гру перервано», у консолі чисто</td></tr>
+      <tr><td>⭐⭐ матч до кінця</td><td>зупинився рівно на 3 перемогах одного з гравців</td></tr>
+    </table>
+  </div></section>
+
+  <!-- ══════════ 19 ── БАНК ══════════ -->
+  <section class="slide" id="s18"><div class="slide-inner">
+    <div class="sh"><div class="si">🎒</div><div>
+      <span class="label lp">Зробив усе?</span>
+      <h2>Банк завдань — бери будь-яке</h2>
+    </div></div>
+    <div class="bank">
+      <div class="bk"><b>До скількох?</b> На початку <span class="ic">prompt</span>: «До скількох перемог?» — замість 3. Не забудь <span class="ic">Number()</span></div>
+      <div class="bk"><b>Імʼя гравця.</b> У кожному повідомленні: «Оля: камінь. Компʼютер: папір»</div>
+      <div class="bk"><b>Значки.</b> <span class="ic">icon(move)</span> з кількома <span class="ic">return</span>: ✊ ✌️ ✋ у повідомленнях</div>
+      <div class="bk"><b>Упертий компʼютер.</b> Тимчасово завжди «камінь» — пройди матч 3:0 і перевір фінал</div>
+      <div class="bk"><b>Пʼять фігур.</b> + «ящірка» і «спок». Хто кого бʼє — знайди правила й допиши <span class="ic">whoWins</span></div>
+      <div class="bk"><b>Реванш.</b> Після матчу <span class="ic">confirm('Ще матч?')</span> і <span class="ic">do...while</span> навколо гри</div>
+      <div class="bk"><b>Чесний компʼютер.</b> 300 викликів <span class="ic">computerMove</span>: обʼєкт <span class="ic">{ камінь: 0, … }</span>, по скільки кожного? Близько 100?</div>
+      <div class="bk"><b>Коротка історія.</b> Замість ходів — <span class="ic">Г</span>, <span class="ic">К</span>, <span class="ic">=</span>: «Г = К Г Г»</div>
+    </div>
+    <div class="hbox hm mt">Усі вісім — тим, що вже було: масив, функція, обʼєкт, цикл, і сьогоднішній випадковий хід</div>
+  </div></section>
+
+  <!-- ══════════ 20 ── ЗДАЄМО ══════════ -->
+  <section class="slide" id="s19"><div class="slide-inner">
+    <div class="sh"><div class="si">📤</div><div>
+      <span class="label lm">Здаємо</span>
+      <h2>Підписати рівень і зберегти</h2>
+    </div></div>
+    <div class="two">
+      <div class="steps">
+        <div class="step"><span class="step-n">1</span>
+          <span class="step-t">Гра — в одному <span class="ic">script.js</span>, таблиця тестів пройдена</span></div>
+        <div class="step"><span class="step-n">2</span>
+          <span class="step-t">У консолі <b>жодного червоного рядка</b>. Службові <span class="ic">console.log</span> — прибрати</span></div>
+        <div class="step"><span class="step-n">3</span>
+          <span class="step-t">Прізвище і рівень — <b>першими рядками</b> <span class="ic">script.js</span>, потім <span class="ic">Ctrl+S</span>. Папку <b>не видаляти</b></span></div>
+      </div>
+      <div class="dp">
+        <div class="dp-bar"><span class="dp-dot dr"></span><span class="dp-dot dy"></span>
+          <span class="dp-dot dg2"></span><span class="dp-title">knp/script.js</span></div>
+        <div class="dp-code" style="font-size:15.5px;line-height:1.6"><span class="cm">// Міні-проєкт II · Камінь–ножиці–папір
+// Прізвище Імʼя · рівень ⭐⭐
+// зроблено: крок 1, 2, 3; draws</span>
+
+<span class="sk">const</span> moves = [<span class="ss">'камінь'</span>, <span class="ss">'ножиці'</span>, <span class="ss">'папір'</span>];
+…</div>
+      </div>
+    </div>
+    <p class="center mt" style="color:var(--faint);font-size:17px">Урок 15 · 21 грудня · Міні-проєкт II: завершення і показ</p>
+  </div></section>
+
+  <!-- ══════════ 21 ── ДОМАШНЄ ЗАВДАННЯ ══════════ -->
+  <section class="slide" id="s20"><div class="slide-inner">
+    <div class="sh" style="margin-bottom:12px"><div class="si">🏠</div><div>
+      <span class="label lo">Домашнє завдання · 10 хвилин</span>
+      <h2>Матч без prompt: ходи вже записано</h2>
+    </div></div>
+    <div class="hbox hm" style="margin-top:0">Заготовка — блок «Домашнє», кнопка «Скопіювати»:
+      <a class="lnk" href="https://sv2627.github.io/sc/aplus/8-javascript/u14/kod.html">https://sv2627.github.io/sc/aplus/8-javascript/u14/kod.html</a> ·
+      <strong>codepen.io</strong>, панель <b>JS</b>, кнопка <b>Console</b> ·
+      код — у <strong>Google Classroom · 8 клас</strong> до <strong>21 грудня</strong></div>
+    <div class="two" style="grid-template-columns:1fr 1.2fr;gap:16px;margin-top:10px">
+      <div class="steps" style="gap:8px">
+        <div class="step" style="padding:9px 15px"><span class="step-n">1</span><span class="step-t" style="font-size:16px">
+          <span class="ic">// ДОПИШИ ТУТ 1</span> — третя пара, де виграє гравець: <b>папір</b> проти <b>каменя</b>:
+          <span class="ic">if (player === 'папір' &amp;&amp; computer === 'камінь') return 'гравець';</span></span></div>
+        <div class="step" style="padding:9px 15px"><span class="step-n">2</span><span class="step-t" style="font-size:16px">
+          <span class="ic">// ДОПИШИ ТУТ 2</span> — два рядки: <span class="ic">'гравець'</span> → <span class="ic">score.player++</span>, <span class="ic">'компʼютер'</span> → <span class="ic">score.computer++</span></span></div>
+        <div class="step" style="padding:9px 15px"><span class="step-n">3</span><span class="step-t" style="font-size:16px">
+          Має вийти <span class="ic">Гравець 2 : Компʼютер 2</span>. Останній хід компʼютера заміни на <span class="ic">'камінь'</span> — має стати <span class="ic">3 : 1</span></span></div>
+      </div>
+      <div class="dp">
+        <div class="dp-bar"><span class="dp-dot dr"></span><span class="dp-dot dy"></span>
+          <span class="dp-dot dg2"></span><span class="dp-title">заготовка · головне</span></div>
+<div class="dp-code" style="font-size:13.5px;line-height:1.42;padding:10px 14px"><span class="sk">function</span> <span class="sf">whoWins</span>(player, computer) {
+  <span class="sk">if</span> (player <span class="st">===</span> computer) <span class="sk">return</span> <span class="ss">'нічия'</span>;
+  <span class="cm">// …дві пари, де виграє гравець</span>
+  <span class="cm">// ДОПИШИ ТУТ 1</span>
+  <span class="sk">return</span> <span class="ss">'компʼютер'</span>;
+}
+<span class="sk">const</span> players = [<span class="ss">'ножиці'</span>, <span class="ss">'папір'</span>, …];
+<span class="sk">const</span> comps   = [<span class="ss">'папір'</span>, <span class="ss">'камінь'</span>, …];
+<span class="sk">const</span> score = { player: <span class="sn">0</span>, computer: <span class="sn">0</span> };
+<span class="sk">for</span> (<span class="sk">let</span> i = <span class="sn">0</span>; i <span class="st">&lt;</span> players.length; i<span class="st">++</span>) {
+  <span class="sk">const</span> result = <span class="sf">whoWins</span>(players[i], comps[i]);
+  <span class="cm">// ДОПИШИ ТУТ 2</span>
+}
+<span class="cm">// зараз: Гравець 0 : Компʼютер 0</span></div>
+      </div>
+    </div>
+  </div></section>
+
+</div>
+
+<div id="nav">
+  <button class="nbtn" onclick="prev()">← Назад</button>
+  <div id="dots"></div>
+  <span id="ctr">1 / 1</span>
+  <button class="nbtn" onclick="next()">Далі →</button>
+</div>
+
+<script>
+const TOTAL = document.querySelectorAll('.slide').length;
+let cur = 0;
+
+const dotsEl = document.getElementById('dots');
+for (let i = 0; i < TOTAL; i++) {
+  const d = document.createElement('div');
+  d.className = 'dot' + (i === 0 ? ' on' : '');
+  d.title = 'Слайд ' + (i + 1);
+  d.onclick = () => goTo(i);
+  dotsEl.appendChild(d);
+}
+
+function goTo(n) {
+  const from = document.getElementById('s' + cur);
+  from.classList.remove('active');
+  from.classList.add('out');
+  setTimeout(() => from.classList.remove('out'), 450);
+  cur = Math.max(0, Math.min(TOTAL - 1, n));
+  document.getElementById('s' + cur).classList.add('active');
+  document.getElementById('progress').style.width = ((cur + 1) / TOTAL * 100) + '%';
+  document.getElementById('ctr').textContent = (cur + 1) + ' / ' + TOTAL;
+  document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('on', i === cur));
+}
+function next() { if (cur < TOTAL - 1) goTo(cur + 1); }
+function prev() { if (cur > 0) goTo(cur - 1); }
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); next(); }
+  if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); prev(); }
+  if (e.key === 'Home') { e.preventDefault(); goTo(0); }
+  if (e.key === 'End') { e.preventDefault(); goTo(TOTAL - 1); }
+  if (e.key === 'f' || e.key === 'F' || e.key === 'а' || e.key === 'А') {
+    document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+  }
+});
+
+let tx = 0, ty = 0;
+document.addEventListener('touchstart', e => {
+  tx = e.touches[0].clientX; ty = e.touches[0].clientY;
+}, {passive:true});
+document.addEventListener('touchend', e => {
+  const dx = tx - e.changedTouches[0].clientX;
+  const dy = ty - e.changedTouches[0].clientY;
+  if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy)) dx > 0 ? next() : prev();
+}, {passive:true});
+
+goTo(0);
+</script>
+</body>
+</html>

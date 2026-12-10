@@ -131,9 +131,9 @@ body,body *{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
   <a class="row" href="u15/">
     <span class="rn">15</span><span class="rt">Compiler and interpreter · Компілятор і інтерпретатор</span>
     <span class="rd">10.12.2026</span></a>
-  <div class="row off">
+  <a class="row" href="u16/">
     <span class="rn">16</span><span class="rt">All constructs, real data · Усі конструкції, справжні дані</span>
-    <span class="rd">17.12.2026</span></div>
+    <span class="rd">17.12.2026</span></a>
 </div>
 
 <div class="per"><span>III період · юніт 9.2 Computer systems and networks + 9.5, ч. 1</span><span>уроки 17–26 · 14.01.2027 — 18.03.2027</span></div>
@@ -210,5 +210,99 @@ body,body *{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
 
 <div class="foot">Активні уроки — з готовими матеріалами. Решта з&#x27;явиться протягом року.
 Уроки з позначкою <span class="res">резерв</span> проводимо, якщо клас іде за планом; коли часу бракує — їхній матеріал переходить у наступний урок або в рівень ⭐⭐⭐.</div>
-</div></body>
+</div><!-- ═══ МІСЯЦІ: уроки згруповано за місяцями, свіжі зверху ═══
+     Статична розмітка лишається за періодами (її читають gen-calendar.py і check-nav.py);
+     скрипт лише перекладає ті самі рядки в групи-місяці. Без JS сторінка виглядає як раніше.
+     Правила: місяць, що минув, згортається, якщо в поточному місяці вже є уроки;
+     якщо нових уроків ще немає — останній місяць лишається розгорнутим.
+     Майбутні уроки (ще без матеріалів) — внизу, в згорнутому блоці «План далі». -->
+<style id="mis-css">
+.mis{margin:0 0 12px}
+.mis>summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;justify-content:space-between;
+align-items:baseline;gap:6px 14px;padding:12px 4px 10px;min-height:44px;border-bottom:1px solid var(--border);
+margin-bottom:10px;font-family:var(--f-head);font-weight:800;font-size:1.3rem;color:var(--accent)}
+.mis>summary::-webkit-details-marker{display:none}
+.mis>summary .mt::before{content:"▸";display:inline-block;width:1.1em;color:var(--faint)}
+.mis[open]>summary .mt::before{content:"▾"}
+.mis>summary .ms{font-family:var(--f-mono);font-size:12.5px;font-weight:400;letter-spacing:1.2px;
+text-transform:uppercase;color:var(--faint)}
+.mis>summary:hover .mt{text-decoration:underline;text-underline-offset:4px}
+.mis.plan>summary{color:var(--dim)}
+@media print{.mis>summary .mt::before{content:""}}
+</style>
+<script id="mis-js">
+(function () {
+  var MIS = ["Січень", "Лютий", "Березень", "Квітень", "Травень", "Червень",
+             "Липень", "Серпень", "Вересень", "Жовтень", "Листопад", "Грудень"];
+  function uroky(n) {
+    var k = n % 10, h = n % 100;
+    if (k === 1 && h !== 11) return n + " урок";
+    if (k >= 2 && k <= 4 && (h < 12 || h > 14)) return n + " уроки";
+    return n + " уроків";
+  }
+  var blocks = [].slice.call(document.querySelectorAll(".wrap > .rows"));
+  if (!blocks.length) return;
+  var items = [], lastD = null;
+  blocks.forEach(function (rows) {
+    var per = rows.previousElementSibling, pname = "";
+    if (per && per.classList.contains("per") && per.firstElementChild)
+      pname = per.firstElementChild.textContent.split("·")[0].trim();
+    [].slice.call(rows.children).forEach(function (r) {
+      if (!r.classList.contains("row")) return;
+      var rd = r.querySelector(".rd"), m = rd && rd.textContent.match(/(\d\d)\.(\d\d)\.(\d{4})/);
+      var d = m ? new Date(+m[3], +m[2] - 1, +m[1]) : null;
+      if (d) lastD = d;
+      items.push({ el: r, d: d || lastD, dated: !!d, ready: r.tagName === "A", per: pname, i: items.length });
+    });
+  });
+  var ready = items.filter(function (x) { return x.ready && x.d; });
+  if (!ready.length) return;
+
+  var now = new Date(), cur = now.getFullYear() * 12 + now.getMonth();
+  var groups = {};
+  ready.forEach(function (x) {
+    var k = x.d.getFullYear() * 12 + x.d.getMonth();
+    (groups[k] = groups[k] || []).push(x);
+  });
+  var keys = Object.keys(groups).map(Number).sort(function (a, b) { return b - a; });
+  var past = keys.filter(function (k) { return k < cur; });
+  var openFrom = groups[cur] ? cur : (past.length ? past[0] : cur);
+
+  var host = document.createElement("div");
+  host.className = "mis-host";
+  blocks[0].parentNode.insertBefore(host, blocks[0].previousElementSibling &&
+    blocks[0].previousElementSibling.classList.contains("per") ? blocks[0].previousElementSibling : blocks[0]);
+
+  function group(title, sub, list, open, cls) {
+    var det = document.createElement("details");
+    det.className = "mis" + (cls ? " " + cls : "");
+    if (open) det.open = true;
+    var sum = document.createElement("summary");
+    var t = document.createElement("span"); t.className = "mt"; t.textContent = title;
+    var s = document.createElement("span"); s.className = "ms"; s.textContent = sub;
+    sum.appendChild(t); sum.appendChild(s); det.appendChild(sum);
+    var rows = document.createElement("div"); rows.className = "rows";
+    list.forEach(function (x) { rows.appendChild(x.el); });
+    det.appendChild(rows); host.appendChild(det);
+  }
+
+  keys.forEach(function (k) {
+    var list = groups[k].sort(function (a, b) { return (b.d - a.d) || (b.i - a.i); });
+    var pers = [];
+    list.forEach(function (x) { if (x.per && pers.indexOf(x.per) < 0) pers.push(x.per); });
+    var sub = (pers.length ? pers.reverse().join(" · ") + " · " : "") + uroky(list.length);
+    group(MIS[k % 12] + " " + Math.floor(k / 12), sub, list, k >= openFrom);
+  });
+
+  var plan = items.filter(function (x) { return !(x.ready && x.d); });
+  if (plan.length) group("План далі", uroky(plan.length) + " · ще без матеріалів", plan, false, "plan");
+
+  blocks.forEach(function (rows) {
+    var per = rows.previousElementSibling;
+    if (per && per.classList.contains("per")) per.remove();
+    rows.remove();
+  });
+})();
+</script>
+</body>
 </html>
