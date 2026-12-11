@@ -670,6 +670,11 @@ body,body *{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
   .big-ico{font-size:2.4rem} .big h2{font-size:2rem} .big{margin-bottom:12px}
 }
 </style>
+<style>
+/* великий екран (ActivePanel): під час заміру відповіді відкриті; друк — без збільшення */
+.fit-measure .reveal .rv-body{display:block !important}
+@media print{.slide-inner{zoom:1 !important}}
+</style>
 </head>
 <body>
 
@@ -1367,8 +1372,9 @@ function aiMarks() {
     if (!p) return;
     const wr = w.getBoundingClientRect(), pr = p.getBoundingClientRect(), sr = svg.getBoundingClientRect();
     if (!wr.width) return;
-    m.style.left = (sr.right - wr.left + 10) + 'px';
-    m.style.top = (pr.top - wr.top + 2) + 'px';
+    const z = wr.width / w.offsetWidth || 1;   /* слайд збільшено (fitSlide) — рамки вже в екранних px */
+    m.style.left = ((sr.right - wr.left) / z + 10) + 'px';
+    m.style.top = ((pr.top - wr.top) / z + 2) + 'px';
   });
 }
 aiMarks();
@@ -1376,6 +1382,35 @@ window.addEventListener('load', aiMarks);
 window.addEventListener('resize', aiMarks);
 document.addEventListener('click', () => requestAnimationFrame(aiMarks));
 document.addEventListener('keydown', () => requestAnimationFrame(aiMarks));
+
+/* ─── великий екран (ActivePanel): слайд збільшується, доки вміщається ───
+   Міряємо з відкритими відповідями, щоб після кліку нічого не вилізло за край.
+   Менший екран не зменшуємо (там працює компактний режим). Друк — без збільшення. */
+/* панель «Назад / Далі» — одна величина на всю колоду, від розміру вікна */
+function fitNav() {
+  const z = Math.min(2, innerWidth / 1120, innerHeight / 620);
+  document.getElementById('nav').style.zoom = z > 1.05 ? z.toFixed(3) : '';
+}
+function fitSlide() {
+  fitNav();
+  const s = document.getElementById('s' + cur), inner = s && s.querySelector('.slide-inner');
+  if (!inner) return;
+  inner.style.zoom = '';
+  s.classList.add('fit-measure');
+  const cs = getComputedStyle(s);
+  const aw = s.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  const ah = s.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  const z = Math.min(aw / inner.offsetWidth, ah / inner.scrollHeight, 2);
+  s.classList.remove('fit-measure');
+  if (z > 1.05) inner.style.zoom = z.toFixed(3);
+  if (typeof aiMarks === 'function') aiMarks();
+}
+const goToBase = goTo;
+goTo = n => { goToBase(n); fitSlide(); };
+fitSlide();
+if (document.fonts) document.fonts.ready.then(fitSlide);
+window.addEventListener('load', fitSlide);
+window.addEventListener('resize', fitSlide);
 </script>
 </body>
 </html>

@@ -374,7 +374,12 @@ a.lnk{color:var(--blue);font-family:var(--f-mono);font-size:.9em;border-bottom:1
 /* ─── ДОДАНО ДЛЯ УРОКУ 25 ─── чек-лист рівнів */
 .lv-t ul{margin:4px 0 0 20px}
 .lv-t li{font-size:16.5px;line-height:1.5;margin-bottom:2px}
-</style></head>
+</style><style>
+/* великий екран (ActivePanel): під час заміру відповіді відкриті; друк — без збільшення */
+.fit-measure .reveal .rv-body{display:block !important}
+@media print{.slide-inner{zoom:1 !important}}
+</style>
+</head>
 <body>
 
 <div id="progress"></div>
@@ -1119,6 +1124,35 @@ document.addEventListener('touchend', e => {
 }, {passive:true});
 
 goTo(0);
+
+/* ─── великий екран (ActivePanel): слайд збільшується, доки вміщається ───
+   Міряємо з відкритими відповідями, щоб після кліку нічого не вилізло за край.
+   Менший екран не зменшуємо (там працює компактний режим). Друк — без збільшення. */
+/* панель «Назад / Далі» — одна величина на всю колоду, від розміру вікна */
+function fitNav() {
+  const z = Math.min(2, innerWidth / 1120, innerHeight / 620);
+  document.getElementById('nav').style.zoom = z > 1.05 ? z.toFixed(3) : '';
+}
+function fitSlide() {
+  fitNav();
+  const s = document.getElementById('s' + cur), inner = s && s.querySelector('.slide-inner');
+  if (!inner) return;
+  inner.style.zoom = '';
+  s.classList.add('fit-measure');
+  const cs = getComputedStyle(s);
+  const aw = s.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  const ah = s.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  const z = Math.min(aw / inner.offsetWidth, ah / inner.scrollHeight, 2);
+  s.classList.remove('fit-measure');
+  if (z > 1.05) inner.style.zoom = z.toFixed(3);
+  if (typeof aiMarks === 'function') aiMarks();
+}
+const goToBase = goTo;
+goTo = n => { goToBase(n); fitSlide(); };
+fitSlide();
+if (document.fonts) document.fonts.ready.then(fitSlide);
+window.addEventListener('load', fitSlide);
+window.addEventListener('resize', fitSlide);
 </script>
 </body>
 </html>
