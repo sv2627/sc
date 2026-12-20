@@ -9,6 +9,7 @@
   var BLOCK = 'h1,h2,h3,h4,p,li,td,th,blockquote,div,span';
   var CYR = /[А-Яа-яІіЇїЄєҐґ]/;
   var CODEISH = /[=(){}<>→←▾\[\]#$%^*\/\\|]|_{2,}/;
+  var WORDPAREN = / \([A-Za-z][A-Za-z ,'’-]*\)/g;   // « (to)», « (HDD)» — пояснення словами, не код; перевіряємо без них
 
   function hash(s) {   // FNV-1a 32 → 8 hex; той самий у генераторі (він викликає SAY.collect у браузері)
     var h = 0x811c9dc5;
@@ -32,7 +33,7 @@
       .replace(/\s+/g, ' ').trim();
   }
   var NOTE = /^(\d+[A-Z]{1,3}\.\d+|Figure\b|Example \d|Chapter \d|\d+(\.\d+)+ )|\bmin$| \+ |\b(INPUT|OUTPUT|PRINT|ENDIF|ENDWHILE|NEXT)\b/;   // коди цілей, підписи, псевдокод
-  function ok(t) { return /[A-Za-z]{2}/.test(t) && !CYR.test(t) && !CODEISH.test(t) && !NOTE.test(t) && t.length <= 400; }
+  function ok(t) { return /[A-Za-z]{2}/.test(t) && !CYR.test(t) && !CODEISH.test(t.replace(WORDPAREN, '')) && !NOTE.test(t) && t.length <= 400; }
   function directText(el) {
     for (var n = el.firstChild; n; n = n.nextSibling) if (n.nodeType === 3 && /[A-Za-z]{2}/.test(n.nodeValue)) return true;
     return false;
