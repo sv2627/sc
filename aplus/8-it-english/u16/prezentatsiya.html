@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>What have we learnt? Підсумки II періоду · IT-англійська · 8 клас · Урок 16</title>
+<!--
+  Курс          IT-англійська (Cambridge Lower Secondary Computing 0860)
+  Клас          8 · A+ (Архітектурно-Інженерний Колегіум)
+  Урок          16 з 36 · 23.12.2026 · середа · 45 хв
+  Тема          What have we learnt? · Підсумки II періоду (уроки 9–15)
+  Цілі          повторення: 8P.04, 8P.02, 8P.05, 8CT.06, 8P.06, 8P.01, 8P.03, 8P.08, 8P.09, 8P.10, 8P.07
+  Акцент        rose (#af3b41)
+  Слайдів       17 (s0–s16), без мультфільму, без комп'ютера
+  ⚠️ ДЖЕРЕЛО — ЛИШЕ наші колоди u09–u15 (вони — зі схеми Stage 8, Unit 8.3). Нового матеріалу немає.
+     s1  ДЗ уроку 15                   s2  слова u09, u10, u11
+     s3  питання: 1–2 u09/u11 · 3 u10 сл. «What is a data type?» · 4 u10 Practice 6 · 5 u11
+     s4  схема, псевдокод, Python — u09 «The same algorithm, written three ways»
+     s5  рядки таблиці й відповідь про нулі — u10 Practice 2, «Numbers that are strings»
+     s6  operators.py — u11 (входи 10/20 з уроку; 10/5 — нові числа)
+     s7  речення: 1 u09 · 2–3 u10 · 4–6 u11
+     s8  слова u12, u14, u15
+     s9  random_number.py, dice, math — u12 (з circle.py лишено ceil і floor)
+     s10 number.py з помилкою — u14, рядки тест-таблиці — u14 (перенумеровано)
+     s11 кроки — u15 Practice 1          s12 речення: 1–2 u12 · 3–4 u14 · 5–6 u15
+     s13 означення: 1 u09 · 2, 3, 7 u10 · 4 u11 · 5 u12 · 6 u14 · 8 u15
+     s14 речення: 1 u09 · 2 u10 · 3 u11 · 4 u14 · 5 u15
+     s15 I can — з відповідних уроків
+     s16 ДЗ: програма u11 «Two test results», числа 95 і 90
+     Позначка ° — речення перебудоване (як у колодах-джерелах або під гру s13).
+  РІЗАТИ ПЕРШИМ s14, s12, s4          НЕ РІЗАТИ s1, s2, s8, s10, s13, s16
+  Роздатка      rozdatka.html — 1 сторінка A4, у кінці уроку · ДЗ  dz.html
+  Керування     ← → · Space · свайп · F — на весь екран · Ctrl+P — PDF
+-->
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&family=Merriweather:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* ═══ ПАЛІТРА A+ — світла тема, кольори з aplus.ua ═══
+   #591429 бордовий (шапка сайту) · #0253b3 синій · #363732 текст
+   #f4a6b3 рожевий · #fbf7f7 фон · #ff9c00 помаранчевий · Montserrat + Merriweather
+   ПРАВИЛО КОНТРАСТУ (світла тема): основний текст ≥7:1, вторинний ≥4.5:1.
+   --pink і --orange — ТІЛЬКИ заливки й рамки, ніколи не текст. */
+:root{
+  --bg:#fbf7f7; --surface:#ffffff; --surf2:#f6eef0; --border:#e7d9dd;
+  --brand:#591429; --blue:#0253b3; --rose:#af3b41; --plum:#602857;
+  --pink:#f4a6b3; --orange:#ff9c00; --sky:#e2e7f6;
+  --ink:#2e2f2b; --dim:#55564f; --faint:#7b7a74;
+  --accent:var(--rose);
+  --f-head:'Montserrat','Trebuchet MS','Segoe UI',system-ui,sans-serif;
+  --f-body:'Montserrat','Segoe UI',system-ui,-apple-system,sans-serif;
+  --f-ser:'Merriweather',Georgia,'Times New Roman',serif;
+  --f-mono:'JetBrains Mono','SF Mono',Menlo,Consolas,'Courier New',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{font-family:var(--f-body);font-size:18px;background:var(--bg);color:var(--ink);
+     display:flex;flex-direction:column;height:100vh}
+body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:linear-gradient(rgba(89,20,41,.035) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(89,20,41,.035) 1px,transparent 1px);
+  background-size:44px 44px}
+#progress{height:4px;background:linear-gradient(90deg,var(--accent),var(--brand));transition:width .45s ease;flex-shrink:0;position:relative;z-index:3}
+#stage{flex:1;position:relative;overflow:hidden;z-index:1}
+
+.slide{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  padding:30px 54px;opacity:0;transform:translateX(56px);pointer-events:none;
+  transition:opacity .4s cubic-bezier(.4,0,.2,1),transform .4s cubic-bezier(.4,0,.2,1)}
+.slide.active{opacity:1;transform:translateX(0);pointer-events:all}
+.slide.out{opacity:0;transform:translateX(-56px)}
+.slide-inner{max-width:1060px;width:100%}
+
+.tapzone{position:absolute;top:0;bottom:0;width:9%;z-index:2;cursor:pointer;border:0;background:transparent;-webkit-tap-highlight-color:transparent}
+.tapzone.tl{left:0}
+.tapzone.tr{right:0}
+.tapzone:active{background:rgba(89,20,41,.05)}
+
+#nav{display:flex;align-items:center;justify-content:center;gap:18px;padding:10px 24px;
+     border-top:1px solid var(--border);background:var(--surface);flex-shrink:0;position:relative;z-index:3;min-height:60px}
+.nbtn{background:var(--surface);border:1.5px solid var(--border);color:var(--ink);
+  padding:13px 30px;border-radius:11px;cursor:pointer;font-family:var(--f-body);
+  font-size:17px;font-weight:700;min-height:48px;min-width:130px;
+  transition:background .2s,border-color .2s;-webkit-tap-highlight-color:transparent}
+.nbtn:hover,.nbtn:active{background:var(--surf2);border-color:var(--accent)}
+#ctr{font-family:var(--f-mono);font-size:15px;color:var(--dim);min-width:72px;text-align:center}
+#dots{display:flex;gap:6px;align-items:center}
+.dot{width:9px;height:9px;border-radius:5px;background:var(--border);transition:all .3s;cursor:pointer}
+.dot.on{background:var(--accent);width:26px}
+
+h1,h2,h3{font-family:var(--f-head);line-height:1.15;color:var(--ink)}
+h2{font-weight:800;font-size:2.1rem}
+h3{font-weight:700;font-size:1.3rem}
+p{font-size:19px;line-height:1.75;color:var(--ink)}
+strong{color:var(--brand);font-weight:700}
+ul{margin-left:22px}
+li{font-size:19px;line-height:1.8;color:var(--ink);margin-bottom:7px}
+
+.title-wrap{text-align:center}
+.title-h1{font-size:3.4rem;font-weight:900;letter-spacing:-1px;color:var(--accent);margin-bottom:14px}
+.title-sub{font-family:var(--f-ser);font-size:1.3rem;color:var(--dim);margin-bottom:26px;line-height:1.6}
+.chips{display:flex;gap:11px;justify-content:center;flex-wrap:wrap}
+.chip{background:var(--surface);border:1.5px solid var(--border);border-radius:22px;padding:8px 18px;font-size:16px;color:var(--dim)}
+
+.sh{display:flex;align-items:center;gap:15px;margin-bottom:20px}
+.si{width:50px;height:50px;border-radius:13px;display:flex;align-items:center;
+    justify-content:center;font-size:1.5rem;flex-shrink:0;background:var(--sky)}
+.label{display:inline-block;font-family:var(--f-mono);font-size:11px;letter-spacing:1.6px;
+       text-transform:uppercase;padding:4px 10px;border-radius:5px;margin-bottom:11px;font-weight:700}
+.lb{background:var(--sky);color:var(--blue)}
+.lm{background:#f3e3e7;color:var(--brand)}
+.lr{background:#fae7e8;color:var(--rose)}
+.lo{background:#fdf0d9;color:#9c5b00}
+.lp{background:#f0e6f2;color:var(--plum)}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}
+.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+
+.card{background:var(--surface);border:1.5px solid var(--border);border-radius:14px;padding:20px 22px;
+      box-shadow:0 1px 3px rgba(89,20,41,.05)}
+.card h3{margin-bottom:9px;color:var(--accent)}
+.card p,.card li{font-size:17px;line-height:1.7;color:var(--dim)}
+.card.cm h3{color:var(--brand)} .card.cr h3{color:var(--rose)}
+.card.cp h3{color:var(--plum)} .card.co h3{color:#9c5b00}
+
+.hbox{background:var(--surface);border-left:4px solid var(--accent);border-radius:0 11px 11px 0;
+      padding:14px 18px;margin:11px 0;font-size:18px;color:var(--ink);line-height:1.7;
+      box-shadow:0 1px 3px rgba(89,20,41,.05)}
+.hbox.hm{border-color:var(--brand)} .hbox.hr{border-color:var(--rose)}
+.hbox.ho{border-color:var(--orange)} .hbox.hp{border-color:var(--plum)}
+
+.tip{display:flex;align-items:flex-start;gap:12px;background:var(--sky);
+     border:1.5px solid #c6d2ee;border-radius:11px;padding:14px 17px;
+     margin:12px 0;font-size:18px;line-height:1.7;color:var(--ink)}
+.tip.tm{background:#f6eaee;border-color:#e3c9d1}
+.tip.to{background:#fdf3e2;border-color:#f2ddb5}
+.tip.tr{background:#fbeaea;border-color:#efcdcd}
+.tip-ico{font-size:1.4rem;flex-shrink:0;line-height:1.2}
+
+.ic{font-family:var(--f-mono);background:var(--surf2);border:1px solid var(--border);
+    padding:2px 7px;border-radius:6px;font-size:.87em;color:var(--brand)}
+
+/* ─── блок коду: світлий, друкується без заливання тонером ─── */
+.dp{border-radius:13px;overflow:hidden;border:1.5px solid var(--border);font-family:var(--f-mono);
+    box-shadow:0 2px 10px rgba(89,20,41,.07);font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+.dp-bar{background:var(--surf2);padding:10px 15px;display:flex;align-items:center;gap:8px;border-bottom:1.5px solid var(--border)}
+.dp-dot{width:11px;height:11px;border-radius:50%}
+.dr{background:#ff5f57}.dy{background:#febc2e}.dg2{background:#28c840}
+.dp-title{flex:1;text-align:center;color:var(--dim);font-size:13px}
+.dp-code{background:#fdf9f9;color:var(--ink);padding:16px 19px;font-size:17px;line-height:1.75;white-space:pre-wrap}
+.dp-out{background:#fff;color:var(--ink);padding:18px 22px;font-family:var(--f-body);border-top:1.5px solid var(--border)}
+.dp-out h1{font-size:1.9rem;color:var(--ink);font-family:var(--f-head)}
+/* підсвітка синтаксису — усі пари перевірені на ≥5:1 щодо #fdf9f9 */
+.sk{color:#591429;font-weight:700}  /* ключове слово / тег */
+.ss{color:#0253b3}                  /* рядок */
+.sn{color:#a34500}                  /* число */
+.sf{color:#7a2a5c}                  /* функція */
+.st{color:#0f6b52}                  /* атрибут / селектор */
+.cm{color:#7a6a6d;font-style:italic}/* коментар */
+
+.tree{font-family:var(--f-mono);font-size:17px;line-height:1.85;color:var(--dim);
+      background:var(--surface);border:1.5px solid var(--border);border-radius:12px;padding:18px 22px;white-space:pre}
+.tree b{color:var(--accent);font-weight:700}
+
+.steps{display:flex;flex-direction:column;gap:12px}
+.step{display:flex;align-items:flex-start;gap:15px;background:var(--surface);
+      border:1.5px solid var(--border);border-radius:12px;padding:14px 18px}
+.step-n{width:34px;height:34px;border-radius:9px;background:var(--sky);color:var(--accent);
+        font-family:var(--f-mono);font-weight:700;font-size:16px;display:flex;
+        align-items:center;justify-content:center;flex-shrink:0}
+.step-t{font-size:18px;line-height:1.6;color:var(--ink)}
+
+/* ─── практичний блок із рівнями ⭐ ─── */
+.prac{background:var(--surf2);border:2px solid var(--pink);border-radius:14px;padding:18px 22px}
+.prac-h{display:flex;align-items:center;gap:12px;margin-bottom:13px}
+.prac-h .badge{font-family:var(--f-mono);font-size:12px;letter-spacing:1.4px;text-transform:uppercase;
+   background:var(--brand);color:#fff;padding:5px 12px;border-radius:6px;font-weight:700}
+.prac-h .t{font-family:var(--f-head);font-size:1.35rem;font-weight:800;color:var(--brand)}
+.lvl{display:flex;flex-direction:column;gap:9px}
+.lv{display:flex;align-items:flex-start;gap:13px;background:var(--surface);
+    border:1.5px solid var(--border);border-radius:10px;padding:12px 16px}
+.lv-s{font-size:17px;flex-shrink:0;letter-spacing:1px;min-width:56px}
+.lv-t{font-size:17.5px;line-height:1.65;color:var(--ink)}
+
+.big{text-align:center}
+.big .big-ico{font-size:4rem;margin-bottom:16px}
+.big h2{font-size:2.6rem;margin-bottom:14px;color:var(--accent)}
+.big .big-time{display:inline-block;font-family:var(--f-mono);font-size:19px;color:#9c5b00;
+               background:#fdf0d9;border:1.5px solid #f2ddb5;
+               border-radius:9px;padding:8px 18px;margin-bottom:20px}
+
+.reveal{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.reveal .rv-hint{color:var(--faint);font-size:16px;font-style:italic}
+.reveal .rv-body{display:none;margin-top:12px}
+.reveal.open .rv-body{display:block}
+.reveal.open .rv-hint{display:none}
+
+.themes{display:flex;flex-direction:column;gap:8px}
+.th{display:flex;align-items:center;gap:15px;background:var(--surface);
+    border:1.5px solid var(--border);border-radius:11px;padding:11px 17px}
+.th-n{width:29px;height:29px;border-radius:8px;background:var(--surf2);
+      color:var(--accent);font-family:var(--f-mono);font-weight:700;font-size:15px;
+      display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.th-t{flex:1;font-size:18px;color:var(--ink)}
+.th-h{font-family:var(--f-mono);font-size:14.5px;color:var(--faint);flex-shrink:0}
+
+.center{text-align:center}
+.mt{margin-top:16px}
+
+/* ═══ ДОДАНО ДЛЯ УРОКУ 1.1 — англійські терміни, словник, таблиця, блок-схема ═══ */
+
+/* англійський термін рамки просто в тексті */
+.en{font-family:var(--f-mono);font-weight:700;color:var(--rose)}
+.uk{color:var(--dim)}
+
+/* пара «термін — переклад» у словникових слайдах */
+.vg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:11px}
+.vp{background:var(--surface);border:1.5px solid var(--border);border-radius:11px;padding:11px 14px}
+.vp .en{display:block;font-size:17px;margin-bottom:3px;line-height:1.3}
+.vp .uk{display:block;font-size:16.5px;line-height:1.45}
+
+/* проста таблиця порівняння */
+.tb{width:100%;border-collapse:collapse;background:var(--surface);
+    border:1.5px solid var(--border);border-radius:12px;overflow:hidden}
+.tb th,.tb td{padding:10px 14px;text-align:left;border-bottom:1px solid var(--border);
+    font-size:17px;line-height:1.5;color:var(--ink)}
+.tb th{font-family:var(--f-head);font-weight:800;color:var(--rose);background:var(--surf2);font-size:16px}
+.tb td:first-child{color:var(--dim)}
+.tb tr:last-child td{border-bottom:0}
+
+/* блок-схема на чистому CSS, без картинок */
+.fc{display:flex;flex-direction:column;align-items:center}
+.fc-n{background:var(--surface);border:2px solid var(--rose);color:var(--ink);
+      font-family:var(--f-mono);font-size:16px;line-height:1.4;padding:10px 20px;
+      text-align:center;min-width:206px}
+.fc-term{border-radius:24px;background:var(--surf2)}
+.fc-io{border-radius:4px;transform:skewX(-14deg)}
+.fc-io span{display:inline-block;transform:skewX(14deg)}
+.fc-dec{clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:var(--sky);
+        border:0;color:var(--blue);font-weight:700;padding:25px 44px;min-width:340px}
+.fc-sub{border-left:7px double var(--brand);border-right:7px double var(--brand);font-weight:700}
+.fc-a{color:var(--rose);font-size:18px;line-height:1;padding:4px 0}
+.fc-split{display:flex;gap:30px;align-items:flex-start}
+/* лінія злиття гілок: без неї схема сама порушує вимогу precise */
+.fc-merge{width:100%;height:1px;background:var(--rose);margin-top:10px;position:relative}
+.fc-merge::before,.fc-merge::after{content:'';position:absolute;bottom:0;width:1px;
+  height:14px;background:var(--rose)}
+.fc-merge::before{left:22%}
+.fc-merge::after{right:22%}
+.fc-br{display:flex;flex-direction:column;align-items:center}
+.fc-lbl{font-family:var(--f-mono);font-size:14px;color:var(--dim);padding:3px 0}
+
+/* питання діагностики */
+.qs{display:flex;flex-direction:column;gap:11px}
+.qs .q{background:var(--surface);border:1.5px solid var(--border);border-left:4px solid var(--rose);
+       border-radius:0 10px 10px 0;padding:12px 17px;font-size:18px;line-height:1.6}
+
+/* чотири вимоги рамки */
+.reqs{display:flex;flex-direction:column;gap:10px}
+.req{display:flex;align-items:flex-start;gap:14px;background:var(--surface);
+     border:1.5px solid var(--border);border-radius:11px;padding:11px 16px}
+.req-k{font-family:var(--f-mono);font-weight:700;color:var(--rose);font-size:16px;
+       flex-shrink:0;min-width:132px;line-height:1.5}
+.req-t{font-size:17px;line-height:1.55;color:var(--ink);flex:1}
+
+/* self-evaluation checklist */
+.can{display:flex;flex-direction:column;gap:10px}
+.can-i{display:flex;align-items:center;gap:14px;background:var(--surface);
+       border:1.5px solid var(--border);border-radius:11px;padding:12px 17px;
+       font-size:17.5px;line-height:1.5}
+.can-b{width:23px;height:23px;border:2px solid var(--rose);border-radius:6px;flex-shrink:0}
+
+.note{font-size:16.5px;color:var(--faint);line-height:1.6}
+
+@media print{
+  body{overflow:visible !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  html{overflow:visible !important}
+  body::before{display:none !important}
+  #nav,#progress,.tapzone{display:none !important}
+  #stage{overflow:visible !important;position:static !important;flex:none !important}
+  *,*::before,*::after{transition:none !important;animation:none !important}
+  .slide,.slide.out,.slide.active{
+    display:flex !important;opacity:1 !important;transform:none !important;
+    position:relative !important;pointer-events:all !important;
+    page-break-after:always;break-after:page;
+    width:100vw;height:100vh;padding:44px 68px;inset:auto}
+  .slide:last-of-type{page-break-after:avoid;break-after:avoid}
+  .title-h1{-webkit-text-fill-color:var(--accent) !important;background:none !important}
+  .reveal .rv-body{display:block !important}
+  .reveal .rv-hint{display:none !important}
+}
+
+/* ─── ДОДАНО ДЛЯ УРОКУ 2 ─── */
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:stretch}
+.tri{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;align-items:stretch}
+.pc{background:var(--surface);border:1.5px solid var(--border);border-radius:12px;
+  padding:12px 15px;font-family:var(--f-mono);font-size:16px;line-height:1.65;white-space:pre-wrap}
+.pc b{color:var(--brand)}
+.pc .lbl{font-family:var(--f-body);font-size:12.5px;font-weight:700;letter-spacing:1.2px;
+  text-transform:uppercase;color:var(--faint);display:block;margin-bottom:7px}
+.tbl{width:100%;border-collapse:collapse;background:var(--surface);
+  border:1.5px solid var(--border);border-radius:12px;overflow:hidden}
+.tbl th,.tbl td{border-bottom:1px solid var(--border);padding:9px 13px;font-size:17px;text-align:left}
+.tbl th{font-family:var(--f-mono);font-size:12.5px;letter-spacing:1.2px;text-transform:uppercase;
+  color:var(--faint);font-weight:700}
+.tbl tr:last-child td{border-bottom:0}
+.tbl td.c{text-align:center;font-family:var(--f-mono);font-weight:700;color:var(--brand)}
+
+
+/* ─── ДОДАНО ДЛЯ УРОКУ 3 ─── */
+.tb td.mono,.mono{font-family:var(--f-mono);font-weight:700;color:var(--rose)}
+
+/* ─── ДОДАНО ДЛЯ УРОКУ 4: словник виходу на 18 слів ─── */
+.vg18{gap:8px}
+.vg18 .vp{padding:8px 13px}
+
+/* ─── ЗНАКИ, А НЕ ЛІГАТУРИ ──────────────────────────────────────────
+   JetBrains Mono склеює === в один довгий знак, !== в перекреслену
+   рівність, <= і >= в ≤ і ≥, => в стрілку. Діти мають бачити кожен
+   символ окремо — саме так вони його набирають. Правило успадковується,
+   тому одного на файл досить; не прибирати. ─────────────────────── */
+body,body *{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+/* ─── ДОДАНО ДЛЯ УРОКУ 4: Words in use ─── */
+.wu{display:grid;grid-template-columns:1fr 1fr;gap:9px 16px}
+.wu-i{background:var(--surface);border:1.5px solid var(--border);border-radius:11px;padding:8px 13px}
+.wu-w{display:block;font-family:var(--f-mono);font-weight:700;font-size:16px;
+      color:var(--accent);margin-bottom:3px}
+.wu-p{display:block;font-size:15.5px;line-height:1.36;margin-bottom:1px}
+.wu-p::before{content:"· ";color:var(--faint)}
+/* ─── ДОДАНО ДЛЯ УРОКУ 8: читання по черзі — переклад у тому ж рядку ─── */
+.reveal.open .rv-body.inl{display:inline}
+.rv-body.inl::before{content:" — ";color:var(--faint)}
+.rd .step{padding:7px 14px !important}
+.rd .step-t{font-size:17px;line-height:1.5}
+/* ─── ДОДАНО ДЛЯ УРОКУ 9: один IF у трьох колонках ─── */
+.tri .fc-n{min-width:0;font-size:14.5px;padding:8px 10px}
+.tri .fc-dec{min-width:0;width:100%;padding:22px 20px}
+.tri .fc-split{gap:10px}
+.tri .pc{font-size:15.5px}
+.tb tr.reveal td{cursor:pointer}
+@media (max-height:800px){
+  .slide{padding:18px 44px}
+  h2{font-size:1.7rem} .sh{margin-bottom:12px} .si{width:42px;height:42px;font-size:1.25rem}
+  .card{padding:14px 16px} .card p{font-size:16px;line-height:1.55} .card h3{font-size:1.12rem}
+  .hbox{font-size:16.5px;padding:10px 14px;margin:8px 0}
+  .dp-code{font-size:15px;line-height:1.6;padding:12px 15px}
+  .qs .q{font-size:16.5px;padding:9px 14px}
+  .prac{padding:14px 17px} .lv{padding:9px 13px} .lv-t{font-size:16px}
+  .vp{padding:8px 12px} .vp .en{font-size:16px} .vp .uk{font-size:15px}
+  .tb th,.tb td{padding:7px 11px;font-size:15.5px}
+  .mt{margin-top:11px} .label{margin-bottom:8px}
+  .can-i{font-size:16px;padding:9px 14px}
+  .title-h1{font-size:2.8rem}
+}
+/* ─── ДОДАНО ДЛЯ УРОКУ 10 ─── */
+/* ─── ДОДАНО ДЛЯ УРОКУ 11: таблиці істинності, дві колонки коду ─── */
+.two>*{min-width:0}
+.lv-t{min-width:0}
+/* ─── ДОДАНО ДЛЯ УРОКУ 12 ─── */
+/* ─── ДОДАНО ДЛЯ УРОКУ 14: тест-таблиця на 9 рядків ─── */
+.tt9 th,.tt9 td{padding:5px 11px !important;font-size:15.5px !important;line-height:1.35 !important}
+.tt9 td.mono{white-space:nowrap}
+.tt9 tr.reveal td .rv-hint{font-size:14px}
+.cols5{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.cols5 .card{padding:12px 12px}
+.cols5 .card h3{font-size:1.02rem}
+.cols5 .card p{font-size:15.5px;line-height:1.5}
+/* ─── ДОДАНО ДЛЯ УРОКУ 16: переклад слова — після кліку ─── */
+.vp .rv-hint{font-size:14px}
+.vp.reveal .rv-body{display:none;margin-top:0}
+.vp.reveal.open .rv-body{display:block}
+.rv-body.nd::before{content:"" !important}
+.rv-body.nd{margin:0 !important}
+.three>*{min-width:0}
+</style><style>
+/* великий екран (ActivePanel): під час заміру відповіді відкриті; друк — без збільшення */
+.fit-measure .reveal .rv-body{display:block !important}
+@media print{.slide-inner{zoom:1 !important}}
+</style>
+</head>
+<body>
+
+<div id="progress"></div>
+
+<div id="stage">
+  <button class="tapzone tl" onclick="prev()" aria-label="Назад"></button>
+  <button class="tapzone tr" onclick="next()" aria-label="Далі"></button>
+
+  <!-- ══════════ 1 ── ТИТУЛ ══════════ -->
+  <section class="slide active" id="s0"><div class="slide-inner">
+    <div class="title-wrap">
+      <h1 class="title-h1">What have we learnt?</h1>
+      <p class="title-sub">Підсумки II періоду<br>
+        IT-англійська · 8 клас · Урок 16 з 36 · 23 грудня</p>
+      <div class="chips">
+        <span class="chip">if · else</span>
+        <span class="chip">data types</span>
+        <span class="chip">and · or · not</span>
+        <span class="chip">libraries</span>
+        <span class="chip">test plan</span>
+        <span class="chip">iterative process</span>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- ══════════ 2 ── ДОМАШНЄ УРОКУ 15 ══════════ -->
+  <section class="slide" id="s1"><div class="slide-inner">
+    <span class="label lr">Homework check · Iterative development</span>
+    <div class="sh"><div class="si">🔁</div><h2>Last lesson: iterative development</h2></div>
+    <div class="two">
+<div class="card  reveal" style="padding:12px 16px"><h3>1 · Translate</h3><p><span class="en">iteration</span> · <span class="en">iterative process</span> · <span class="en">to edit</span> · <span class="en">in one go</span> · <span class="en">feature</span></p><p class="rv-hint">Звір свою відповідь, потім клацни.</p><div class="rv-body"><p>ітерація (повторення) · ітеративний процес · редагувати · за один раз · функція, можливість програми</p></div></div>
+<div class="card cp reveal" style="padding:12px 16px"><h3>2 · Put the steps in order</h3><p><b>A</b> · test it and edit it<br><b>B</b> · write part of a program<br><b>C</b> · a final, working, program is produced<br><b>D</b> · add to the program<br><b>E</b> · test it and edit it again</p><p class="rv-hint">Звір свою відповідь, потім клацни.</p><div class="rv-body"><p class="mono">B → A → D → E → C</p></div></div>
+    </div>
+    <div class="card cr reveal mt" style="padding:12px 16px"><h3>3 · What is iterative development?</h3><p class="rv-hint">Повним реченням, потім клацни.</p><div class="rv-body"><p>Iterative development is repeatedly editing and testing a program until it is complete.</p></div></div>
+  </div></section>
+
+  <!-- ══════════ 3 ── СЛОВНИК 1 · УРОКИ 9–11 ══════════ -->
+  <section class="slide" id="s2"><div class="slide-inner">
+    <span class="label lo">Слова 1 · if, data types, and / or / not</span>
+    <div class="sh"><div class="si">🔤</div><h2>Say it · Скажи вголос</h2></div>
+    <div class="hbox hm" style="margin-top:0;padding:8px 14px">Прочитай слово вголос і переклади!</div>
+    <div class="vg">
+      <div class="vp reveal"><span class="en">conditional statement</span><span class="rv-hint">переклад?</span><div class="rv-body uk">умовна інструкція: IF … ELSE</div></div>
+      <div class="vp reveal"><span class="en">condition</span><span class="rv-hint">переклад?</span><div class="rv-body uk">умова</div></div>
+      <div class="vp reveal"><span class="en">indentation</span><span class="rv-hint">переклад?</span><div class="rv-body uk">відступ на початку рядка</div></div>
+      <div class="vp reveal"><span class="en">less than or equal to</span><span class="rv-hint">переклад?</span><div class="rv-body uk">менше або дорівнює</div></div>
+      <div class="vp reveal"><span class="en">data type</span><span class="rv-hint">переклад?</span><div class="rv-body uk">тип даних</div></div>
+      <div class="vp reveal"><span class="en">whole number</span><span class="rv-hint">переклад?</span><div class="rv-body uk">ціле число</div></div>
+      <div class="vp reveal"><span class="en">decimal number</span><span class="rv-hint">переклад?</span><div class="rv-body uk">десяткове число</div></div>
+      <div class="vp reveal"><span class="en">case sensitive</span><span class="rv-hint">переклад?</span><div class="rv-body uk">чутливий до регістру (A ≠ a)</div></div>
+      <div class="vp reveal"><span class="en">flag</span><span class="rv-hint">переклад?</span><div class="rv-body uk">прапорець</div></div>
+      <div class="vp reveal"><span class="en">both</span><span class="rv-hint">переклад?</span><div class="rv-body uk">обидва, обидві</div></div>
+      <div class="vp reveal"><span class="en">either</span><span class="rv-hint">переклад?</span><div class="rv-body uk">будь-який із двох</div></div>
+      <div class="vp reveal"><span class="en">to reverse</span><span class="rv-hint">переклад?</span><div class="rv-body uk">перевертати на протилежне</div></div>
+    </div>
+  </div></section>
+
+  <!-- ══════════ 4 ── ПИТАННЯ ПО ЧЕРЗІ · УРОКИ 9–11 ══════════ -->
+  <section class="slide" id="s3"><div class="slide-inner">
+    <span class="label lr">Ask and answer in turns</span>
+    <div class="sh"><div class="si">❓</div><h2>if, data types, and / or / not</h2></div>
+    <div class="hbox hm" style="margin-top:0;padding:8px 14px">Спитай англійською — відповідай англійською — переклади відповідь!</div>
+    <div class="qs rd" style="gap:8px">
+      <div class="q reveal"><b>1</b> · What are the three component parts of a conditional statement?
+        <span class="rv-hint"> &#160;відповідь?</span>
+        <span class="rv-body inl">The condition; the code to run if true; the code to run if not true.</span></div>
+      <div class="q reveal"><b>2</b> · What is the symbol for a condition in a flowchart?
+        <span class="rv-hint"> &#160;відповідь?</span>
+        <span class="rv-body inl">A diamond.</span></div>
+      <div class="q reveal"><b>3</b> · What is the difference between an Integer and a Real number?
+        <span class="rv-hint"> &#160;відповідь?</span>
+        <span class="rv-body inl">An Integer is a whole number, a Real number is a decimal number.</span></div>
+      <div class="q reveal"><b>4</b> · What is the difference between a String and a Boolean data type?
+        <span class="rv-hint"> &#160;відповідь?</span>
+        <span class="rv-body inl">Boolean is only true or false, while a String can be any combination of characters.</span></div>
+      <div class="q reveal"><b>5</b> · ⭐⭐ What do you do if one side of an AND expression is true and the other is false?
+        <span class="rv-hint"> &#160;відповідь?</span>
+        <span class="rv-body inl">Nothing: the AND expression is false. Both sides must be true.</span></div>
+    </div>
+  </div></section>
+
+  <!-- ══════════ 5 ── ОДИН IF, ТРИ МОВИ ══════════ -->
+  <section class="slide" id="s4"><div class="slide-inner">
+    <span class="label lb">Прочитай схему й запиши її двома мовами — на листочку</span>
+    <div class="sh"><div class="si">🔀</div><h2>One IF, three languages</h2></div>
+    <div class="tri">
+      <div class="card" style="padding:14px 12px">
+        <h3 class="center" style="font-size:1.1rem">1 · Flowchart</h3>
+        <div class="fc">
+          <div class="fc-n fc-dec">number = 10 ?</div>
+          <div class="fc-split">
+            <div class="fc-br"><div class="fc-lbl">YES · true</div>
+              <div class="fc-n fc-io"><span>OUTPUT "Yes"</span></div></div>
+            <div class="fc-br"><div class="fc-lbl">NO · false</div>
+              <div class="fc-n fc-io"><span>OUTPUT "No"</span></div></div>
+          </div>
+          <div class="fc-merge"></div>
+        </div>
+      </div>
+      <div class="card reveal" style="padding:14px 12px">
+        <h3 class="center" style="font-size:1.1rem">2 · Pseudocode</h3>
+        <p class="rv-hint center">Спершу напиши, потім клацни.</p>
+        <div class="rv-body"><div class="pc"><b>IF</b> number = 10 <b>THEN</b>
+    <b>OUTPUT</b> "Yes"
+<b>ELSE</b>
+    <b>OUTPUT</b> "No"
+<b>ENDIF</b></div></div>
+      </div>
+      <div class="card cp reveal" style="padding:14px 12px">
+        <h3 class="center" style="font-size:1.1rem">3 · Python</h3>
+        <p class="rv-hint center">Спершу напиши, потім клацни.</p>
+        <div class="rv-body"><div class="dp"><div class="dp-code" style="font-size:16px;line-height:1.6;white-space:pre"><span class="sk">if</span> number == <span class="sn">10</span>:
+    <span class="sf">print</span>(<span class="ss">"Yes"</span>)
+<span class="sk">else</span>:
+    <span class="sf">print</span>(<span class="ss">"No"</span>)</div></div></div>
+      </div>
+    </div>
+    <div class="card cr reveal mt" style="padding:12px 16px"><h3>⭐⭐ What is new in Python?</h3><p class="rv-hint">Вголос, потім клацни.</p><div class="rv-body"><p>lower case <span class="ic">if</span> <span class="ic">else</span> · <b>colon</b> <span class="ic">:</span> · <b>indentation</b> · <span class="ic">==</span> · no THEN, no ENDIF</p></div></div>
+  </div></section>
+
+  <!-- ══════════ 6 ── ТИПИ ДАНИХ ══════════ -->
+  <section class="slide" id="s5"><div class="slide-inner">
+    <span class="label lb">Біля дошки · Integer · Real · String · Boolean</span>
+    <div class="sh"><div class="si">📦</div><h2>What is the most appropriate data type?</h2></div>
+    <div class="hbox hm" style="margin-top:0;padding:8px 14px">Прочитай рядок англійською і назви тип даних!</div>
+    <table class="tb"><tr><th>Data</th><th>Description</th><th>Data type</th></tr>
+      <tr class="reveal"><td class="mono">22.50</td><td>The price of a game</td><td><span class="rv-hint">?</span><span class="rv-body inl nd"><b>Real</b></span></td></tr>
+      <tr class="reveal"><td class="mono">100</td><td>The quantity of items purchased</td><td><span class="rv-hint">?</span><span class="rv-body inl nd"><b>Integer</b></span></td></tr>
+      <tr class="reveal"><td class="mono">True</td><td>The result from 10 &gt; 5</td><td><span class="rv-hint">?</span><span class="rv-body inl nd"><b>Boolean</b></span></td></tr>
+      <tr class="reveal"><td class="mono">001182738</td><td>The ID number of a book</td><td><span class="rv-hint">?</span><span class="rv-body inl nd"><b>String</b></span></td></tr>
+      <tr class="reveal"><td class="mono">1234 1234 1234 1234</td><td>A credit card number</td><td><span class="rv-hint">?</span><span class="rv-body inl nd"><b>String</b></span></td></tr>
+      <tr class="reveal"><td class="mono">False</td><td>The value returned when checking if a password is correct</td><td><span class="rv-hint">?</span><span class="rv-body inl nd"><b>Boolean</b></span></td></tr>
+    </table>
+    <div class="card cr reveal mt" style="padding:12px 16px"><h3>⭐⭐ Why is the ID number of a book a String?</h3><p class="rv-hint">Англійською, потім клацни.</p><div class="rv-body"><p>Integer data types cannot start with a 0. Any leading 0s will be removed.</p></div></div>
+  </div></section>
+
+  <!-- ══════════ 7 ── AND / OR / NOT ══════════ -->
+  <section class="slide" id="s6"><div class="slide-inner">
+    <span class="label lb">Read and predict · Прочитай і передбач!</span>
+    <div class="sh"><div class="si">⚙️</div><h2>Boolean operators in Python</h2></div>
+    <div class="two" style="grid-template-columns:1.15fr 1fr">
+<div class="dp"><div class="dp-bar"><span class="dp-title">operators.py</span></div><div class="dp-code" style="font-size:16px;line-height:1.6;white-space:pre"><span class="sk">if</span> first &lt; <span class="sn">20</span> <span class="sk">and</span> second &lt; <span class="sn">20</span>:
+    <span class="sf">print</span>(<span class="ss">"Both less than 20"</span>)
+<span class="sk">if</span> first &lt; <span class="sn">20</span> <span class="sk">or</span> second &lt; <span class="sn">20</span>:
+    <span class="sf">print</span>(<span class="ss">"At least one is less than 20"</span>)
+value = <span class="sk">True</span>
+<span class="sk">if</span> <span class="sk">not</span> value:
+    <span class="sf">print</span>(<span class="ss">"False"</span>)
+<span class="sk">else</span>:
+    <span class="sf">print</span>(<span class="ss">"True"</span>)</div></div>      <div>
+<div class="card  reveal" style="padding:12px 16px"><h3>first = 10, second = 20. Output?</h3><p class="rv-hint">Що виведе?</p><div class="rv-body"><p class="mono">At least one is less than 20<br>True</p></div></div>
+<div class="card cp reveal mt" style="padding:12px 16px"><h3>⭐⭐ first = 10, second = 5. Output?</h3><p class="rv-hint">Скільки рядків?</p><div class="rv-body"><p class="mono">Both less than 20<br>At least one is less than 20<br>True</p></div></div>
+<div class="card cr reveal mt" style="padding:12px 16px"><h3>⭐⭐⭐ Why is “False” never printed?</h3><p class="rv-hint">Англійською, потім клацни.</p><div class="rv-body"><p>NOT reverses the condition: <span class="ic">not True</span> is False, so the code after <span class="ic">else:</span> runs.</p></div></div>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- ══════════ 8 ── ЧИТАЄМО · УРОКИ 9–11 ══════════ -->
+  <section class="slide" id="s7"><div class="slide-inner">
+    <span class="label lb">Read aloud in turns · Читай і перекладай!</span>
+    <div class="sh"><div class="si">📖</div><h2>How Python works</h2></div>
+    <div class="qs rd" style="gap:8px">
+      <div class="q reveal"><b>1</b> · The indents are important in Python.
+        <span class="rv-hint"> &#160;переклад?</span>
+        <span class="rv-body inl uk">Відступи в Python важливі.</span></div>
+      <div class="q reveal"><b>2</b> · When taking input from a user, Python will store all data as a string.
+        <span class="rv-hint"> &#160;переклад?</span>
+        <span class="rv-body inl uk">Усе, що вводить користувач, Python зберігає як рядок.</span></div>
+      <div class="q reveal"><b>3</b> · If the number is never used in a calculation, it is a string.
+        <span class="rv-hint"> &#160;переклад?</span>
+        <span class="rv-body inl uk">Якщо з числом ніколи не рахують, це рядок.</span></div>
+      <div class="q reveal"><b>4</b> · AND means both sides of the expression must be true.
+        <span class="rv-hint"> &#160;переклад?</span>
+        <span class="rv-body inl uk">AND означає: обидві частини виразу мають бути істинними.</span></div>
+      <div class="q reveal"><b>5</b> · OR means one or both sides can be true.
+        <span class="rv-hint"> &#160;переклад?</span>
+        <span class="rv-body inl uk">OR означає: істинною може бути одна частина або обидві.</span></div>
+      <div class="q reveal"><b>6</b> · In the NOT statement, it reverses the condition.
+        <span class="rv-hint"> &#160;переклад?</span>
+        <span class="rv-body inl uk">В інструкції з NOT умова перевертається на протилежну.</span></div>
+    </div>
+  </div></section>
+
+  <!-- ══════════ 9 ── СЛОВНИК 2 · УРОКИ 12–15 ══════════ -->
+  <section class="slide" id="s8"><div class="slide-inner">
+    <span class="label lo">Слова 2 · libraries, testing, iterative process</span>
+    <div class="sh"><div class="si">🔤</div><h2>Say it · Скажи вголос</h2></div>
+    <div class="hbox hm" style="margin-top:0;padding:8px 14px">Прочитай слово вголос і переклади!</div>
+    <div class="vg">
+      <div class="vp reveal"><span class="en">program library</span><span class="rv-hint">переклад?</span><div class="rv-body uk">бібліотека програм — готовий код для інших програм</div></div>
+      <div class="vp reveal"><span class="en">to import</span><span class="rv-hint">переклад?</span><div class="rv-body uk">імпортувати, підключити бібліотеку</div></div>
+      <div class="vp reveal"><span class="en">to call</span><span class="rv-hint">переклад?</span><div class="rv-body uk">викликати (функцію)</div></div>
+      <div class="vp reveal"><span class="en">random number</span><span class="rv-hint">переклад?</span><div class="rv-body uk">випадкове число</div></div>
+      <div class="vp reveal"><span class="en">to round up</span><span class="rv-hint">переклад?</span><div class="rv-body uk">округлити вгору</div></div>
+      <div class="vp reveal"><span class="en">test data</span><span class="rv-hint">переклад?</span><div class="rv-body uk">тестові дані</div></div>
+      <div class="vp reveal"><span class="en">expected result</span><span class="rv-hint">переклад?</span><div class="rv-body uk">очікуваний результат</div></div>
+      <div class="vp reveal"><span class="en">actual result</span><span class="rv-hint">переклад?</span><div class="rv-body uk">фактичний результат</div></div>
+      <div class="vp reveal"><span class="en">range of data</span><span class="rv-hint">переклад?</span><div class="rv-body uk">набір різних даних</div></div>
+      <div class="vp reveal"><span class="en">iterative process</span><span class="rv-hint">переклад?</span><div class="rv-body uk">ітеративний процес</div></div>
+      <div class="vp reveal"><span class="en">to add (to)</span><span class="rv-hint">переклад?</span><div class="rv-body uk">доповнювати</div></div>
+      <div class="vp reveal"><span class="en">to split</span><span class="rv-hint">переклад?</span><div class="rv-body uk">розділяти</div></div>
+    </div>
+  </div></section>
+
+  <!-- ══════════ 10 ── БІБЛІОТЕКИ ══════════ -->
+  <section class="slide" id="s9"><div class="slide-inner">
+    <span class="label lb">Read and predict · Прочитай і передбач!</span>
+    <div class="sh"><div class="si">🎲</div><h2>Libraries: random and math</h2></div>
+    <div class="two">
+      <div>
+<div class="dp"><div class="dp-bar"><span class="dp-title">random_number.py</span></div><div class="dp-code" style="font-size:15px;line-height:1.6;white-space:pre"><span class="sk">import</span> random
+randomNumber = random.<span class="sf">randint</span>(<span class="sn">0</span>, <span class="sn">100</span>)
+<span class="sf">print</span>(randomNumber)</div></div><div class="card  reveal mt" style="padding:12px 16px"><h3>Can it output 100? Can it output 101?</h3><p class="rv-hint">Що виведе?</p><div class="rv-body"><p>100 — <b>yes</b>: it is the largest number. 101 — <b>no</b>.</p></div></div>
+<div class="card cr reveal mt" style="padding:12px 16px"><h3>⭐⭐ The roll of a dice, between 1 and 6?</h3><p class="rv-hint">Напиши рядок, потім клацни.</p><div class="rv-body"><p class="mono">random.randint(1, 6)</p></div></div>
+      </div>
+      <div>
+<div class="dp"><div class="dp-bar"><span class="dp-title">rounding.py</span></div><div class="dp-code" style="font-size:15px;line-height:1.6;white-space:pre"><span class="sk">import</span> math
+<span class="sf">print</span>(math.<span class="sf">ceil</span>(<span class="sn">2.66</span>))
+<span class="sf">print</span>(math.<span class="sf">floor</span>(<span class="sn">2.66</span>))</div></div><div class="card cp reveal mt" style="padding:12px 16px"><h3>What will it output?</h3><p class="rv-hint">Два числа, потім клацни.</p><div class="rv-body"><p><b>3</b>, then <b>2</b></p></div></div>
+<div class="card  reveal mt" style="padding:12px 16px"><h3>⭐⭐ Why are program libraries useful?</h3><p class="rv-hint">Англійською, потім клацни.</p><div class="rv-body"><p>They save time in writing new functions. They are also pre-tested, so they should already work.</p></div></div>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- ══════════ 11 ── ТЕСТУЄМО ══════════ -->
+  <section class="slide" id="s10"><div class="slide-inner">
+    <span class="label lb">Find the error · Знайди помилку тестами</span>
+    <div class="sh"><div class="si">🧪</div><h2>A number between 1 and 10 inclusive</h2></div>
+    <div class="two" style="grid-template-columns:1.15fr 1fr">
+      <div>
+<div class="dp"><div class="dp-bar"><span class="dp-title">number.py · one error</span></div><div class="dp-code" style="font-size:16px;line-height:1.6;white-space:pre"><span class="sk">if</span> number &gt;= <span class="sn">1</span> <span class="sk">and</span> number &lt; <span class="sn">10</span>:
+    <span class="sf">print</span>(<span class="ss">"Success"</span>)
+<span class="sk">else</span>:
+    <span class="sf">print</span>(<span class="ss">"Wrong"</span>)</div></div><div class="card cr reveal mt" style="padding:12px 16px"><h3>⭐⭐ Write the correct line</h3><p class="rv-hint">Спершу напиши на листочку, потім клацни.</p><div class="rv-body"><p class="mono">if number &gt;= 1 and number &lt;= 10:</p></div></div>
+      </div>
+      <div>
+        <table class="tb"><tr><th>Test</th><th>Input</th><th>Expected</th><th>Actual</th></tr>
+          <tr class="reveal"><td>1</td><td class="mono">1</td><td><span class="rv-hint">?</span><span class="rv-body inl nd">Success</span></td><td><span class="rv-hint">?</span><span class="rv-body inl nd">Success</span></td></tr>
+          <tr class="reveal"><td>2</td><td class="mono">5</td><td><span class="rv-hint">?</span><span class="rv-body inl nd">Success</span></td><td><span class="rv-hint">?</span><span class="rv-body inl nd">Success</span></td></tr>
+          <tr class="reveal"><td>3</td><td class="mono">10</td><td><span class="rv-hint">?</span><span class="rv-body inl nd">Success</span></td><td><span class="rv-hint">?</span><span class="rv-body inl nd"><b>Wrong ✗</b></span></td></tr>
+          <tr class="reveal"><td>4</td><td class="mono">11</td><td><span class="rv-hint">?</span><span class="rv-body inl nd">Wrong</span></td><td><span class="rv-hint">?</span><span class="rv-body inl nd">Wrong</span></td></tr>
+        </table>
+<div class="card  reveal mt" style="padding:12px 16px"><h3>Which test found the error?</h3><p class="rv-hint">Повним реченням, потім клацни.</p><div class="rv-body"><p><b>Test 3</b> found the error. Expected result — Success, actual result — Wrong.</p></div></div>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- ══════════ 12 ── ПОСЛІДОВНІСТЬ ══════════ -->
+  <section class="slide" id="s11"><div class="slide-inner">
+    <span class="label lr">Біля дошки · запиши літери по порядку</span>
+    <div class="sh"><div class="si">🔄</div><h2>Put the iterative process in order</h2></div>
+    <div class="two" style="grid-template-columns:1.2fr 1fr">
+      <div class="qs" style="gap:7px">
+        <div class="q" style="padding:8px 15px"><b>A</b> · test it and edit it</div>
+        <div class="q" style="padding:8px 15px"><b>B</b> · a final, working, program is produced</div>
+        <div class="q" style="padding:8px 15px"><b>C</b> · write part of a program</div>
+        <div class="q" style="padding:8px 15px"><b>D</b> · add to the program again</div>
+        <div class="q" style="padding:8px 15px"><b>E</b> · add to the program</div>
+        <div class="q" style="padding:8px 15px"><b>F</b> · test it and edit it again</div>
+      </div>
+      <div>
+<div class="card  reveal" style="padding:12px 16px"><h3>The correct order</h3><p class="rv-hint">Спершу напиши, потім клацни.</p><div class="rv-body"><p class="mono" style="font-size:22px">C → A → E → F → D → B</p></div></div>
+<div class="card cr reveal mt" style="padding:12px 16px"><h3>⭐⭐ Why do we do it this way?</h3><p class="rv-hint">Англійською, потім клацни.</p><div class="rv-body"><p>Because programs rarely work first time.<span class="note">&#176;</span></p></div></div>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- ══════════ 13 ── ЧИТАЄМО · УРОКИ 12–15 ══════════ -->
+  <section class="slide" id="s12"><div class="slide-inner">
+    <span class="label lb">Read aloud in turns · Читай і перекладай!</span>
+    <div class="sh"><div class="si">📖</div><h2>Libraries, testing, iteration</h2></div>
+    <div class="qs rd" style="gap:8px">
+      <div class="q reveal"><b>1</b> · Program libraries contain pre-written and tested modules.
+        <span class="rv-hint"> &#160;переклад?</span>
+        <span class="rv-body inl uk">Бібліотеки програм містять заздалегідь написані й перевірені модулі.</span></div>
+      <div class="q reveal"><b>2</b> · Program libraries save programmers time in writing and testing new functions.<span class="note">&#176;</span>
+        <span class="rv-hint"> &#160;переклад?</span>
+        <span class="rv-body inl uk">Бібліотеки програм економлять програмістам час на написання й перевірку нових функцій.</span></div>
+      <div class="q reveal"><b>3</b> · We check that the program gives suitable responses to unexpected input.<span class="note">&#176;</span>
+        <span class="rv-hint"> &#160;переклад?</span>
+        <span class="rv-body inl uk">Ми перевіряємо, що програма правильно реагує на неочікуване введення.</span></div>
+      <div class="q reveal"><b>4</b> · Not every possibility can be tested.
+        <span class="rv-hint"> &#160;переклад?</span>
+        <span class="rv-body inl uk">Перевірити кожну можливість не вийде.</span></div>
+      <div class="q reveal"><b>5</b> · Programs rarely work first time.
+        <span class="rv-hint"> &#160;переклад?</span>
+        <span class="rv-body inl uk">Програми рідко працюють з першого разу.</span></div>
+      <div class="q reveal"><b>6</b> · They are changed and then tested again.
+        <span class="rv-hint"> &#160;переклад?</span>
+        <span class="rv-body inl uk">Їх змінюють, а потім знову тестують.</span></div>
+    </div>
+  </div></section>
+
+  <!-- ══════════ 14 ── ЯКЕ ЦЕ СЛОВО ══════════ -->
+  <section class="slide" id="s13"><div class="slide-inner">
+    <span class="label lr">Дві команди · прочитай і назви слово англійською</span>
+    <div class="sh"><div class="si">🎯</div><h2>Which word is it?</h2></div>
+    <div class="two">
+      <div class="qs rd" style="gap:8px">
+        <div class="q reveal"><b>1</b> · The symbol for it in a flowchart is a diamond.<span class="note">&#176;</span><span class="rv-hint"> &#160;слово?</span><span class="rv-body inl"><b>condition</b></span></div>
+        <div class="q reveal"><b>2</b> · It can only be one of two values.<span class="rv-hint"> &#160;слово?</span><span class="rv-body inl"><b>Boolean</b></span></div>
+        <div class="q reveal"><b>3</b> · It stores decimal numbers.<span class="note">&#176;</span><span class="rv-hint"> &#160;слово?</span><span class="rv-body inl"><b>Real</b></span></div>
+        <div class="q reveal"><b>4</b> · It reverses the condition.<span class="note">&#176;</span><span class="rv-hint"> &#160;слово?</span><span class="rv-body inl"><b>NOT</b></span></div>
+      </div>
+      <div class="qs rd" style="gap:8px">
+        <div class="q reveal"><b>5</b> · Pre-written and pre-tested programs that can be called in another program.<span class="rv-hint"> &#160;слово?</span><span class="rv-body inl"><b>program library</b></span></div>
+        <div class="q reveal"><b>6</b> · We complete this column when we test the program.<span class="note">&#176;</span><span class="rv-hint"> &#160;слово?</span><span class="rv-body inl"><b>actual result</b></span></div>
+        <div class="q reveal"><b>7</b> · It is used to indicate if something has occurred, or is valid or correct.<span class="note">&#176;</span><span class="rv-hint"> &#160;слово?</span><span class="rv-body inl"><b>flag</b></span></div>
+        <div class="q reveal"><b>8</b> · Repeatedly editing and testing a program until it is complete.<span class="rv-hint"> &#160;слово?</span><span class="rv-body inl"><b>iterative development</b></span></div>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- ══════════ 15 ── СКАЖИ АНГЛІЙСЬКОЮ ══════════ -->
+  <section class="slide" id="s14"><div class="slide-inner">
+    <span class="label lo">Say it in English · усно</span>
+    <div class="sh"><div class="si">🗣️</div><h2>Say it in English</h2></div>
+    <div class="hbox hm" style="margin-top:0;padding:8px 14px">Скажи англійською!</div>
+    <div class="qs rd" style="gap:8px">
+      <div class="q reveal"><b>1</b> · Відступи в Python важливі.
+        <span class="rv-hint"> &#160;англійською?</span>
+        <span class="rv-body inl"><span class="en">The indents are important in Python.</span></span></div>
+      <div class="q reveal"><b>2</b> · Boolean може мати лише одне з двох значень.
+        <span class="rv-hint"> &#160;англійською?</span>
+        <span class="rv-body inl"><span class="en">Boolean can only be one of two values.</span></span></div>
+      <div class="q reveal"><b>3</b> · З AND обидві умови мають бути істинними.
+        <span class="rv-hint"> &#160;англійською?</span>
+        <span class="rv-body inl"><span class="en">With AND, both conditions must be true.</span></span></div>
+      <div class="q reveal"><b>4</b> · Ми тестуємо програми, щоб переконатися, що вони працюють.
+        <span class="rv-hint"> &#160;англійською?</span>
+        <span class="rv-body inl"><span class="en">We test programs to make sure that they work.</span></span></div>
+      <div class="q reveal"><b>5</b> · Ми пишемо невелику частину, а потім доповнюємо її.
+        <span class="rv-hint"> &#160;англійською?</span>
+        <span class="rv-body inl"><span class="en">We write a small part and then add to it.</span></span></div>
+    </div>
+  </div></section>
+
+  <!-- ══════════ 16 ── I CAN ══════════ -->
+  <section class="slide" id="s15"><div class="slide-inner">
+    <span class="label lr">Check yourself</span>
+    <div class="sh"><div class="si">✅</div><h2>I can… · Я вмію…</h2></div>
+    <div class="can">
+      <div class="can-i"><span class="can-b"></span><span>read one IF in three languages: flowchart, pseudocode, Python <span class="uk">— прочитати той самий IF у трьох записах</span></span></div>
+      <div class="can-i"><span class="can-b"></span><span>choose the most appropriate <span class="en">data type</span> <span class="uk">— Integer, Real, String чи Boolean</span></span></div>
+      <div class="can-i"><span class="can-b"></span><span>explain <span class="en">AND</span>, <span class="en">OR</span> and <span class="en">NOT</span> in English <span class="uk">— обидві умови · одна або обидві · перевертає</span></span></div>
+      <div class="can-i"><span class="can-b"></span><span>say what a <span class="en">program library</span> is and why it is useful <span class="uk">— готовий перевірений код, економить час</span></span></div>
+      <div class="can-i"><span class="can-b"></span><span>write the <span class="en">expected result</span> and the <span class="en">actual result</span> for a test <span class="uk">— що має вивести і що вивела</span></span></div>
+      <div class="can-i"><span class="can-b"></span><span>say what an <span class="en">iterative process</span> is <span class="uk">— пишемо частину, тестуємо, редагуємо, доповнюємо</span></span></div>
+    </div>
+    <p class="center mt" style="color:var(--faint);font-size:17px">Наступний урок · 13 січня</p>
+  </div></section>
+
+  <!-- ══════════ 17 ── ДОМАШНЄ ══════════ -->
+  <section class="slide" id="s16"><div class="slide-inner">
+    <span class="label lo">Homework · Домашнє завдання</span>
+    <div class="sh"><div class="si">📝</div><h2>Домашнє завдання</h2></div>
+    <div class="hbox hm" style="margin-top:0">Відповіді — <strong>повідомленням на платформі</strong> до <strong>13 січня</strong>.</div>
+    <div class="steps" style="gap:10px">
+      <div class="step" style="padding:11px 16px"><span class="step-n">1</span><span class="step-t" style="flex:1">Переклади українською: <span class="en">condition</span> · <span class="en">whole number</span> · <span class="en">both</span> · <span class="en">library function</span> · <span class="en">expected result</span> · <span class="en">to edit</span></span></div>
+      <div class="step" style="padding:11px 16px"><span class="step-n">2</span><span class="step-t" style="flex:1">Що виведе програма? Напиши все, що вона виведе.<div style="margin-top:8px"><div class="dp"><div class="dp-code" style="font-size:15px;line-height:1.6;white-space:pre">result1 = <span class="sn">95</span>
+result2 = <span class="sn">90</span>
+<span class="sk">if</span> result1 &gt; <span class="sn">90</span> <span class="sk">or</span> result2 &gt; <span class="sn">90</span>:
+    <span class="sf">print</span>(<span class="ss">"Pass"</span>)
+<span class="sk">if</span> result1 &gt; <span class="sn">90</span> <span class="sk">and</span> result2 &gt; <span class="sn">90</span>:
+    <span class="sf">print</span>(<span class="ss">"Distinction"</span>)</div></div></div></span></div>
+      <div class="step" style="padding:11px 16px"><span class="step-n">3</span><span class="step-t" style="flex:1">Дай відповідь <b>повним реченням</b> англійською: <span class="en">Why do we need to test programs?</span><br><span class="note">Зразок початку: <i>We test programs to …</i></span></span></div>
+    </div>
+  </div></section>
+
+</div>
+
+<div id="nav">
+  <button class="nbtn" onclick="prev()">← Назад</button>
+  <div id="dots"></div>
+  <span id="ctr">1 / 1</span>
+  <button class="nbtn" onclick="next()">Далі →</button>
+</div>
+
+<script>
+const TOTAL = document.querySelectorAll('.slide').length;
+let cur = 0;
+
+const dotsEl = document.getElementById('dots');
+for (let i = 0; i < TOTAL; i++) {
+  const d = document.createElement('div');
+  d.className = 'dot' + (i === 0 ? ' on' : '');
+  d.title = 'Слайд ' + (i + 1);
+  d.onclick = () => goTo(i);
+  dotsEl.appendChild(d);
+}
+
+function goTo(n) {
+  const from = document.getElementById('s' + cur);
+  from.classList.remove('active');
+  from.classList.add('out');
+  setTimeout(() => from.classList.remove('out'), 450);
+  cur = Math.max(0, Math.min(TOTAL - 1, n));
+  document.getElementById('s' + cur).classList.add('active');
+  document.getElementById('progress').style.width = ((cur + 1) / TOTAL * 100) + '%';
+  document.getElementById('ctr').textContent = (cur + 1) + ' / ' + TOTAL;
+  document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('on', i === cur));
+}
+function next() { if (cur < TOTAL - 1) goTo(cur + 1); }
+function prev() { if (cur > 0) goTo(cur - 1); }
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); next(); }
+  if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); prev(); }
+  if (e.key === 'Home') { e.preventDefault(); goTo(0); }
+  if (e.key === 'End') { e.preventDefault(); goTo(TOTAL - 1); }
+  if (e.key === 'f' || e.key === 'F' || e.key === 'а' || e.key === 'А') {
+    document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+  }
+});
+
+document.querySelectorAll('.reveal').forEach(el => el.addEventListener('click', () => el.classList.toggle('open')));
+
+document.querySelectorAll('.tapzone.tl').forEach(b => b.onclick = prev);
+document.querySelectorAll('.tapzone.tr').forEach(b => b.onclick = next);
+
+let tx = 0, ty = 0;
+document.addEventListener('touchstart', e => {
+  tx = e.touches[0].clientX; ty = e.touches[0].clientY;
+}, {passive:true});
+document.addEventListener('touchend', e => {
+  const dx = tx - e.changedTouches[0].clientX;
+  const dy = ty - e.changedTouches[0].clientY;
+  if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy)) dx > 0 ? next() : prev();
+}, {passive:true});
+
+goTo(0);
+
+/* ─── великий екран (ActivePanel): слайд збільшується, доки вміщається ───
+   Міряємо з відкритими відповідями, щоб після кліку нічого не вилізло за край.
+   Менший екран не зменшуємо (там працює компактний режим). Друк — без збільшення. */
+/* панель «Назад / Далі» — одна величина на всю колоду, від розміру вікна */
+function fitNav() {
+  const z = Math.min(2, innerWidth / 1120, innerHeight / 620);
+  document.getElementById('nav').style.zoom = z > 1.05 ? z.toFixed(3) : '';
+}
+function fitSlide() {
+  fitNav();
+  const s = document.getElementById('s' + cur), inner = s && s.querySelector('.slide-inner');
+  if (!inner) return;
+  inner.style.zoom = '';
+  s.classList.add('fit-measure');
+  const cs = getComputedStyle(s);
+  const aw = s.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  const ah = s.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  const z = Math.min(aw / inner.offsetWidth, ah / inner.scrollHeight, 2);
+  s.classList.remove('fit-measure');
+  if (z > 1.05) inner.style.zoom = z.toFixed(3);
+  if (typeof aiMarks === 'function') aiMarks();
+}
+const goToBase = goTo;
+goTo = n => { goToBase(n); fitSlide(); };
+fitSlide();
+if (document.fonts) document.fonts.ready.then(fitSlide);
+window.addEventListener('load', fitSlide);
+window.addEventListener('resize', fitSlide);
+</script>
+<script src="../../say.js"></script>
+</body>
+</html>

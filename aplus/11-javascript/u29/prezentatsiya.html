@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Проєкт: каркас, перша подія і головна механіка · JavaScript · 11 клас · Урок 29</title>
+<!--
+Курс          JavaScript I (основа мови)
+  Клас          11
+  Школа         A+ (Архітектурно-Інженерний Колегіум)
+  Урок          29 з 35 · 21.12.2026 · ПОНЕДІЛОК
+  Тема          Проєкт: каркас, перша подія і головна механіка (4.30 плану)
+  Тривалість    45 хв, з них практика 28 + перевірка меж 4
+  Слайдів       18
+  НОВОГО НЕМАЄ  збірка з відомого; обробник = прочитати, перевірити,
+                змінити стан, показати
+  САМОДОСТАТНІЙ старт (3 файли клікера з першою подією) у kod.html уроку
+  MEMORY        без setTimeout: не пару закриває наступний клік
+  GIT, defer    не використовуємо
+  РІЗАТИ        сл. 9 (одна картка), 11 (лише для Memory), 8, 16
+  НЕ РІЗАТИ     5, 6, 7, 12, 14, 18
+  План          office/plany/05-javascript-8.md, тема 4.30
+  Конспект      2026-27-teacher/aplus/11-javascript/u29/konspekt.md
+  Керування     стрілки · Space · свайп · F · Ctrl+P
+-->
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&family=Merriweather:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* ═══ ПАЛІТРА A+ — світла тема, кольори з aplus.ua ═══
+   #591429 бордовий (шапка сайту) · #0253b3 синій · #363732 текст
+   #f4a6b3 рожевий · #fbf7f7 фон · #ff9c00 помаранчевий · Montserrat + Merriweather
+   ПРАВИЛО КОНТРАСТУ (світла тема): основний текст ≥7:1, вторинний ≥4.5:1.
+   --pink і --orange — ТІЛЬКИ заливки й рамки, ніколи не текст. */
+:root{
+  --bg:#fbf7f7; --surface:#ffffff; --surf2:#f6eef0; --border:#e7d9dd;
+  --brand:#591429; --blue:#0253b3; --rose:#af3b41; --plum:#602857;
+  --pink:#f4a6b3; --orange:#ff9c00; --sky:#e2e7f6;
+  --ink:#2e2f2b; --dim:#55564f; --faint:#7b7a74;
+  --accent:var(--brand);
+  --f-head:'Montserrat','Trebuchet MS','Segoe UI',system-ui,sans-serif;
+  --f-body:'Montserrat','Segoe UI',system-ui,-apple-system,sans-serif;
+  --f-ser:'Merriweather',Georgia,'Times New Roman',serif;
+  --f-mono:'JetBrains Mono','SF Mono',Menlo,Consolas,'Courier New',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{font-family:var(--f-body);font-size:18px;background:var(--bg);color:var(--ink);
+     display:flex;flex-direction:column;height:100vh}
+body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:linear-gradient(rgba(89,20,41,.035) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(89,20,41,.035) 1px,transparent 1px);
+  background-size:44px 44px}
+#progress{height:4px;background:linear-gradient(90deg,var(--accent),var(--brand));transition:width .45s ease;flex-shrink:0;position:relative;z-index:3}
+#stage{flex:1;position:relative;overflow:hidden;z-index:1}
+
+.slide{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  padding:30px 54px;opacity:0;transform:translateX(56px);pointer-events:none;
+  transition:opacity .4s cubic-bezier(.4,0,.2,1),transform .4s cubic-bezier(.4,0,.2,1)}
+.slide.active{opacity:1;transform:translateX(0);pointer-events:all}
+.slide.out{opacity:0;transform:translateX(-56px)}
+.slide-inner{max-width:1060px;width:100%}
+
+.tapzone{position:absolute;top:0;bottom:0;width:9%;z-index:2;cursor:pointer;border:0;background:transparent;-webkit-tap-highlight-color:transparent}
+.tapzone.tl{left:0}
+.tapzone.tr{right:0}
+.tapzone:active{background:rgba(89,20,41,.05)}
+
+#nav{display:flex;align-items:center;justify-content:center;gap:18px;padding:10px 24px;
+     border-top:1px solid var(--border);background:var(--surface);flex-shrink:0;position:relative;z-index:3;min-height:60px}
+.nbtn{background:var(--surface);border:1.5px solid var(--border);color:var(--ink);
+  padding:13px 30px;border-radius:11px;cursor:pointer;font-family:var(--f-body);
+  font-size:17px;font-weight:700;min-height:48px;min-width:130px;
+  transition:background .2s,border-color .2s;-webkit-tap-highlight-color:transparent}
+.nbtn:hover,.nbtn:active{background:var(--surf2);border-color:var(--accent)}
+#ctr{font-family:var(--f-mono);font-size:15px;color:var(--dim);min-width:72px;text-align:center}
+#dots{display:flex;gap:6px;align-items:center}
+.dot{width:9px;height:9px;border-radius:5px;background:var(--border);transition:all .3s;cursor:pointer}
+.dot.on{background:var(--accent);width:26px}
+
+h1,h2,h3{font-family:var(--f-head);line-height:1.15;color:var(--ink)}
+h2{font-weight:800;font-size:2.1rem}
+h3{font-weight:700;font-size:1.3rem}
+p{font-size:19px;line-height:1.75;color:var(--ink)}
+strong{color:var(--brand);font-weight:700}
+ul{margin-left:22px}
+li{font-size:19px;line-height:1.8;color:var(--ink);margin-bottom:7px}
+
+.title-wrap{text-align:center}
+.title-h1{font-size:3.4rem;font-weight:900;letter-spacing:-1px;color:var(--accent);margin-bottom:14px}
+.title-sub{font-family:var(--f-ser);font-size:1.3rem;color:var(--dim);margin-bottom:26px;line-height:1.6}
+.chips{display:flex;gap:11px;justify-content:center;flex-wrap:wrap}
+.chip{background:var(--surface);border:1.5px solid var(--border);border-radius:22px;padding:8px 18px;font-size:16px;color:var(--dim)}
+
+.sh{display:flex;align-items:center;gap:15px;margin-bottom:20px}
+.si{width:50px;height:50px;border-radius:13px;display:flex;align-items:center;
+    justify-content:center;font-size:1.5rem;flex-shrink:0;background:var(--sky)}
+.label{display:inline-block;font-family:var(--f-mono);font-size:11px;letter-spacing:1.6px;
+       text-transform:uppercase;padding:4px 10px;border-radius:5px;margin-bottom:11px;font-weight:700}
+.lb{background:var(--sky);color:var(--blue)}
+.lm{background:#f3e3e7;color:var(--brand)}
+.lr{background:#fae7e8;color:var(--rose)}
+.lo{background:#fdf0d9;color:#9c5b00}
+.lp{background:#f0e6f2;color:var(--plum)}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}
+.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+
+.card{background:var(--surface);border:1.5px solid var(--border);border-radius:14px;padding:20px 22px;
+      box-shadow:0 1px 3px rgba(89,20,41,.05)}
+.card h3{margin-bottom:9px;color:var(--accent)}
+.card p,.card li{font-size:17px;line-height:1.7;color:var(--dim)}
+.card.cm h3{color:var(--brand)} .card.cr h3{color:var(--rose)}
+.card.cp h3{color:var(--plum)} .card.co h3{color:#9c5b00}
+
+.hbox{background:var(--surface);border-left:4px solid var(--accent);border-radius:0 11px 11px 0;
+      padding:14px 18px;margin:11px 0;font-size:18px;color:var(--ink);line-height:1.7;
+      box-shadow:0 1px 3px rgba(89,20,41,.05)}
+.hbox.hm{border-color:var(--brand)} .hbox.hr{border-color:var(--rose)}
+.hbox.ho{border-color:var(--orange)} .hbox.hp{border-color:var(--plum)}
+
+.tip{display:flex;align-items:flex-start;gap:12px;background:var(--sky);
+     border:1.5px solid #c6d2ee;border-radius:11px;padding:14px 17px;
+     margin:12px 0;font-size:18px;line-height:1.7;color:var(--ink)}
+.tip.tm{background:#f6eaee;border-color:#e3c9d1}
+.tip.to{background:#fdf3e2;border-color:#f2ddb5}
+.tip.tr{background:#fbeaea;border-color:#efcdcd}
+.tip-ico{font-size:1.4rem;flex-shrink:0;line-height:1.2}
+
+.ic{font-family:var(--f-mono);background:var(--surf2);border:1px solid var(--border);
+    padding:2px 7px;border-radius:6px;font-size:.87em;color:var(--brand)}
+
+/* ─── блок коду: світлий, друкується без заливання тонером ─── */
+.dp{border-radius:13px;overflow:hidden;border:1.5px solid var(--border);font-family:var(--f-mono);
+    box-shadow:0 2px 10px rgba(89,20,41,.07);font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+.dp-bar{background:var(--surf2);padding:10px 15px;display:flex;align-items:center;gap:8px;border-bottom:1.5px solid var(--border)}
+.dp-dot{width:11px;height:11px;border-radius:50%}
+.dr{background:#ff5f57}.dy{background:#febc2e}.dg2{background:#28c840}
+.dp-title{flex:1;text-align:center;color:var(--dim);font-size:13px}
+.dp-code{background:#fdf9f9;color:var(--ink);padding:16px 19px;font-size:17px;line-height:1.75;white-space:pre-wrap}
+.dp-out{background:#fff;color:var(--ink);padding:18px 22px;font-family:var(--f-body);border-top:1.5px solid var(--border)}
+/* підсвітка синтаксису — усі пари перевірені на ≥5:1 щодо #fdf9f9 */
+.sk{color:#591429;font-weight:700}  /* ключове слово */
+.ss{color:#0253b3}                  /* рядок */
+.sn{color:#a34500}                  /* число */
+.sf{color:#7a2a5c}                  /* функція */
+.st{color:#0f6b52}                  /* оператор порівняння */
+.cm{color:#7a6a6d;font-style:italic}/* коментар */
+
+.steps{display:flex;flex-direction:column;gap:12px}
+.step{display:flex;align-items:flex-start;gap:15px;background:var(--surface);
+      border:1.5px solid var(--border);border-radius:12px;padding:14px 18px}
+.step-n{width:34px;height:34px;border-radius:9px;background:var(--sky);color:var(--accent);
+        font-family:var(--f-mono);font-weight:700;font-size:16px;display:flex;
+        align-items:center;justify-content:center;flex-shrink:0}
+.step-t{font-size:18px;line-height:1.6;color:var(--ink)}
+
+/* ─── практичний блок із рівнями ⭐ ─── */
+.prac{background:var(--surf2);border:2px solid var(--pink);border-radius:14px;padding:18px 22px}
+.prac-h{display:flex;align-items:center;gap:12px;margin-bottom:13px}
+.prac-h .badge{font-family:var(--f-mono);font-size:12px;letter-spacing:1.4px;text-transform:uppercase;
+   background:var(--brand);color:#fff;padding:5px 12px;border-radius:6px;font-weight:700}
+.prac-h .t{font-family:var(--f-head);font-size:1.35rem;font-weight:800;color:var(--brand)}
+.lvl{display:flex;flex-direction:column;gap:9px}
+.lv{display:flex;align-items:flex-start;gap:13px;background:var(--surface);
+    border:1.5px solid var(--border);border-radius:10px;padding:12px 16px}
+.lv-s{font-size:17px;flex-shrink:0;letter-spacing:1px;min-width:56px}
+.lv-t{font-size:17.5px;line-height:1.65;color:var(--ink)}
+
+.reveal{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.reveal .rv-hint{color:var(--faint);font-size:16px;font-style:italic}
+.reveal .rv-body{display:none;margin-top:12px}
+.reveal.open .rv-body{display:block}
+.reveal.open .rv-hint{display:none}
+
+.center{text-align:center}
+.mt{margin-top:16px}
+
+.chk{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}
+.chk-i{display:flex;align-items:center;gap:11px;background:var(--surface);
+       border:1.5px solid var(--border);border-radius:11px;padding:13px 15px}
+.chk-b{font-size:1.35rem;line-height:1;color:var(--brand);flex-shrink:0}
+.chk-t{font-family:var(--f-mono);font-size:16px;color:var(--ink)}
+.tmr{font-family:var(--f-mono);font-size:15px;color:#9c5b00;background:#fdf0d9;
+     border:1.5px solid #f2ddb5;border-radius:8px;padding:5px 12px;margin-left:auto;flex-shrink:0}
+
+.diagram{width:100%;height:auto;display:block;margin:4px 0}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:stretch}
+.wrong,.right{border-radius:12px;padding:14px 17px;border:2px solid;background:var(--surface)}
+.wrong{border-color:var(--rose)} .right{border-color:#1c6b4e}
+.wrong .lbl,.right .lbl{font-family:var(--f-mono);font-size:13px;font-weight:700;
+  letter-spacing:1.2px;text-transform:uppercase;margin-bottom:8px;display:block}
+.wrong .lbl{color:var(--rose)} .right .lbl{color:#1c6b4e}
+.mono{font-family:var(--f-mono);font-size:16.5px;line-height:1.7;white-space:pre-wrap;color:var(--ink)}
+
+/* ─── ДОДАНО ДЛЯ УРОКУ 3 ─── */
+/* блок «приклад → тепер самостійно» */
+.demo{border:2px solid var(--blue);border-radius:12px;background:var(--surface);
+      padding:13px 16px;margin-bottom:11px}
+.demo .lbl{font-family:var(--f-mono);font-size:12.5px;font-weight:700;letter-spacing:1.2px;
+  text-transform:uppercase;color:var(--blue);display:block;margin-bottom:7px}
+.solo{border:2px dashed var(--brand);border-radius:12px;background:var(--surf2);
+      padding:13px 16px}
+.solo .lbl{font-family:var(--f-mono);font-size:12.5px;font-weight:700;letter-spacing:1.2px;
+  text-transform:uppercase;color:var(--brand);display:block;margin-bottom:7px}
+.solo ul{margin:0 0 0 20px}
+.solo li{font-size:17px;line-height:1.62;margin-bottom:5px;color:var(--ink)}
+
+/* таблиця операторів */
+table.ops{width:100%;border-collapse:collapse;background:var(--surface);
+  border:1.5px solid var(--border);border-radius:12px;overflow:hidden}
+table.ops td,table.ops th{border-bottom:1px solid var(--border);padding:9px 14px;
+  font-size:17px;text-align:left;color:var(--ink)}
+table.ops th{background:var(--surf2);font-family:var(--f-mono);font-size:13px;
+  letter-spacing:1.1px;text-transform:uppercase;color:var(--dim);font-weight:700}
+table.ops tr:last-child td{border-bottom:0}
+table.ops td.o{font-family:var(--f-mono);font-weight:700;color:var(--brand);width:88px}
+table.ops td.r{font-family:var(--f-mono);color:var(--blue);width:96px}
+
+/* банк додаткових завдань */
+.bank{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.bk{background:var(--surface);border:1.5px solid var(--border);border-left:4px solid var(--plum);
+    border-radius:0 10px 10px 0;padding:11px 15px;font-size:16.5px;line-height:1.6;color:var(--ink)}
+.bk b{color:var(--plum)}
+
+/* ─── ДОДАНО: слайд-довідник (уся родина конструкцій на одному екрані) ─── */
+.rf{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}
+.rf-c{background:var(--surface);border:1.5px solid var(--border);border-top:4px solid var(--brand);
+  border-radius:10px;padding:9px 13px}
+.rf-c h4{font-family:var(--f-mono);font-size:13px;letter-spacing:1.1px;text-transform:uppercase;
+  color:var(--brand);margin-bottom:5px}
+.rf-c pre{font-family:var(--f-mono);font-size:15.5px;line-height:1.48;white-space:pre-wrap;color:var(--ink);
+  font-variant-ligatures:none}
+
+@media print{
+  body{overflow:visible !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  html{overflow:visible !important}
+  body::before{display:none !important}
+  #nav,#progress,.tapzone{display:none !important}
+  #stage{overflow:visible !important;position:static !important;flex:none !important}
+  *,*::before,*::after{transition:none !important;animation:none !important}
+  .slide,.slide.out,.slide.active{
+    display:flex !important;opacity:1 !important;transform:none !important;
+    position:relative !important;pointer-events:all !important;
+    page-break-after:always;break-after:page;
+    width:100vw;height:100vh;padding:44px 68px;inset:auto}
+  .slide:last-of-type{page-break-after:avoid;break-after:avoid}
+  .title-h1{-webkit-text-fill-color:var(--accent) !important;background:none !important}
+  .reveal .rv-body{display:block !important}
+  .reveal .rv-hint{display:none !important}
+}
+
+/* ─── ДОДАНО ДЛЯ УРОКУ 6 ─── */
+.solo li{font-size:16.5px;line-height:1.55;margin-bottom:4px}
+.tree{font-family:var(--f-mono);font-size:16px;line-height:1.6;white-space:pre;color:var(--ink)}
+.q3{display:grid;grid-template-columns:1fr;gap:10px}
+.q3 .card{padding:13px 17px}
+.q3 .card h3{font-size:1.1rem;margin-bottom:0}
+.q3 .card p{font-size:16.5px}
+
+/* ─── ДОДАНО ДЛЯ УРОКУ 8 ─── */
+.dp-out.con{font-family:var(--f-mono);font-size:16px;line-height:1.55;white-space:pre-wrap;padding:10px 19px}
+.dp-out.con b{color:var(--faint);font-family:var(--f-body);font-size:12px;letter-spacing:1.2px;text-transform:uppercase;display:block;margin-bottom:2px}
+.three .mono{font-size:15.5px;line-height:1.55;margin-bottom:6px}
+table.ops td.c{text-align:center;font-family:var(--f-mono)}
+.ic{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+
+/* ─── ЗНАКИ, А НЕ ЛІГАТУРИ ──────────────────────────────────────────
+   JetBrains Mono склеює === в один довгий знак, !== в перекреслену
+   рівність, <= і >= в ≤ і ≥, => в стрілку. Діти мають бачити кожен
+   символ окремо — саме так вони його набирають. Правило успадковується,
+   тому одного на файл досить; не прибирати. ─────────────────────── */
+body,body *{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+
+/* ─── ДОДАНО ДЛЯ УРОКУ 12 ─── інлайн-код не розривається між рядками */
+.ic{white-space:nowrap}
+
+/* ─── ДОДАНО ДЛЯ УРОКУ 16 ─── */
+/* «вікно браузера» — як виглядає сторінка */
+.br{border-radius:13px;overflow:hidden;border:1.5px solid var(--border);background:#fff;
+    box-shadow:0 2px 10px rgba(89,20,41,.07)}
+.br-body{padding:14px 20px;font-family:Arial,Helvetica,sans-serif;color:#222}
+.br-body .bh1{font-size:26px;font-weight:700;color:#591429;margin-bottom:6px}
+.br-body p{font-family:Arial,Helvetica,sans-serif;font-size:17px;line-height:1.45;margin:5px 0;color:#222}
+.br-body p.g{font-size:19px}
+.br-body p.s{background:#ffe9a8;display:inline-block;padding:0 4px}
+.br-body p.n{color:#555;font-style:italic}
+.br-body .chg{outline:2px dashed #0253b3;outline-offset:2px}
+.dp-code.sm{font-size:14px;line-height:1.5;padding:10px 14px}
+
+
+/* ─── ДОДАНО ДЛЯ УРОКУ 18 ─── картки каталогу в «вікні браузера» */
+.cat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
+.cat .cd{border:1px solid #c9b8bd;border-radius:9px;padding:7px 10px;font-family:Arial,Helvetica,sans-serif}
+.cat .cd h4{font-size:16px;color:#591429;margin:0 0 2px}
+.cat .cd .pr{font-size:15px;font-weight:700;color:#222}
+.cat .cd .gn{font-size:13px;color:#555}
+.cat .cd.sl{border-left:5px solid #1d7a3a;background:#eef7f0}
+a.lnk{color:var(--blue);font-family:var(--f-mono);font-size:.9em;border-bottom:1.5px solid var(--blue);text-decoration:none;word-break:break-all}
+
+/* ─── ДОДАНО ДЛЯ УРОКУ 19 ─── кнопки у «вікні браузера» і блок App Inventor */
+.br-body .bt{display:inline-block;font-family:Arial,Helvetica,sans-serif;font-size:16px;
+  border:1px solid #8a7a7e;border-radius:6px;background:#f3f0f0;padding:5px 12px;margin:2px 4px 2px 0;color:#222}
+.br-body .bt.on{background:#591429;color:#fff;border-color:#591429}
+.br.dk .br-body{background:#22232a;color:#eee}
+.br.dk .br-body .bh1{color:#f4a6b3}
+.br.dk .br-body p{color:#eee}
+.br.dk .br-body .bt{background:#3a3b44;color:#eee;border-color:#666}
+.br.dk .cat .cd{border-color:#555}
+.br.dk .cat .cd h4{color:#f4a6b3}
+.br.dk .cat .cd .pr,.br.dk .cat .cd .gn{color:#ddd}
+.br.dk .cat .cd.sl{background:#23402c;border-left-color:#4caf6a}
+.cat .cd.pk{outline:3px solid #0253b3;outline-offset:-1px}
+.ai{display:inline-block;background:#8f5a10;color:#fff;border-radius:10px 10px 10px 0;
+  padding:10px 16px 12px;font-family:var(--f-body);font-weight:700;font-size:18px;line-height:1.5}
+.ai .ai-in{display:block;background:#fbf7f7;color:var(--ink);border-radius:6px;margin:8px 0 0 18px;
+  padding:6px 12px;font-weight:600;font-size:16px}
+.big-ctr{font-family:Arial,Helvetica,sans-serif;font-size:30px;font-weight:700;color:#591429;margin:6px 0}
+
+/* ─── ДОДАНО ДЛЯ УРОКУ 20 ─── поля у «вікні браузера» */
+.br-body .fld{display:inline-block;font-family:Arial,Helvetica,sans-serif;font-size:16px;min-width:110px;
+  border:1px solid #8a7a7e;border-radius:4px;background:#fff;padding:4px 8px;margin:2px 4px 2px 0;color:#222}
+.br-body .fld.err{border:2px solid #c0392b;background:#fdecea}
+.br-body .res{font-family:Arial,Helvetica,sans-serif;font-size:24px;font-weight:700;color:#591429;margin:4px 0}
+.br-body .lb{font-family:Arial,Helvetica,sans-serif;font-size:16px;color:#222;margin-right:4px}
+
+/* ─── ДОДАНО ДЛЯ УРОКУ 24 ─── відповідь у «вікні браузера» */
+.br-body .bt.ok{background:#d8f0dc;border:2px solid #1d7a3a}
+.br-body .bt.no{background:#fdecea;border:2px solid #c0392b}
+.br-body .bt.dis{color:#8a8a8a}
+.br-body .pg{font-family:Arial,Helvetica,sans-serif;font-size:15px;font-weight:700;color:#555;margin:2px 0}
+.br-body .bnx{display:inline-block;font-family:Arial,Helvetica,sans-serif;font-size:16px;border:1px solid #8a7a7e;
+  border-radius:6px;background:#fff;padding:5px 16px;margin-top:4px;color:#222}
+/* ─── ДОДАНО ДЛЯ УРОКУ 25 ─── чек-лист рівнів */
+.lv-t ul{margin:4px 0 0 20px}
+.lv-t li{font-size:16.5px;line-height:1.5;margin-bottom:2px}
+</style><style>
+/* великий екран (ActivePanel): під час заміру відповіді відкриті; друк — без збільшення */
+.fit-measure .reveal .rv-body{display:block !important}
+@media print{.slide-inner{zoom:1 !important}}
+</style>
+</head>
+<body>
+
+<div id="progress"></div>
+
+<div id="stage">
+  <button class="tapzone tl" onclick="prev()" aria-label="Назад"></button>
+  <button class="tapzone tr" onclick="next()" aria-label="Далі"></button>
+
+  <!-- ══════════ 1 ── ТИТУЛ ══════════ -->
+  <section class="slide active" id="s0"><div class="slide-inner">
+    <div class="title-wrap"><h1 class="title-h1">Проєкт: головна механіка</h1>
+      <p class="title-sub">Від першої кнопки — до гри, у яку вже можна зіграти<br>JavaScript · 11 клас · Урок 29 з 35 · 21 грудня</p>
+      <div class="chips"><span class="chip">каркас</span><span class="chip">перша подія</span><span class="chip">головна функція</span><span class="chip">перевірити</span><span class="chip">змінити стан</span><span class="chip">показати</span></div></div>
+  </div></section>
+
+  <!-- ══════════ 2 ── ЗГАДУЄМО: ГОЛОВНА ФУНКЦІЯ ══════════ -->
+  <section class="slide" id="s1"><div class="slide-inner">
+    <div class="sh" style="margin-bottom:12px"><div class="si">🏠</div><div>
+      <span class="label lb">Згадуємо · домашнє</span>
+      <h2>Головна функція: де біда?</h2>
+    </div></div><div class="three"><div class="card  reveal" onclick="this.classList.toggle('open')">
+        <div class="mono">function hint(n, secret) {
+  if (n &lt; secret) {
+    console.log('Більше');
+  }
+}
+msg.textContent =
+  hint(30, 42);</div>
+        <p class="rv-hint">Спершу вголос, потім клацни</p>
+        <div class="rv-body"><p>У Console «Більше», а на сторінці — порожньо: функція нічого не повернула, це <span class="ic">undefined</span>. Потрібен <span class="ic">return</span></p></div></div><div class="card cp reveal" onclick="this.classList.toggle('open')">
+        <div class="mono">function bmi(kg, cm) {
+  return (kg / (cm * cm))
+    .toFixed(1);
+}
+bmi(70, 175) // '0.0'
+// а має бути '22.9'</div>
+        <p class="rv-hint">Спершу вголос, потім клацни</p>
+        <div class="rv-body"><p>Зріст лишився в сантиметрах. Спершу <span class="ic">const m = cm / 100;</span>, потім <span class="ic">kg / (m * m)</span></p></div></div><div class="card cr reveal" onclick="this.classList.toggle('open')">
+        <div class="mono">function canBuy(score, price) {
+  if (score &gt; price) {
+    return true;
+  }
+  return false;
+}
+canBuy(10, 10)</div>
+        <p class="rv-hint">Спершу вголос, потім клацни</p>
+        <div class="rv-body"><p><span class="ic">false</span> — а 10 очок на ціну 10 вистачає. Потрібно <span class="ic">&gt;=</span>. Найкоротше: <span class="ic">return score &gt;= price;</span></p></div></div></div>
+  </div></section>
+
+  <!-- ══════════ 3 ── СЬОГОДНІ ══════════ -->
+  <section class="slide" id="s2"><div class="slide-inner">
+    <div class="sh" style="margin-bottom:20px"><div class="si">🗓️</div><div>
+      <span class="label lm">Сьогодні</span>
+      <h2>Щоб у середу було що показати</h2>
+    </div></div><div class="steps"><div class="step"><span class="step-n">1</span><span class="step-t"><b>Каркас</b> — усі елементи на сторінці, перша подія працює</span></div><div class="step"><span class="step-n">2</span><span class="step-t"><b>Головна механіка</b> — те, заради чого проєкт: купити, вгадати, порівняти, порахувати</span></div><div class="step"><span class="step-n">3</span><span class="step-t"><b>Межі</b> — порожнє поле, рівно 10 очок, клік після кінця гри</span></div><div class="step"><span class="step-n">4</span><span class="step-t"><b>Середа, 23 грудня</b> — перша робоча версія: збираємо і показуємо</span></div></div>
+  </div></section>
+
+  <!-- ══════════ 4 ── СТАРТ ══════════ -->
+  <section class="slide" id="s3"><div class="slide-inner">
+    <div class="sh" style="margin-bottom:12px"><div class="si">📁</div><div>
+      <span class="label lm">Старт</span>
+      <h2>Відкрий свій проєкт — або візьми стартовий</h2>
+    </div></div><div class="two"><div class="card"><h3>План і каркас уже є</h3><p>Папка <span class="ic">js-11/proekt</span> → <span class="ic">index.html</span> у Chrome. <b>F12</b> → Console: червоного немає</p></div><div class="card cp"><h3>Починаю сьогодні</h3><p>Нова папка <span class="ic">js-11/proekt</span> і три файли «Старт»: клікер із готовим планом і першою подією. Назву, предмет кліку й покращення — заміни на свої</p></div></div><div class="hbox hm mt">Код «Старт» і приклади:<br><a class="lnk" href="https://sv2627.github.io/sc/aplus/11-javascript/u29/kod.html">https://sv2627.github.io/sc/aplus/11-javascript/u29/kod.html</a></div><div class="hbox hp" style="">Порядок у файлі: <b>план → елементи → стан → функції → події</b></div>
+  </div></section>
+
+  <!-- ══════════ 5 ── ПРАКТИКА 1 ══════════ -->
+  <section class="slide" id="s4"><div class="slide-inner">
+    <div class="prac"><div class="prac-h"><span class="badge">Практика 1</span><span class="t">Каркас і перша подія</span><span class="tmr">8 хвилин</span></div>
+      <div class="two" style="gap:14px;grid-template-columns:1fr 1.45fr">
+      <div class="demo" style="margin-bottom:0"><span class="lbl">Приклад</span><div class="mono">// елемент → стан → показ → подія
+const scoreEl = document
+  .querySelector('#score');
+
+let score = 0;
+
+function show() {
+  scoreEl.textContent =
+    `Очки: ${score}`;
+}</div></div>
+      <div class="solo"><span class="lbl">Тепер самостійно</span><ul><li>Кожен елемент із пункту 2 плану є в HTML, у кожного — <span class="ic">id</span></li><li><span class="ic">console.log</span> усіх елементів — жодного <span class="ic">null</span></li><li>Змінні з пункту 4 — поза функціями</li><li>Перша подія: клік — і на сторінці щось змінилось</li><li>⭐⭐ Усе готово? Підключи свою головну функцію: скопіюй її в розділ «Функції»</li><li>⭐⭐⭐ Пиши план далі: які помилки вводу можливі?</li></ul></div></div></div>
+  </div></section>
+
+  <!-- ══════════ 6 ── МЕХАНІКА: ЧОТИРИ КРОКИ ══════════ -->
+  <section class="slide" id="s5"><div class="slide-inner">
+    <div class="sh" style="margin-bottom:12px"><div class="si">⚙️</div><div>
+      <span class="label lb">Головна механіка</span>
+      <h2>Один обробник — чотири кроки</h2>
+    </div></div><div class="two" style="gap:12px"><div class="steps" style="gap:10px"><div class="step"><span class="step-n">1</span><span class="step-t"><b>Прочитати</b> — поле, вибір або на що клікнули:<br><span class="ic">Number(input.value)</span></span></div><div class="step"><span class="step-n">2</span><span class="step-t"><b>Перевірити</b> — чи можна: порожньо, не те число, мало очок</span></div></div><div class="steps" style="gap:10px"><div class="step"><span class="step-n">3</span><span class="step-t"><b>Змінити стан</b> — змінні: <span class="ic">score</span>, <span class="ic">tries</span>, <span class="ic">pairs</span></span></div><div class="step"><span class="step-n">4</span><span class="step-t"><b>Показати</b> — <span class="ic">show()</span> і повідомлення</span></div></div></div><div class="hbox hm" style="">Перевірка — <b>до</b> зміни стану. Спершу відняв, а потім перевірив — уже −4 очки</div><div class="hbox hp" style="">Немає чого читати (кнопка «Купити») або міняти (калькулятор) — крок просто пропускаєш</div>
+  </div></section>
+
+  <!-- ══════════ 7 ── ПРИКЛАД: ПОКУПКА ══════════ -->
+  <section class="slide" id="s6"><div class="slide-inner">
+    <div class="sh" style="margin-bottom:12px"><div class="si">🍪</div><div>
+      <span class="label lb">Приклад · клікер</span>
+      <h2>Покупка: перевірити → змінити → показати</h2>
+    </div></div><div class="two" style="grid-template-columns:1.6fr 1fr"><div><div class="dp">
+  <div class="dp-bar"><span class="dp-dot dr"></span><span class="dp-dot dy"></span><span class="dp-dot dg2"></span><span class="dp-title">proekt/script.js</span></div>
+<div class="dp-code" style="font-size:15px;line-height:1.5;padding:12px 18px"><span class="sk">function</span> <span class="sf">canBuy</span>(score, price) {
+  <span class="sk">return</span> score <span class="st">&gt;=</span> price;
+}
+
+<span class="sk">function</span> <span class="sf">buy</span>() {
+  <span class="sk">if</span> (<span class="sf">canBuy</span>(score, price)) {
+    score -= price;
+    perClick++;
+    msg.textContent = <span class="ss">`Куплено! Тепер +${perClick} за клік`</span>;
+  } <span class="sk">else</span> {
+    msg.textContent = <span class="ss">'Не вистачає очок'</span>;
+  }
+  <span class="sf">show</span>();
+}
+
+buyBtn.<span class="sf">addEventListener</span>(<span class="ss">'click'</span>, buy);</div>
+</div></div><div><div class="hbox hm" style="margin-top:0"><span class="ic">canBuy</span> лише відповідає <span class="ic">true</span> або <span class="ic">false</span> — сторінки не чіпає</div><div class="hbox hp" style="">Не вистачає — стан не змінився взагалі</div><div class="hbox ho" style=""><span class="ic">show()</span> — після <span class="ic">if</span>: екран оновиться в обох випадках</div><div class="hbox hr" style=""><span class="ic">buy</span> в події — <b>без дужок</b></div></div></div>
+  </div></section>
+
+  <!-- ══════════ 8 ── ПРИКЛАД: ПОЛЕ ВВОДУ ══════════ -->
+  <section class="slide" id="s7"><div class="slide-inner">
+    <div class="sh" style="margin-bottom:12px"><div class="si">🔢</div><div>
+      <span class="label lb">Приклад · «Вгадай число»</span>
+      <h2>Те саме — з полем вводу</h2>
+    </div></div><div class="two" style="grid-template-columns:1.25fr 1fr"><div><div class="dp">
+  <div class="dp-bar"><span class="dp-dot dr"></span><span class="dp-dot dy"></span><span class="dp-dot dg2"></span><span class="dp-title">proekt/script.js</span></div>
+<div class="dp-code" style="font-size:15px;line-height:1.5;padding:12px 18px">checkBtn.<span class="sf">addEventListener</span>(<span class="ss">'click'</span>, () <span class="st">=&gt;</span> {
+  <span class="cm">// 1. прочитати</span>
+  <span class="sk">const</span> n = <span class="sf">Number</span>(guessInput.value);
+
+  <span class="cm">// 2. перевірити</span>
+  <span class="sk">if</span> (n &lt; <span class="sn">1</span> || n &gt; <span class="sn">100</span>) {
+    msg.textContent = <span class="ss">'Введи число від 1 до 100'</span>;
+    <span class="sk">return</span>;
+  }
+
+  <span class="cm">// 3. змінити стан</span>
+  tries++;
+
+  <span class="cm">// 4. показати</span>
+  msg.textContent = <span class="sf">hint</span>(n, secret);
+  <span class="sf">show</span>();
+});</div>
+</div></div><div><div class="hbox hm" style="margin-top:0">Читаємо <b>всередині</b> обробника — інакше дістанемо порожнє поле з моменту відкриття сторінки</div><div class="hbox hp" style="">Порожнє поле — це <span class="ic">Number('')</span>, тобто 0. Його теж ловить <span class="ic">n &lt; 1</span></div><div class="hbox ho" style=""><span class="ic">return</span> зупиняє обробник: спроба не рахується</div></div></div>
+  </div></section>
+
+  <!-- ══════════ 9 ── ПЕРЕДБАЧ ══════════ -->
+  <section class="slide" id="s8"><div class="slide-inner">
+    <div class="sh" style="margin-bottom:12px"><div class="si">🔮</div><div>
+      <span class="label lo">Передбач</span>
+      <h2>Що побачить гравець?</h2>
+    </div></div><div class="three"><div class="card  reveal" onclick="this.classList.toggle('open')">
+        <div class="mono">// score = 6, price = 10
+score -= price;
+if (score &gt;= price) {
+  perClick++;
+}
+show();</div>
+        <p class="rv-hint">Спершу вголос, потім клацни</p>
+        <div class="rv-body"><p><b>Очки: -4</b>. Відняли до перевірки — і покращення теж не дали</p></div></div><div class="card cp reveal" onclick="this.classList.toggle('open')">
+        <div class="mono">// поле порожнє
+const n =
+  Number(guessInput.value);
+
+btn.addEventListener(
+  'click', () =&gt; {
+    msg.textContent =
+      hint(n, 42);
+  });
+// вводимо 50</div>
+        <p class="rv-hint">Спершу вголос, потім клацни</p>
+        <div class="rv-body"><p><b>Більше</b> — завжди: <span class="ic">n</span> прочитали один раз, коли поле було порожнє, і це 0</p></div></div><div class="card cr reveal" onclick="this.classList.toggle('open')">
+        <div class="mono">buyBtn.addEventListener(
+  'click', buy());
+// відкрили сторінку,
+// ще не клікали</div>
+        <p class="rv-hint">Спершу вголос, потім клацни</p>
+        <div class="rv-body"><p>Одразу <b>«Не вистачає очок»</b>: <span class="ic">buy()</span> з дужками спрацювала сама. А клік по кнопці не робить нічого</p></div></div></div>
+  </div></section>
+
+  <!-- ══════════ 10 ── СІМ ПРОЄКТІВ: ЩО В ОБРОБНИКУ ══════════ -->
+  <section class="slide" id="s9"><div class="slide-inner">
+    <div class="sh" style="margin-bottom:10px"><div class="si">🧭</div><div>
+      <span class="label lo">Знайди свій проєкт</span>
+      <h2>Головна механіка — по кроках</h2>
+    </div></div><table class="ops"><tr><th>Проєкт</th><th>Перевірити</th><th>Змінити стан</th><th>Показати</th></tr><tr><td><b>Клікер</b></td><td><span class="ic">canBuy(score, price)</span></td><td><span class="ic">score -= price</span>, <span class="ic">perClick++</span></td><td>очки, «Куплено!»</td></tr><tr><td><b>Вгадай число</b></td><td>число від 1 до 100</td><td><span class="ic">tries++</span></td><td><span class="ic">hint(n, secret)</span>, спроби</td></tr><tr><td><b>КНП</b></td><td>гра ще не скінчилась</td><td>рахунок за <span class="ic">whoWins(…)</span></td><td>хід компʼютера, рахунок</td></tr><tr><td><b>Memory</b></td><td>картка ще закрита</td><td>перша / друга, <span class="ic">pairs++</span></td><td>символ на картці</td></tr><tr><td><b>Калькулятор</b></td><td>обидва поля заповнені</td><td>—</td><td><span class="ic">calc(a, op, b)</span></td></tr><tr><td><b>ІМТ</b></td><td>зріст і вага більші за 0</td><td>—</td><td><span class="ic">bmi(kg, cm)</span></td></tr><tr><td><b>Конвертер</b></td><td>поле не порожнє</td><td>—</td><td>результат з одиницею</td></tr></table>
+  </div></section>
+
+  <!-- ══════════ 11 ── MEMORY: ДВА КЛІКИ ══════════ -->
+  <section class="slide" id="s10"><div class="slide-inner">
+    <div class="sh" style="margin-bottom:12px"><div class="si">🃏</div><div>
+      <span class="label lp">Для тих, хто робить Memory</span>
+      <h2>Два кліки — три стани</h2>
+    </div></div><div class="two" style="grid-template-columns:1.4fr 1fr"><div><table class="ops"><tr><th>Який клік</th><th>Що робимо</th></tr><tr><td><b>Перший</b></td><td>відкрити, запамʼятати: <span class="ic">first = btn</span></td></tr><tr><td><b>Другий, пара</b></td><td><span class="ic">pairs++</span>, <span class="ic">first = null</span> — обидві лишаються відкриті</td></tr><tr><td><b>Другий, не пара</b></td><td>запамʼятати: <span class="ic">second = btn</span> — гравець бачить обидві</td></tr><tr><td><b>Наступний</b></td><td>спершу закрити <span class="ic">first</span> і <span class="ic">second</span>, потім відкрити нову</td></tr></table></div><div><div class="hbox hm" style="margin-top:0"><span class="ic">let first = null;</span> і <span class="ic">let second = null;</span> — поза функціями</div><div class="hbox hp" style="">Відкрита картка — <span class="ic">btn.disabled = true</span>: двічі по тій самій не клікнути</div><div class="hbox ho">Повний код — блок «Memory»:<br><a class="lnk" href="https://sv2627.github.io/sc/aplus/11-javascript/u29/kod.html">https://sv2627.github.io/sc/aplus/11-javascript/u29/kod.html</a></div></div></div>
+  </div></section>
+
+  <!-- ══════════ 12 ── ПРАКТИКА 2 ══════════ -->
+  <section class="slide" id="s11"><div class="slide-inner">
+    <div class="prac"><div class="prac-h"><span class="badge">Практика 2</span><span class="t">Головна механіка свого проєкту</span><span class="tmr">20 хвилин</span></div>
+      <div class="two" style="gap:14px;grid-template-columns:1fr 1.45fr">
+      <div class="demo" style="margin-bottom:0"><span class="lbl">Приклад</span><div class="mono">btn.addEventListener('click',
+  () =&gt; {
+    // 1. прочитати
+    // 2. перевірити
+    // 3. змінити стан
+    // 4. показати
+  });</div></div>
+      <div class="solo"><span class="lbl">Тепер самостійно</span><ul><li>Головна функція — у розділі «Функції», <span class="ic">return</span> на місці</li><li>Обробник із чотирьох кроків: спершу чотири коментарі, потім код під кожним</li><li>Один повний хід працює від початку до кінця</li><li>Погане введення або «не можна» — повідомлення, а стан не змінився</li><li>⭐⭐ Кінець гри: перемога, <span class="ic">.win</span>, кнопка <span class="ic">disabled</span></li><li>⭐⭐⭐ «Нова гра»: стан — до початкових значень, потім <span class="ic">show()</span></li></ul></div></div></div>
+  </div></section>
+
+  <!-- ══════════ 13 ── ДОВІДНИК ══════════ -->
+  <section class="slide" id="s12"><div class="slide-inner">
+    <div class="sh" style="margin-bottom:10px"><div class="si">📌</div><div>
+      <span class="label lm">Довідник</span>
+      <h2>Головна механіка: шматки коду</h2>
+    </div></div><div class="rf"><div class="rf-c"><h4>1 · прочитати</h4><pre>const n = Number(
+  input.value);
+const op = select.value;</pre></div><div class="rf-c"><h4>2 · перевірити</h4><pre>if (input.value === '') {
+  msg.textContent =
+    'Введи число';
+  return;
+}</pre></div><div class="rf-c"><h4>3 · стан</h4><pre>tries++;
+score -= price;
+pairs++;</pre></div><div class="rf-c"><h4>4 · показати</h4><pre>msg.textContent =
+  hint(n, secret);
+show();</pre></div><div class="rf-c"><h4>випадковий хід</h4><pre>const i = Math.floor(
+  Math.random()
+  * items.length);
+const comp = items[i];</pre></div><div class="rf-c"><h4>кінець гри</h4><pre>msg.classList
+  .add('win');
+btn.disabled = true;</pre></div></div>
+  </div></section>
+
+  <!-- ══════════ 14 ── ПЕРЕВІР МЕЖІ ══════════ -->
+  <section class="slide" id="s13"><div class="slide-inner">
+    <div class="sh" style="margin-bottom:12px"><div class="si">🧪</div><div>
+      <span class="label lm">Перевір себе</span>
+      <h2>Спробуй зламати свій проєкт</h2>
+    </div></div><table class="ops"><tr><th>Проєкт</th><th>Що зробити</th><th>Має бути</th></tr><tr><td>Клікер</td><td>купити рівно за 10 очок · купити за 0 очок</td><td>куплено, 0 очок · «Не вистачає очок»</td></tr><tr><td>Вгадай число</td><td>порожнє поле · 0 · 101</td><td>просить число, спроби не додались</td></tr><tr><td>КНП</td><td>камінь проти каменю</td><td>нічия, рахунок той самий</td></tr><tr><td>Memory</td><td>двічі по тій самій картці</td><td>не рахується як пара</td></tr><tr><td>Калькулятор</td><td>8 / 0 · порожнє поле</td><td>повідомлення, а не <span class="ic">Infinity</span></td></tr><tr><td>ІМТ</td><td>зріст 0 · порожня вага</td><td>повідомлення, а не <span class="ic">Infinity</span> чи 0.0</td></tr><tr><td>Конвертер</td><td>порожнє поле · −40</td><td>повідомлення · −40 рахує правильно</td></tr></table>
+  </div></section>
+
+  <!-- ══════════ 15 ── НЕ ПРАЦЮЄ ══════════ -->
+  <section class="slide" id="s14"><div class="slide-inner">
+    <div class="sh" style="margin-bottom:12px"><div class="si">🩺</div><div>
+      <span class="label lr">Не працює?</span>
+      <h2>Симптом — де шукати</h2>
+    </div></div><table class="ops"><tr><th>Що бачиш</th><th>Де шукати</th></tr><tr><td><span class="ic">Cannot set properties of null</span></td><td><span class="ic">id</span> у HTML і в <span class="ic">querySelector</span> різні</td></tr><tr><td>Клік — і нічого, Console чиста</td><td>немає <span class="ic">show()</span> · або в події <span class="ic">buy()</span> з дужками</td></tr><tr><td>На екрані <span class="ic">undefined</span> або порожньо</td><td>функція без <span class="ic">return</span></td></tr><tr><td><span class="ic">5</span> і <span class="ic">3</span> дають <span class="ic">53</span></td><td>поле — це рядок: потрібен <span class="ic">Number(…)</span></td></tr><tr><td><span class="ic">Assignment to constant variable</span></td><td>стан оголошено <span class="ic">const</span>, а треба <span class="ic">let</span></td></tr><tr><td>Число щоразу починає з нуля</td><td><span class="ic">let score = 0</span> — усередині обробника, винеси назовні</td></tr></table>
+  </div></section>
+
+  <!-- ══════════ 16 ── БАНК ══════════ -->
+  <section class="slide" id="s15"><div class="slide-inner">
+    <div class="sh" style="margin-bottom:16px"><div class="si">🎒</div><div>
+      <span class="label lp">Закінчив раніше?</span>
+      <h2>Банк завдань — бери будь-яке</h2>
+    </div></div><div class="bank"><div class="bk"><b>Нова гра.</b> Кнопка <span class="ic">#again</span>: стан — до початкових значень, <span class="ic">show()</span></div><div class="bk"><b>Кольори.</b> <span class="ic">.win</span> на перемогу, <span class="ic">.error</span> на поле з помилкою</div><div class="bk"><b>Лічильник.</b> Скільки ходів, спроб чи обчислень зроблено</div><div class="bk"><b>Неактивна кнопка.</b> <span class="ic">buyBtn.disabled = !canBuy(score, price);</span> у <span class="ic">show()</span></div><div class="bk"><b>Правила.</b> Абзац «Як грати» під заголовком</div><div class="bk"><b>Памʼять.</b> Рекорд у <span class="ic">localStorage</span> — з назвою проєкту в ключі</div></div>
+  </div></section>
+
+  <!-- ══════════ 17 ── ЗДАЄМО ══════════ -->
+  <section class="slide" id="s16"><div class="slide-inner">
+    <div class="sh" style="margin-bottom:12px"><div class="si">🗂️</div><div>
+      <span class="label lm">Кінець уроку</span>
+      <h2>Зберегти — і записати, що лишилось</h2>
+    </div></div><div class="two" style="grid-template-columns:1.2fr 1fr"><div><div class="dp">
+  <div class="dp-bar"><span class="dp-dot dr"></span><span class="dp-dot dy"></span><span class="dp-dot dg2"></span><span class="dp-title">proekt/script.js · під планом</span></div>
+<div class="dp-code" style="font-size:17px;line-height:1.75;padding:12px 18px"><span class="cm">// 21.12 зроблено: покупка, перевірка очок</span>
+<span class="cm">// на 23.12 лишилось: напис «Куплено!»,</span>
+<span class="cm">//                    кольори</span></div>
+</div></div><div><div class="hbox hm" style="margin-top:0"><b>Ctrl + S</b> в усіх трьох файлах. Папка <span class="ic">js-11/proekt</span> — до захисту</div><div class="hbox hp" style=""><b>Середа, 23 грудня:</b> збираємо першу версію, граємо в проєкти одне одного, показуємо</div></div></div>
+  </div></section>
+
+  <!-- ══════════ 18 ── ДОМАШНЄ ══════════ -->
+  <section class="slide" id="s17"><div class="slide-inner">
+    <div class="sh" style="margin-bottom:10px"><div class="si">🏠</div><div>
+      <span class="label lo">Домашнє завдання · 10 хвилин</span>
+      <h2>Дві помилки в покупці</h2>
+    </div></div><div class="hbox hm" style="margin-top:0">Два блоки — у панелі <b>HTML</b> і <b>JS</b> на <strong>codepen.io</strong>: <a class="lnk" href="https://sv2627.github.io/sc/aplus/11-javascript/u29/dz.html">https://sv2627.github.io/sc/aplus/11-javascript/u29/dz.html</a> · у <strong>Google Classroom · 11 клас</strong> до <strong>23 грудня</strong></div><div class="steps" style="gap:8px"><div class="step" style="padding:8px 14px"><span class="step-n">1</span><span class="step-t" style="font-size:16.5px"><b>Помилка 1.</b> Набери рівно 10 очок, натисни «Купити» — пише «Не вистачає очок». Має купити</span></div><div class="step" style="padding:8px 14px"><span class="step-n">2</span><span class="step-t" style="font-size:16.5px"><b>Помилка 2.</b> Після покупки очки на екрані не зменшились. Має бути: 10 кліків → купив → «Очки: 0», наступний клік → «Очки: 2»</span></div><div class="step" style="padding:8px 14px"><span class="step-n">3</span><span class="step-t" style="font-size:16.5px"><b>Унизу</b> — три дії, які ти покажеш у <b>своєму</b> проєкті 23 грудня</span></div></div><div class="hbox hp" style="margin-bottom:0"><b>Що надіслати:</b> увесь код із панелі JS, першим рядком — прізвище</div>
+  </div></section>
+
+</div>
+
+<div id="nav">
+  <button class="nbtn" onclick="prev()">← Назад</button>
+  <div id="dots"></div>
+  <span id="ctr">1 / 1</span>
+  <button class="nbtn" onclick="next()">Далі →</button>
+</div>
+
+<script>
+const TOTAL = document.querySelectorAll('.slide').length;
+let cur = 0;
+
+const dotsEl = document.getElementById('dots');
+for (let i = 0; i < TOTAL; i++) {
+  const d = document.createElement('div');
+  d.className = 'dot' + (i === 0 ? ' on' : '');
+  d.title = 'Слайд ' + (i + 1);
+  d.onclick = () => goTo(i);
+  dotsEl.appendChild(d);
+}
+
+function goTo(n) {
+  const from = document.getElementById('s' + cur);
+  from.classList.remove('active');
+  from.classList.add('out');
+  setTimeout(() => from.classList.remove('out'), 450);
+  cur = Math.max(0, Math.min(TOTAL - 1, n));
+  document.getElementById('s' + cur).classList.add('active');
+  document.getElementById('progress').style.width = ((cur + 1) / TOTAL * 100) + '%';
+  document.getElementById('ctr').textContent = (cur + 1) + ' / ' + TOTAL;
+  document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('on', i === cur));
+}
+function next() { if (cur < TOTAL - 1) goTo(cur + 1); }
+function prev() { if (cur > 0) goTo(cur - 1); }
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); next(); }
+  if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); prev(); }
+  if (e.key === 'Home') { e.preventDefault(); goTo(0); }
+  if (e.key === 'End') { e.preventDefault(); goTo(TOTAL - 1); }
+  if (e.key === 'f' || e.key === 'F' || e.key === 'а' || e.key === 'А') {
+    document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+  }
+});
+
+let tx = 0, ty = 0;
+document.addEventListener('touchstart', e => {
+  tx = e.touches[0].clientX; ty = e.touches[0].clientY;
+}, {passive:true});
+document.addEventListener('touchend', e => {
+  const dx = tx - e.changedTouches[0].clientX;
+  const dy = ty - e.changedTouches[0].clientY;
+  if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy)) dx > 0 ? next() : prev();
+}, {passive:true});
+
+goTo(0);
+
+/* ─── великий екран (ActivePanel): слайд збільшується, доки вміщається ───
+   Міряємо з відкритими відповідями, щоб після кліку нічого не вилізло за край.
+   Менший екран не зменшуємо (там працює компактний режим). Друк — без збільшення. */
+/* панель «Назад / Далі» — одна величина на всю колоду, від розміру вікна */
+function fitNav() {
+  const z = Math.min(2, innerWidth / 1120, innerHeight / 620);
+  document.getElementById('nav').style.zoom = z > 1.05 ? z.toFixed(3) : '';
+}
+function fitSlide() {
+  fitNav();
+  const s = document.getElementById('s' + cur), inner = s && s.querySelector('.slide-inner');
+  if (!inner) return;
+  inner.style.zoom = '';
+  s.classList.add('fit-measure');
+  const cs = getComputedStyle(s);
+  const aw = s.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  const ah = s.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  const z = Math.min(aw / inner.offsetWidth, ah / inner.scrollHeight, 2);
+  s.classList.remove('fit-measure');
+  if (z > 1.05) inner.style.zoom = z.toFixed(3);
+  if (typeof aiMarks === 'function') aiMarks();
+}
+const goToBase = goTo;
+goTo = n => { goToBase(n); fitSlide(); };
+fitSlide();
+if (document.fonts) document.fonts.ready.then(fitSlide);
+window.addEventListener('load', fitSlide);
+window.addEventListener('resize', fitSlide);
+</script>
+</body>
+</html>
+

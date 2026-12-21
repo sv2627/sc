@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Роздатка · Front-end II · 7 клас · Урок 15</title>
+<!--
+  АРКУШ ДЛЯ СХОВИЩА · 80 % площі — робота олівцем
+  Курс          Front-end II · 7 клас · Урок 15 / 36 · 23.12.2026 · середа
+  Тема          Міні-проєкт II: сторінка «Запис у клуб»
+  ⚠️ У КЛАСІ НЕ РОЗДАЄТЬСЯ (урок із ноутбуками). Друкується на випадок тривоги.
+  ⚠️ Помилки — інші, ніж на слайді 11 і в ДЗ. Відповіді — у вчителя.
+  CSS           копія u14/rozdatka.html
+  ДРУК          A4 книжкова · чорно-біло · рівно одна сторінка
+                фонову графіку НЕ вмикати
+-->
+<style>
+@page { size: A4 portrait; margin: 12mm 14mm; }
+:root{
+  --line: 2px solid #000;
+  --thin: 1px solid #000;
+  --f: 'PT Sans', 'Arial', 'Helvetica Neue', Helvetica, sans-serif;
+  --fm: 'Courier New', 'DejaVu Sans Mono', monospace;
+}
+*{box-sizing:border-box; margin:0; padding:0}
+html,body{background:#fff; color:#000}
+body{font-family:var(--f); font-size:12.5pt; line-height:1.22}
+.page{width:210mm; min-height:297mm; margin:0 auto; padding:12mm 14mm; background:#fff;
+      display:flex; flex-direction:column}
+
+.hd{border-bottom:4px solid #000; padding-bottom:1.6mm; margin-bottom:2mm}
+.hd .meta{font-family:var(--fm); font-size:9.5pt; font-weight:700;
+  text-transform:uppercase; letter-spacing:.6px; margin-bottom:1mm;
+  display:flex; align-items:flex-end; gap:4mm}
+.hd .meta i{font-style:normal; flex:1; border-bottom:var(--thin); text-align:left}
+.hd h1{font-size:16.5pt; line-height:1.08; font-weight:800; letter-spacing:-.2px}
+
+/* ─── довідка: єдиний стиснутий блок ─── */
+.ref{border:3px solid #000; padding:1.3mm 2mm; margin-bottom:1.8mm}
+.ref h2{font-size:9.5pt; font-weight:800; text-transform:uppercase; letter-spacing:1px;
+  margin-bottom:.8mm}
+.ref p.rh{font-weight:800; text-transform:uppercase; letter-spacing:.5px; font-size:8.8pt}
+.ref .cols{display:grid; grid-template-columns:1fr 1fr 1fr; gap:3.4mm}
+.ref p{font-size:9.2pt; line-height:1.16; margin-bottom:.4mm}
+.ref b{font-weight:800}
+.ref code{font-family:var(--fm); font-weight:700; font-size:9.2pt}
+
+/* ─── завдання ─── */
+.b{margin-bottom:1.4mm; break-inside:avoid}
+.b h2{font-size:11pt; font-weight:800; text-transform:uppercase; letter-spacing:.7px;
+  border-bottom:var(--line); padding-bottom:.4mm; margin-bottom:1.2mm}
+.b h2 .tag{float:right; margin-left:4mm; font-family:var(--fm); font-size:9.5pt; letter-spacing:0; font-weight:700}
+.two{display:grid; grid-template-columns:1fr 1fr; gap:5mm; align-items:start}
+.two.k64{grid-template-columns:1.4fr 1fr}
+.two.k46{grid-template-columns:1fr 1.4fr}
+code{font-family:var(--fm); font-weight:700; font-size:.95em}
+.q{font-size:11pt; line-height:1.22; margin-bottom:.8mm}
+
+/* лінійки для письма */
+.ln{border-bottom:var(--thin); height:7mm}
+.ln.s{height:6.2mm}
+.sl{border-bottom:var(--thin); height:7.2mm; display:flex; align-items:flex-end; gap:2mm}
+.sl span{font-family:var(--fm); font-size:10pt; font-weight:700; padding-bottom:.4mm}
+.sl.wide span{min-width:52mm}
+
+/* рамка для запису */
+.wb{border:var(--line); min-height:16mm; padding:1.4mm 2mm}
+.wb .cap{font-family:var(--fm); font-size:9pt; font-weight:700; text-transform:uppercase;
+  letter-spacing:.6px}
+
+/* схема з пропусками */
+.flow{display:grid; grid-template-columns:1fr auto 1fr auto 1fr; gap:2mm; align-items:center}
+.fl-b{border:var(--line); min-height:17mm; padding:1.2mm 1.8mm; font-size:10pt; line-height:1.18}
+.fl-a{font-family:var(--fm); font-size:13pt; font-weight:800; text-align:center}
+
+/* таблиця «постав букву» */
+table.t{width:100%; border-collapse:collapse}
+table.t td,table.t th{border:var(--thin); padding:1.8mm 1.8mm; font-size:10.5pt; text-align:left}
+table.t th{font-size:9.5pt; text-transform:uppercase; letter-spacing:.6px; font-weight:800}
+table.t td.a{width:22mm; text-align:center}
+table.t td.b2{width:34mm}
+
+/* словник із порожньою колонкою */
+table.voc{width:100%; border-collapse:collapse}
+table.voc td{border-bottom:var(--thin); padding:1.5mm 0; font-size:11pt; vertical-align:bottom}
+table.voc td.en{width:44%; font-family:var(--fm); font-weight:700; padding-right:2mm}
+
+pre.c{font-family:var(--fm); font-size:10.5pt; line-height:1.32; border:var(--line);
+  padding:1.6mm 2.2mm; white-space:pre-wrap; font-weight:700}
+
+.ft{border-top:var(--line); margin-top:auto; padding-top:1.6mm; font-family:var(--fm);
+  font-size:9.5pt; font-weight:700; display:flex; justify-content:space-between; gap:4mm}
+.shelter{background:#000; color:#fff; padding:1mm 2.5mm; margin-bottom:1.8mm;
+  font-size:10.5pt; font-weight:800; text-transform:uppercase; letter-spacing:1px}
+
+@media screen{body{background:#d8d8d8; padding:16px 0}
+  .page{box-shadow:0 2px 14px rgba(0,0,0,.3)}}
+@media print{html,body{background:#fff !important; -webkit-print-color-adjust:exact;
+  print-color-adjust:exact} body{padding:0}
+  .page{width:auto; min-height:0; margin:0; padding:0; box-shadow:none}
+  .b{break-inside:avoid}}
+
+/* ─── ДОДАНО ДЛЯ УРОКУ 4 (використовується й тут) ─── */
+table.t td.m{font-family:var(--fm); font-weight:700; font-size:9.8pt}
+/* мініатюра сітки для «напиши правило за малюнком» — тільки чорні рамки */
+.gp{display:grid; gap:1.4mm; border:var(--line); padding:1.4mm; height:13mm}
+.gp span{border:1.5px solid #000; font-family:var(--fm); font-size:8.5pt; font-weight:700;
+  display:flex; align-items:center; justify-content:center}
+.pics{display:grid; grid-template-columns:1fr 1fr 1fr; gap:4mm}
+.pics .cap{font-family:var(--fm); font-size:9pt; font-weight:700; margin-bottom:.6mm}
+
+/* ─── ДОДАНО ДЛЯ УРОКУ 5 ─── */
+.pics.p4{grid-template-columns:1fr 1fr 1fr 1fr}
+.gp.t{height:17mm}
+.gp span.w{background:#000; color:#fff}
+
+/* ─── ДОДАНО ДЛЯ УРОКУ 6: схема сторінки з номерами частин ─── */
+.wf{border:var(--line); padding:1.4mm; font-size:9.6pt; font-weight:700}
+.wf .z{border:1.5px solid #000; padding:.7mm 1.6mm; margin-top:1mm}
+.wf .z:first-child{margin-top:0}
+.wf .n{display:inline-block; background:#000; color:#fff; font-family:var(--fm); font-size:9pt;
+  padding:0 1.4mm; margin-right:1.6mm}
+.wf .zl{display:flex; justify-content:space-between; align-items:flex-end; gap:2mm}
+.wf .bl{flex:0 0 24mm; border-bottom:var(--thin); height:5mm}
+.wf .row{display:grid; grid-template-columns:1fr 1fr 1fr; gap:1.4mm}
+.tri{display:grid; grid-template-columns:1fr 1fr 1fr; gap:4mm; align-items:start}
+.wf .in{display:flex; align-items:flex-end; gap:2.4mm}
+.wf .in .z{margin-top:0; padding:.3mm 1.6mm}
+.wf .in b{font-family:var(--fm); font-size:9pt}
+
+/* ─── ДОДАНО ДЛЯ УРОКУ 8 (використовується й тут): таблиця щільніше ─── */
+table.t.tight td{padding:1.1mm 1.8mm}
+
+/* ─── ДОДАНО ДЛЯ УРОКУ 9: порожні картки для «намалюй бейдж» ─── */
+.cards3{display:grid; grid-template-columns:1fr 1fr 1fr; gap:5mm}
+.cards3 .cap{font-family:var(--fm); font-size:9.8pt; font-weight:700; margin-bottom:1mm; line-height:1.25}
+.pcard{border:var(--line); height:19mm; margin:2.5mm 3mm 0}
+.pcard .im{border-bottom:var(--thin); height:11mm}
+
+/* ─── ДОДАНО ДЛЯ УРОКУ 10: рамка з пунктирним квадратом «де стояла плитка» ─── */
+.tbox{border:var(--line); height:30mm; margin:1mm 3mm 0; position:relative}
+.tbox .g{position:absolute; left:50%; top:50%; width:16mm; height:11mm; margin:-5.5mm 0 0 -8mm;
+  border:1.5px dashed #000}
+.st3{display:grid; grid-template-columns:1fr 1fr 1fr; gap:4mm}
+.st3 .cap{font-family:var(--fm); font-size:9.5pt; font-weight:700; margin-bottom:.6mm}
+
+/* ─── ДОДАНО ДЛЯ УРОКУ 11: нового CSS немає — лише класи уроків 1–10 ─── */
+/* ─── ДОДАНО ДЛЯ УРОКУ 12: нового CSS немає — лише класи уроків 1–11 ─── */
+/* ─── ДОДАНО ДЛЯ УРОКУ 13: нового CSS немає — лише класи уроків 1–12 ─── */
+/* ─── ДОДАНО ДЛЯ УРОКУ 14: нового CSS немає — лише класи уроків 1–13 ─── */
+
+/* ─── ДОДАНО ДЛЯ УРОКУ 15: нового CSS немає — лише класи уроків 1–14 ─── */
+
+/* ─── QR «Орбіта» (квести на телефоні) у шапці ─── */
+.hd.qr{display:flex; align-items:center; gap:3mm}
+.hd.qr .hdt{flex:1; min-width:0}
+.shelter.qr{display:flex; justify-content:space-between; gap:4mm}
+.shelter.qr span{white-space:nowrap}
+.hd .orb svg{width:13mm; height:13mm; display:block}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="hd qr">
+    <div class="hdt">
+    <div class="meta"><span>Front-end II &#183; 7 клас &#183; Урок 15 / 36 &#183; 23 грудня</span>
+      <span>Ім&#39;я</span><i></i></div>
+    <h1>Міні-проєкт II: сторінка «Запис у клуб»</h1>
+    </div>
+    <div class="orb"><svg viewBox="0 0 33 33" class="segno"><path fill="#fff" d="M0 0h33v33h-33z"/><path class="qrline" stroke="#000" d="M2 2.5h7m4 0h2m1 0h1m3 0h1m3 0h7m-29 1h1m5 0h1m2 0h2m5 0h1m1 0h1m3 0h1m5 0h1m-29 1h1m1 0h3m1 0h1m5 0h1m1 0h2m3 0h2m1 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m1 0h1m3 0h2m2 0h2m1 0h2m1 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m1 0h2m3 0h1m2 0h4m2 0h1m1 0h3m1 0h1m-29 1h1m5 0h1m4 0h3m2 0h2m4 0h1m5 0h1m-29 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-19 1h2m2 0h3m2 0h1m-20 1h2m3 0h3m1 0h1m1 0h1m1 0h1m3 0h2m5 0h2m-26 1h1m2 0h2m3 0h2m2 0h8m1 0h1m2 0h1m1 0h2m-27 1h1m3 0h4m1 0h1m2 0h5m2 0h2m-21 1h1m1 0h1m1 0h1m3 0h1m2 0h1m7 0h1m1 0h4m-25 1h1m4 0h1m2 0h1m1 0h2m2 0h2m2 0h1m1 0h2m5 0h1m-29 1h1m2 0h3m3 0h1m3 0h1m1 0h2m2 0h4m1 0h1m2 0h2m-29 1h2m1 0h1m1 0h3m1 0h4m2 0h1m1 0h2m6 0h2m-27 1h3m4 0h3m1 0h1m2 0h1m5 0h2m2 0h1m1 0h1m1 0h1m-27 1h1m2 0h2m4 0h1m1 0h5m1 0h1m1 0h1m1 0h1m1 0h2m-27 1h1m3 0h1m3 0h1m3 0h1m1 0h3m1 0h3m1 0h1m1 0h1m1 0h3m-29 1h3m1 0h4m1 0h1m1 0h1m1 0h1m1 0h1m2 0h3m2 0h1m1 0h1m2 0h1m-29 1h1m1 0h3m2 0h1m2 0h1m1 0h1m7 0h1m1 0h3m-25 1h1m1 0h1m3 0h2m4 0h3m2 0h2m1 0h5m1 0h3m-21 1h1m1 0h1m2 0h3m1 0h4m3 0h2m-26 1h7m1 0h2m1 0h2m1 0h2m1 0h1m1 0h2m1 0h1m1 0h3m-27 1h1m5 0h1m1 0h1m2 0h1m2 0h2m3 0h2m3 0h1m2 0h2m-29 1h1m1 0h3m1 0h1m2 0h2m1 0h1m2 0h2m2 0h7m1 0h1m-28 1h1m1 0h3m1 0h1m2 0h1m2 0h2m1 0h5m1 0h1m1 0h1m1 0h2m1 0h1m-29 1h1m1 0h3m1 0h1m5 0h1m1 0h2m1 0h1m2 0h8m-28 1h1m5 0h1m1 0h3m1 0h1m1 0h3m4 0h3m1 0h2m1 0h1m-29 1h7m1 0h2m2 0h1m2 0h3m1 0h1m2 0h1m1 0h3"/></svg></div>
+  </div>
+
+  <div class="ref">
+    <h2>Довідка</h2>
+    <div class="cols">
+      <div>
+        <p class="rh">Форма</p>
+        <p><code>for</code> у підпису = <code>id</code> у поля</p>
+        <p><code>required</code> &#8212; обов&#39;язкове</p>
+        <p><code>text &#183; email &#183; date &#183; number</code></p>
+      </div>
+      <div>
+        <p class="rh">Бейдж і шапка</p>
+        <p><code>relative</code> картці, <code>absolute</code> бейджу</p>
+        <p><code>sticky</code> + <code>top: 0</code> &#8212; липка шапка</p>
+        <p><code>z-index</code> &#8212; хто зверху</p>
+      </div>
+      <div>
+        <p class="rh">Рух і вигляд</p>
+        <p><code>transform: translateY(-6px);</code></p>
+        <p><code>transition: transform 0.3s;</code></p>
+        <p><code>box-shadow: 0 4px 12px gray;</code></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="shelter qr"><span>Далі &#8212; олівцем. Комп&#39;ютер не потрібен, можна в сховищі</span><span>Квести &#8599;</span></div>
+
+  <div class="b">
+    <h2>1 &#183; Який рядок це робить?<span class="tag">постав букву</span></h2>
+    <div class="two k64">
+      <table class="t tight">
+        <tr><td>Три картки стоять у ряд</td><td class="a"></td></tr>
+        <tr><td>Порожню форму браузер не пускає</td><td class="a"></td></tr>
+        <tr><td>Бейдж стоїть у кутку картки</td><td class="a"></td></tr>
+        <tr><td>Картка піднімається плавно, а не різко</td><td class="a"></td></tr>
+        <tr><td>Шапка лишається вгорі, коли гортаєш</td><td class="a"></td></tr>
+      </table>
+      <div>
+        <p class="q"><b>А</b> &#160;<code>position: sticky;</code></p>
+        <p class="q"><b>Б</b> &#160;<code>repeat(3, 1fr)</code></p>
+        <p class="q"><b>В</b> &#160;<code>transition</code></p>
+        <p class="q"><b>Г</b> &#160;<code>required</code></p>
+        <p class="q"><b>Д</b> &#160;<code>position: absolute;</code></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="b">
+    <h2>2 &#183; Допиши поле<span class="tag">обов&#39;язкова пошта з підписом</span></h2>
+    <pre class="c" style="line-height:1.75">&lt;label for="________"&gt;Email&lt;/label&gt;
+&lt;input type="________" id="________" ____________&gt;</pre>
+  </div>
+
+  <div class="b">
+    <h2>3 &#183; Намалюй за кодом<span class="tag">бейдж і картку під мишею</span></h2>
+    <div class="cards3">
+      <div><p class="cap">top: 0; left: 0;</p><div class="pcard"><div class="im"></div></div></div>
+      <div><p class="cap">bottom: 0; right: 0;</p><div class="pcard"><div class="im"></div></div></div>
+      <div><p class="cap">translateY(-8px), пунктир &#8212; де стояла</p><div class="tbox" style="height:21mm;margin-top:0"><span class="g"></span></div></div>
+    </div>
+  </div>
+
+  <div class="b">
+    <h2>4 &#183; Що не так?<span class="tag">напиши, як виправити</span></h2>
+    <div class="tri">
+      <div>
+        <pre class="c" style="font-size:9.6pt">.card:hover {
+ transform:
+  scale(1.05);
+ transform:
+  rotate(3deg); }
+/* не збільшується */</pre>
+        <div class="ln s"></div>
+      </div>
+      <div>
+        <pre class="c" style="font-size:9.6pt">&lt;select id="group"&gt;
+ Шахи
+ Монополія
+ Uno
+&lt;/select&gt;
+&lt;!-- список порожній --&gt;</pre>
+        <div class="ln s"></div>
+      </div>
+      <div>
+        <pre class="c" style="font-size:9.6pt">button {
+ color: white;
+ background-color:
+  linear-gradient(
+  red, blue); }
+/* градієнта немає */</pre>
+        <div class="ln s"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="b">
+    <h2>5 &#183; Сторінка твого клубу<span class="tag">намалюй і підпиши теги</span></h2>
+    <p class="q">Шапка з меню, назва, три картки (на одній &#8212; бейдж), форма на три поля з кнопкою, підвал. Біля кожної частини &#8212; її тег.</p>
+    <div class="wb" style="min-height:40.5mm"><span class="cap">Клуб:</span></div>
+  </div>
+
+  <div class="ft">
+    <span>Front-end II &#183; 7 клас</span>
+    <span>Урок 15 &#183; 23.12.2026</span>
+  </div>
+
+</div>
+</body>
+</html>
